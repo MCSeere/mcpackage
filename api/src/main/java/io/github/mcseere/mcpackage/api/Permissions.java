@@ -1,0 +1,54 @@
+package io.github.mcseere.mcpackage.api;
+
+/**
+ * Every permission node MCPackage checks, named once.
+ *
+ * <p>Each node is {@value #PREFIX} followed by what it grants, and
+ * {@value #ALL} grants them all. The command and the AI tools check the same
+ * nodes, so a player the server will not let search with {@code /package search}
+ * cannot have an AI search for them either. The nodes are declared, with their
+ * defaults, in the engine's {@code plugin.yml}.</p>
+ */
+public final class Permissions {
+
+    /**
+     * The prefix every node carries: {@code {org}.{repository}.}.
+     */
+    public static final String PREFIX = "mcseere.mcpackage.";
+
+    /**
+     * Grants every node below.
+     */
+    public static final String ALL = PREFIX + "*";
+
+    /**
+     * Grants {@code /package help}.
+     */
+    public static final String HELP = PREFIX + "help";
+
+    /**
+     * Grants {@code /package search} and the discovery, version and dependency tools.
+     */
+    public static final String SEARCH = PREFIX + "search";
+
+    /**
+     * Grants {@code /package install} and the download tools.
+     */
+    public static final String INSTALL = PREFIX + "install";
+
+    /**
+     * Grants {@code /package update}.
+     */
+    public static final String UPDATE = PREFIX + "update";
+
+    /**
+     * Grants {@code /package reload}.
+     */
+    public static final String RELOAD = PREFIX + "reload";
+
+    /**
+     * Prevents instantiation: this class is a holder of node constants.
+     */
+    private Permissions() {
+    }
+}
