@@ -5,7 +5,7 @@ description: Task record for the initial MCPackage build — the agreed plan and
 
 # MCPackage bootstrap
 
-**Status:** in progress
+**Status:** done — merged through release 0.1.0
 
 ## Goal
 
@@ -39,14 +39,14 @@ MCAgents as a tool.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/mcpackage-plan` | |
-| 2 | Gradle multi-project build | `build/gradle` | |
-| 3 | Publish and Release callers | `ci/workflow` | |
-| 4 | Platform providers in `api` and `common` | `feat/provider` | |
-| 5 | Twenty MCAgents tools | `feat/tools` | |
-| 6 | Bukkit plugin, `/mcpackage` command and logs | `feat/command` | |
-| 7 | Wiki and README | `docs/wiki` | |
-| 8 | Release | `release/0.1.0` | |
+| 1 | Task record | `chore/mcpackage-plan` | #1 |
+| 2 | Gradle multi-project build | `build/gradle` | #2 |
+| 3 | Publish and Release callers | `ci/workflow` | #3 |
+| 4 | Platform providers in `api` and `common` | `feat/provider` | #4 |
+| 5 | Twenty MCAgents tools | `feat/tools` | #5 |
+| 6 | Bukkit plugin, `/mcpackage` command and logs | `feat/command` | #6 |
+| 7 | Wiki and README | `docs/wiki` | #7 |
+| 8 | Release | `release/0.1.0` | #8 |
 
 ## Progress
 
@@ -142,3 +142,10 @@ MCAgents as a tool.
 * Fixed `exportJar` to replace a test server's earlier `MCPackage-*.jar`: it compared the
   lowercase project name case-sensitively.
 * Next: the release task sets `project-version=0.1.0` and writes the changelog.
+
+### Task 8 — release/0.1.0
+
+* Set `project-version=0.1.0` and added `wiki/logs/0/1/0/CHANGELOG.md`, the release notes
+  the shared Release workflow attaches.
+* Filled the PR column. The chain merges in order #1 to #8; merging #8 runs Publish,
+  which tags `v0.1.0`, then Release, which attaches `MCPackage-0.1.0.jar`.
