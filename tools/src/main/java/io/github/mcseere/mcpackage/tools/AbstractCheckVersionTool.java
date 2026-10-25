@@ -1,0 +1,90 @@
+package io.github.mcseere.mcpackage.tools;
+
+import io.github.mcseere.mcpackage.api.Permissions;
+import io.github.mcseere.mcpackage.api.model.InstalledPackage;
+import io.github.mcseere.mcpackage.api.model.PackageFile;
+import io.github.mcseere.mcpackage.api.model.PackageVersion;
+import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.common.version.VersionComparator;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * Version check: reads a project's newest (or a named) version on one
+ * platform and compares it with what MCPackage installed. Read-only, and needs
+ * {@value Permissions#SEARCH}.
+ */
+public abstract class AbstractCheckVersionTool extends AbstractPlatformTool {
+
+    /**
+     * Builds the tool.
+     *
+     * @param port        The server side the tool reads from.
+     * @param platform    The platform checked.
+     * @param projectHint How the platform addresses a project.
+     */
+    protected AbstractCheckVersionTool(PackageToolPort port, PlatformType platform, String projectHint) {
+        super(port, platform, projectHint);
+    }
+
+    @Override
+    protected final String operation() {
+        return "check_version";
+    }
+
+    @Override
+    protected final String permission() {
+        return Permissions.SEARCH;
+    }
+
+    @Override
+    public String getDescription() {
+        return "Checks a " + platform().displayName() + " project's newest version (or one named version): its version, "
+                + "publish date and jar file, and whether it is newer than the copy MCPackage installed on this server. "
+                + "Read-only.";
+    }
+
+    @Override
+    public String getParametersJsonSchema() {
+        return projectSchema();
+    }
+
+    @Override
+    protected final CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
+        String project = ToolArguments.required(arguments, "project");
+        String version = ToolArguments.optional(arguments, "version");
+        CompletableFuture<PackageVersion> lookup = version.isEmpty()
+                ? provider().latestVersion(project) : provider().version(project, version);
+        return lookup.thenApply(found -> format(found, port().installed(platform(), found.projectId())));
+    }
+
+    /**
+     * Formats the version for the AI.
+     *
+     * @param found     The version.
+     * @param installed What MCPackage recorded for the project.
+     * @return The answer.
+     */
+    private String format(PackageVersion found, Optional<InstalledPackage> installed) {
+        StringBuilder out = new StringBuilder(platform().displayName()).append(' ').append(found.projectId())
+                .append(": version ").append(found.version());
+        if (!found.publishedAt().isEmpty()) {
+            out.append(", published ").append(found.publishedAt());
+        }
+        out.append(". ");
+        Optional<PackageFile> jar = found.jar();
+        out.append(jar.map(f -> "Jar: " + f.name() + (f.size() >= 0 ? " (" + f.size() + " bytes). " : ". "))
+                .orElse("No jar file is attached. "));
+        if (installed.isEmpty()) {
+            out.append("MCPackage has not installed this project here.");
+        } else {
+            String current = installed.get().version();
+            out.append("Installed here: ").append(current).append(" — ");
+            out.append(VersionComparator.isNewer(found.version(), current) ? "an update is available."
+                    : (VersionComparator.same(found.version(), current) ? "up to date." : "the installed copy is not older."));
+        }
+        return out.toString();
+    }
+}

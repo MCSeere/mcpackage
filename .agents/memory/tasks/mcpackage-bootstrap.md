@@ -95,3 +95,21 @@ MCAgents as a tool.
   `RunLogWriter` for `logs/{date}.md`.
 * 21 offline tests against a fake transport pass.
 * Next: task 5 builds the twenty tools on `IPlatformProvider` and `InstallService`.
+
+### Task 5 — feat/tools
+
+* `tools`: `PluginTool`, `ToolCaller` (player and server callers), and
+  `MCAgentsToolAdapter`, which proxies a tool as MCAgents'
+  `io.github.mcpaimon.mcagents.tools.AITool` by reflection, so there is no compile
+  dependency on MCAgents.
+* The twenty `{Prefix}{Work}Tool` classes (GitHub, Gitlab, Modrinth, Hangar, SpigotMC ×
+  Discovery, CheckVersion, Dependency, Download), each a `PluginTool` on one of four
+  operation bases over `AbstractPlatformTool`. Tool names are
+  `mcpackage_{platform}_{discovery|check_version|dependency|download}`, category
+  `mcpackage`.
+* Every tool checks a node first through `PackageToolPort.isAllowed`: discovery, version
+  and dependency tools need `mcseere.mcpackage.search`, download tools
+  `mcseere.mcpackage.install`. `Permissions` in `api` names every node once.
+* Failures, rate limits included, come back as `Error:` answers; downloads install through
+  the port and are logged.
+* 6 tests pass. Next: task 6 implements the port, registrar and command in `bukkit`.
