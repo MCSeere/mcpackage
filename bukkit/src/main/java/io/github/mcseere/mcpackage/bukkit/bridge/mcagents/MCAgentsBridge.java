@@ -1,12 +1,14 @@
 package io.github.mcseere.mcpackage.bukkit.bridge.mcagents;
 
+import io.github.mcseere.mcpackage.bukkit.config.AgentsSettings;
+import io.github.mcseere.mcpackage.bukkit.config.MCAgentsGlobal;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
@@ -63,10 +65,15 @@ public final class MCAgentsBridge {
      */
     private String callerTypeServer = "server";
 
-    /** {@code CompletableFuture<Optional<AICredential>> resolveCredential(String, String)}. */
-    private Method resolveCredential;
+    /**
+     * Where {@code global} agent settings are resolved.
+     */
+    private final AgentsSettings.Global global = new MCAgentsGlobal();
 
-    /** {@code CompletableFuture<AIResponse> continueChat(String, String, String, List, String)}. */
+    /** {@code AICredential(String accountType, String accountUuid, String modelId, String token)}. */
+    private Constructor<?> credential;
+
+    /** {@code CompletableFuture<AIResponse> continueChat(AICredential, List, String)}. */
     private Method continueChat;
 
     /**
@@ -96,9 +103,10 @@ public final class MCAgentsBridge {
                 return false;
             }
             Class<?> providerClass = Class.forName(PROVIDER_CLASS, false, found.getClass().getClassLoader());
-            this.resolveCredential = providerClass.getMethod("resolveCredential", String.class, String.class);
-            this.continueChat = providerClass.getMethod("continueChat", String.class, String.class, String.class,
-                    java.util.List.class, String.class);
+            Class<?> credentialClass = Class.forName(PROVIDER_CLASS + "$AICredential", false,
+                    found.getClass().getClassLoader());
+            this.credential = credentialClass.getConstructor(String.class, String.class, String.class, String.class);
+            this.continueChat = providerClass.getMethod("continueChat", credentialClass, java.util.List.class, String.class);
             try {
                 Object type = providerClass.getField("CALLER_TYPE_SERVER").get(null);
                 if (type instanceof String s && !s.isBlank()) {
@@ -145,27 +153,38 @@ public final class MCAgentsBridge {
     }
 
     /**
-     * Asks the agent one question as the server, without tools: the server's
-     * own model and key answer, and nothing on the server is changed.
+     * Asks the agent one question as the server, without tools, on the model
+     * and key the {@code agents} block names; {@code global} values are
+     * MCAgents' own {@code agents.model} and {@code agents.token}. Nothing on
+     * the server is changed.
      *
      * @param prompt The prompt.
+     * @param agents The model and key to run on.
      * @return A future completing with the answer text; it fails when no agent
-     *         is available or no model is configured for the server.
+     *         is available, or no model or key resolves.
      */
-    public CompletableFuture<String> askAsServer(String prompt) {
+    public CompletableFuture<String> askAsServer(String prompt, AgentsSettings agents) {
         if (!isAvailable()) {
             return CompletableFuture.failedFuture(new IllegalStateException(PLUGIN_NAME + " is not available."));
         }
-        return invoke(this.resolveCredential, this.callerTypeServer, SERVER_ID).thenCompose(result -> {
-            Optional<?> credential = (result instanceof Optional<?> o) ? o : Optional.empty();
-            String modelId = credential.map(c -> read(c, "modelId")).orElse("");
-            if (modelId.isBlank()) {
-                return CompletableFuture.failedFuture(new IllegalStateException(
-                        PLUGIN_NAME + " has no model configured for the server."));
-            }
-            return invoke(this.continueChat, this.callerTypeServer, SERVER_ID, modelId, new ArrayList<>(), prompt)
-                    .thenApply(response -> read(response, "content"));
-        });
+        String modelId = agents.resolveModel(this.global);
+        if (modelId.isBlank()) {
+            return CompletableFuture.failedFuture(new IllegalStateException(
+                    "no model is configured: set agents.model here or in " + PLUGIN_NAME + "'s config.yml"));
+        }
+        String token = agents.resolveToken(this.global);
+        if (token.isBlank()) {
+            return CompletableFuture.failedFuture(new IllegalStateException(
+                    "no OpenRouter key is configured: set agents.token here or in " + PLUGIN_NAME + "'s config.yml"));
+        }
+        Object built;
+        try {
+            built = this.credential.newInstance(this.callerTypeServer, SERVER_ID, modelId, token);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return CompletableFuture.failedFuture(e);
+        }
+        return invoke(this.continueChat, built, new ArrayList<>(), prompt)
+                .thenApply(response -> read(response, "content"));
     }
 
     /**

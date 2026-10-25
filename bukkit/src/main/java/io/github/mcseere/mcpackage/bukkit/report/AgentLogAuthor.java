@@ -1,6 +1,7 @@
 package io.github.mcseere.mcpackage.bukkit.report;
 
 import io.github.mcseere.mcpackage.bukkit.bridge.mcagents.MCAgentsBridge;
+import io.github.mcseere.mcpackage.bukkit.config.AgentsSettings;
 import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.report.RunReport;
 
@@ -10,8 +11,9 @@ import java.util.concurrent.TimeUnit;
 /**
  * Writes a run's log entry, with the agent when one is available.
  *
- * <p>The agent is asked, as the server and without tools, to write a short
- * entry for an operator from the run's report. Its text leads the entry and the
+ * <p>The agent is asked, as the server and without tools, on the model and key
+ * named by the {@code agents} block ({@code global} meaning MCAgents' own), to
+ * write a short entry for an operator from the run's report. Its text leads the entry and the
  * report itself always follows, so the log stays complete and factual whatever
  * the agent writes. When there is no agent, it is turned off, or it fails or
  * takes too long, the entry is the report alone with a note saying why.</p>
@@ -34,14 +36,21 @@ public final class AgentLogAuthor {
     private final boolean enabled;
 
     /**
+     * The model and key the agent runs on.
+     */
+    private final AgentsSettings agents;
+
+    /**
      * Builds the author.
      *
      * @param bridge  The bridge to MCAgents.
      * @param enabled True when the configuration lets the agent write entries.
+     * @param agents  The model and key the agent runs on.
      */
-    public AgentLogAuthor(MCAgentsBridge bridge, boolean enabled) {
+    public AgentLogAuthor(MCAgentsBridge bridge, boolean enabled, AgentsSettings agents) {
         this.bridge = bridge;
         this.enabled = enabled;
+        this.agents = agents;
     }
 
     /**
@@ -59,7 +68,7 @@ public final class AgentLogAuthor {
         if (!this.bridge.isAvailable()) {
             return CompletableFuture.completedFuture("_Written without an agent: MCAgents is not running._\n\n" + details);
         }
-        return this.bridge.askAsServer(prompt(report, sender))
+        return this.bridge.askAsServer(prompt(report, sender), this.agents)
                 .orTimeout(AGENT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .thenApply(text -> text.isBlank()
                         ? "_The agent returned no text._\n\n" + details
