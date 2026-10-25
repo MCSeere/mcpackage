@@ -1,0 +1,50 @@
+---
+name: agents-config
+description: Task record for the agents block (model and token, global by default) that resolves against MCAgents' own agents.model and agents.token.
+---
+
+# Agents config
+
+**Status:** in progress
+
+## Goal
+
+MCPackage's agent work runs on a model and an OpenRouter key chosen in its own
+`config.yml`, and by default shares whatever MCAgents is configured with, so the
+owner sets the model and key once for the whole server.
+
+## Objective
+
+* `config.yml` (all four platform copies) carries `agents.model: global` and
+  `agents.token: global`.
+* `AgentsSettings` reads the block; a `global` value resolves at runtime from
+  MCAgents' `getAgentsModel()` / `getAgentsToken()` (MCAgents 6.2.0) by
+  reflection, with no compile dependency on MCAgents.
+* `MCAgentsBridge#askAsServer` sends the agent log prompt with the resolved model
+  and key.
+* `./gradlew build` passes; the chain merges in order and Publish/Release are green.
+
+## Decisions taken while the owner was away
+
+| Question | Choice |
+|---|---|
+| What `global` resolves against | MCAgents 6.2.0's public `getAgentsModel()` / `getAgentsToken()` on its plugin class, looked up on every call. |
+| MCAgents older than 6.2.0 | Fall back to the provider's `getDefaultModel()` / `getServerApiKey()`, which give the same values. |
+| A non-global value | Used as written; the model is lower-cased (`{platform}/{model}`). |
+| `agent.write_logs` | Kept: it still switches agent-written log entries on and off. |
+| Version | `0.3.0`: a new configuration block, no break. |
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | Task record | `chore/agents-config-plan` | |
+| 2 | Agents block with global fallback | `feat/agents-config` | |
+| 3 | Release | `release/0.3.0` | |
+
+## Progress
+
+### Task 1 — chore/agents-config-plan
+
+* Added this record and its memory index row.
+* Next: task 2 adds the `agents` block and its resolution.
