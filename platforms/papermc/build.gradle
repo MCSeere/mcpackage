@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = "papermc-repo"
+        url = "https://repo.papermc.io/repository/maven-public/"
+    }
+}
+
+// The PaperMC bootstrap. Every sibling module is compileOnly: this jar is not
+// distributed on its own, it is bundled into the universal engine jar, which
+// supplies those modules at runtime.
+dependencies {
+    compileOnly project(':api')
+    compileOnly project(':common')
+    compileOnly project(':tools')
+    compileOnly project(':bukkit')
+
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.+'
+}
+
+processResources {
+    def props = [
+        version: project.version,
+        group: project.group,
+        name: 'MCPackage'
+    ]
+    inputs.properties props
+    filteringCharset 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand props
+    }
+}
+
+base {
+    archivesName = "MCPackagePaperMC"
+}
+
+// This module is NOT published and has no exportJar task: the universal engine
+// jar is the artifact the project installs and tests with.
