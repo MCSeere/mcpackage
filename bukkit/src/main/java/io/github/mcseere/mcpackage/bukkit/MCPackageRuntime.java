@@ -52,7 +52,7 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         Path updateFolder = plugin.getServer().getUpdateFolderFile().toPath();
         PackageStateStore store = new PackageStateStore(data);
         Clock clock = Clock.systemDefaultZone();
-        RunReporter reporter = new RunReporter(plugin, platform, new AgentLogAuthor(bridge, config.agentLogs()),
+        RunReporter reporter = new RunReporter(plugin, platform, new AgentLogAuthor(bridge, config.agentLogs(), config.agents()),
                 new RunLogWriter(data.resolve("logs"), clock));
         return new MCPackageRuntime(config, registry, store, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock),

@@ -20,9 +20,10 @@ import java.util.Map;
  * @param timeout     How long one HTTP request may take.
  * @param searchLimit The most results per platform a search shows.
  * @param agentLogs   True to have MCAgents write each run's log entry.
+ * @param agents      The model and key the agent runs on; {@code global} defers to MCAgents.
  */
 public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Duration timeout, int searchLimit,
-                            boolean agentLogs) {
+                            boolean agentLogs, AgentsSettings agents) {
 
     /**
      * Copies the provider map so the settings cannot change.
@@ -51,6 +52,7 @@ public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Durat
         }
         long timeoutSeconds = Math.max(5, config.getLong("http.timeout_seconds", 30));
         int limit = Math.max(1, Math.min(25, config.getInt("search.limit", 5)));
-        return new PackageConfig(providers, Duration.ofSeconds(timeoutSeconds), limit, config.getBoolean("agent.write_logs", true));
+        return new PackageConfig(providers, Duration.ofSeconds(timeoutSeconds), limit,
+                config.getBoolean("agent.write_logs", true), AgentsSettings.read(config));
     }
 }
