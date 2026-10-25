@@ -54,7 +54,9 @@ public interface PackageToolPort {
     boolean isPluginInstalled(String pluginName);
 
     /**
-     * Installs a package into the plugins folder and records it.
+     * Installs a package into the plugins folder without recording it: the
+     * agent records it with {@link #recordPackage}, so an install is written to
+     * the state file once.
      *
      * @param platform   The platform.
      * @param projectId  The project.
@@ -63,6 +65,17 @@ public interface PackageToolPort {
      * @return A future completing with the report; it never fails.
      */
     CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version, String targetFile);
+
+    /**
+     * Writes a package's record into its platform's state file, replacing any
+     * earlier record of the same project, so recording twice never duplicates
+     * an entry.
+     *
+     * @param record The record.
+     * @throws io.github.mcseere.mcpackage.api.ProviderException When the jar is
+     *         not in the plugins folder or the state file cannot be written.
+     */
+    void recordPackage(InstalledPackage record);
 
     /**
      * Appends a tool run to today's log.

@@ -23,7 +23,7 @@ import java.util.logging.Logger;
  *
  * <p><strong>MCAgents is optional.</strong> Without it the package commands run
  * the same and the log is written from the plain report; with it, the agent
- * writes each log entry and the twenty AI tools are registered.</p>
+ * writes each log entry and the twenty-five AI tools are registered.</p>
  */
 public final class MCAgentsBridge {
 

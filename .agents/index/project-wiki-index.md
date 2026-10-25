@@ -15,5 +15,5 @@ description: Index of the human wiki — the pages a contributor or operator rea
 | [`../../wiki/commands.md`](../../wiki/commands.md) | `/package` subcommands, permissions, how a run behaves, reports and logs. |
 | [`../../wiki/configuration.md`](../../wiki/configuration.md) | Every `config.yml` key, the tokens, the state files and folders. |
 | [`../../wiki/platforms.md`](../../wiki/platforms.md) | How each platform addresses a project and its limits. |
-| [`../../wiki/ai-tools.md`](../../wiki/ai-tools.md) | The twenty MCAgents tools, their arguments and who may use them. |
+| [`../../wiki/ai-tools.md`](../../wiki/ai-tools.md) | The twenty-five MCAgents tools, their arguments and who may use them. |
 | [`../../wiki/installation.md`](../../wiki/installation.md) | Requirements, installing the jar, building from source, the modules. |

@@ -1,7 +1,7 @@
 # AI tools
 
-When MCAgents is running, MCPackage registers twenty tools with it under the category
-`mcpackage`: four operations on each of five platforms. The binding is made at runtime
+When MCAgents is running, MCPackage registers twenty-five tools with it under the
+category `mcpackage`: five operations on each of five platforms. The binding is made at runtime
 by reflection, so MCPackage is not tied to one MCAgents build; without MCAgents nothing
 is registered and the commands keep working.
 
@@ -11,6 +11,7 @@ is registered and the commands keep working.
 | `{Prefix}CheckVersionTool` | `mcpackage_{platform}_check_version` | `mcseere.mcpackage.search` |
 | `{Prefix}DependencyTool` | `mcpackage_{platform}_dependency` | `mcseere.mcpackage.search` |
 | `{Prefix}DownloadTool` | `mcpackage_{platform}_download` | `mcseere.mcpackage.install` |
+| `{Prefix}RecordTool` | `mcpackage_{platform}_record` | `mcseere.mcpackage.install` |
 
 `{Prefix}` is `Github`, `Gitlab`, `Modrinth`, `Hangar` or `SpigotMC`; `{platform}` is
 the lowercase id. Each platform's classes live in its own package,
@@ -22,6 +23,7 @@ the lowercase id. Each platform's classes live in its own package,
 | Discovery | `query` (required); `limit`, 1 to 25, default 10. On SpigotMC `query` is the numeric author id. |
 | Check version, dependency | `project` (required), as [Platforms](platforms.md) describes; `version`, left out for the newest. |
 | Download | As check version, plus `target_file` (required): the exact name of one file the check-version tool listed. |
+| Record | `project`, `version` and `file_name` (all required): the values the download answer gives. |
 
 ## Who may use them
 
@@ -37,9 +39,18 @@ the lowercase id. Each platform's classes live in its own package,
   attached to the version, by name, and compares it with what MCPackage installed;
   dependency marks each dependency installed or not on this server.
 * Download fetches exactly the `target_file` the agent chose — never a guessed jar — and
-  installs it as `/package install` does: into `plugins/`, recorded in the state file,
-  loaded on the next restart, never over an existing file. A name the version does not
-  list is answered with the files it has. Each download is
-  logged to `logs/{date}.md`.
+  places it as `/package install` does: into `plugins/`, loaded on the next restart,
+  never over an existing file. A name the version does not list is answered with the
+  files it has. It does **not** write the state file; its answer ends with the values to
+  pass to the record tool.
+* Record writes the jar into the platform's state file so `/package update` keeps it
+  current. The jar must already be in `plugins/` and `file_name` must be a plain `.jar`
+  name. A project already recorded is replaced, not added again, so recording twice
+  never duplicates an entry.
+* Each download and each record is logged to `logs/{date}.md`.
 * A failure — a missing project, a rate limit, a disabled platform, a download that is
   not a jar — is answered as `Error: …`, so the AI can tell the player what happened.
+
+A typical install is check version → choose a file → download with `target_file` →
+record. `/package install` has no agent, so it picks the version's jar and records it in
+one step.

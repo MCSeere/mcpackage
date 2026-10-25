@@ -79,3 +79,19 @@ grouped by platform.
 * Wiki: `platforms.md` gains *Which file is downloaded*; `ai-tools.md` documents
   `target_file`. 29 tests pass.
 * Next: task 4 adds the record tools and stops the download tool recording.
+
+### Task 4 — feat/record-tool
+
+* `tools`: `AbstractRecordTool` (operation `record`, node `mcseere.mcpackage.install`,
+  schema requiring `project`, `version`, `file_name`; refuses a file name that is not a
+  plain jar name; logs each record) and `{Github,Gitlab,Modrinth,Hangar,SpigotMC}RecordTool`
+  in their platform packages, registered in `PackageTools.all()` — twenty-five tools.
+* `PackageToolPort#recordPackage(InstalledPackage)`; the Bukkit port checks the jar is in
+  `plugins/` and delegates to `PackageStateStore#record`, which replaces a project's
+  earlier record, so recording twice never duplicates it.
+* Decoupled recording: `InstallService#install` takes `record`; the tool port passes
+  false and the download answer names the record tool's arguments; `/package install`
+  passes true. `InstallReport` carries the would-be record and whether it was written.
+* Docs: `ai-tools.md`, `configuration.md`, README, installation page, plugin.yml
+  comments and the wiki index say twenty-five tools. 31 tests pass.
+* Next: the release task.

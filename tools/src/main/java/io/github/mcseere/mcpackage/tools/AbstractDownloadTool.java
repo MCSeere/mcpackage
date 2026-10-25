@@ -9,9 +9,12 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Download: installs the one file the agent chose ({@code target_file}) of a
- * project's version from one platform into the plugins folder, records it in
- * the platform's state file and logs the run. It changes the server, so it
- * needs {@value Permissions#INSTALL}.
+ * project's version from one platform into the plugins folder and logs the run.
+ * It changes the server, so it needs {@value Permissions#INSTALL}.
+ *
+ * <p>It does not write the state file: the answer names the values to pass to
+ * the platform's record tool ({@link AbstractRecordTool}), which does, so the
+ * two tools never record one install twice.</p>
  *
  * <p>The jar is never loaded: it starts on the next restart. A project already
  * installed by MCPackage, or a jar whose file name is already taken, is refused,
@@ -43,10 +46,11 @@ public abstract class AbstractDownloadTool extends AbstractPlatformTool {
     @Override
     public String getDescription() {
         return "Downloads one file of a " + platform().displayName() + " project's newest (or named) version into the "
-                + "server's plugins folder and records it so /package update keeps it current. Pick the file yourself: "
-                + "call mcpackage_" + platform().id() + "_check_version first and pass one of the file names it lists as "
-                + "target_file. The plugin loads on the next restart; required dependencies the server lacks are listed. "
-                + "Changes the server: confirm the project with the discovery and dependency tools first.";
+                + "server's plugins folder. Pick the file yourself: call mcpackage_" + platform().id() + "_check_version "
+                + "first and pass one of the file names it lists as target_file. It does not record the install: call "
+                + "mcpackage_" + platform().id() + "_record afterwards with the values the answer gives, so /package update "
+                + "keeps it current. The plugin loads on the next restart; required dependencies the server lacks are "
+                + "listed. Changes the server: confirm the project with the discovery and dependency tools first.";
     }
 
     @Override
@@ -74,11 +78,14 @@ public abstract class AbstractDownloadTool extends AbstractPlatformTool {
      * @param report The report.
      * @return The answer.
      */
-    private static String format(InstallReport report) {
+    private String format(InstallReport report) {
         StringBuilder out = new StringBuilder(report.success() ? "" : "Error: ").append(report.summary());
         for (String line : report.lines()) {
             out.append("\n- ").append(line);
         }
+        report.record().filter(r -> !report.recorded()).ifPresent(r -> out.append("\nTo record it, call mcpackage_")
+                .append(platform().id()).append("_record with project=").append(r.projectId())
+                .append(", version=").append(r.version()).append(", file_name=").append(r.fileName()).append('.'));
         return out.toString();
     }
 }
