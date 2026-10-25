@@ -48,3 +48,16 @@ owner sets the model and key once for the whole server.
 
 * Added this record and its memory index row.
 * Next: task 2 adds the `agents` block and its resolution.
+
+### Task 2 — feat/agents-config
+
+* `bukkit.config.AgentsSettings` reads `agents.model` / `agents.token` (default
+  `global`, model lower-cased); `MCAgentsGlobal` resolves `global` from MCAgents'
+  `getAgentsModel()` / `getAgentsToken()`, falling back to the provider's
+  `getDefaultModel()` / `getServerApiKey()` on MCAgents older than 6.2.0.
+* `PackageConfig` carries the settings; `AgentLogAuthor` passes them to
+  `MCAgentsBridge#askAsServer`, which now builds an `AICredential` with the resolved
+  model and key and calls `continueChat(AICredential, List, String)`.
+* All four `config.yml` copies gain the `agents` block; `wiki/configuration.md`
+  documents it. `bukkit` gained JUnit and `AgentsSettingsTest` (4 tests).
+* Next: the release task.
