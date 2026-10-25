@@ -26,7 +26,12 @@ import java.util.function.Predicate;
 
 /**
  * Installs one package: downloads its jar, places it in the plugins folder,
- * records it, and checks its dependencies.
+ * records it when asked to, and checks its dependencies.
+ *
+ * <p>Recording is the caller's choice. {@code /package install} records in the
+ * same step; the AI download tool does not, because the agent records the
+ * install itself with the record tool, so one install is never written twice
+ * by two paths.</p>
  *
  * <p>The jar is downloaded into a staging folder first and only moved into the
  * plugins folder when no file of that name is there, so an install never
@@ -91,11 +96,13 @@ public final class InstallService {
      * @param projectId       The project.
      * @param version         The version or tag; null or blank for the newest.
      * @param targetFile      The version's file to fetch; null or blank for its jar.
+     * @param record          True to write the state file record too; false to leave it to the caller.
      * @param pluginInstalled Tells whether a plugin of a given name is on this server.
      * @return A future completing with the report; it never fails.
      */
     public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version,
-                                                    String targetFile, Predicate<String> pluginInstalled) {
+                                                    String targetFile, boolean record,
+                                                    Predicate<String> pluginInstalled) {
         Optional<IPlatformProvider> provider = this.registry.get(platform);
         if (provider.isEmpty()) {
             return done(InstallReport.failed(platform, projectId, platform.displayName() + " is disabled in config.yml."));
@@ -116,19 +123,21 @@ public final class InstallService {
         return target
                 .thenCompose(chosen -> provider.get().download(projectId, chosen.version(), chosen.file(),
                         this.stagingDirectory, null))
-                .thenCompose(download -> place(provider.get(), download, pluginInstalled))
+                .thenCompose(download -> place(provider.get(), download, record, pluginInstalled))
                 .exceptionally(failure -> InstallReport.failed(platform, projectId, Failures.message(failure)));
     }
 
     /**
-     * Moves a staged download into place, records it and checks its dependencies.
+     * Moves a staged download into place, records it when asked to and checks
+     * its dependencies.
      *
      * @param provider        The provider it came from.
      * @param download        The staged download.
+     * @param record          True to write the state file record.
      * @param pluginInstalled Tells whether a plugin of a given name is on this server.
      * @return A future completing with the report.
      */
-    private CompletableFuture<InstallReport> place(IPlatformProvider provider, DownloadResult download,
+    private CompletableFuture<InstallReport> place(IPlatformProvider provider, DownloadResult download, boolean record,
                                                    Predicate<String> pluginInstalled) {
         String fileName = download.file().getFileName().toString();
         Path target = this.pluginsDirectory.resolve(fileName);
@@ -143,19 +152,33 @@ public final class InstallService {
             return done(InstallReport.failed(download.platform(), download.projectId(),
                     "could not move " + fileName + " into the plugins folder: " + e.getMessage()));
         }
-        this.store.record(new InstalledPackage(download.platform(), download.projectId(), download.versionId(),
-                download.version(), fileName, Instant.now(this.clock).toString()));
-        String message = "installed " + download.version() + " as " + fileName + "; it loads on the next restart.";
+        InstalledPackage installed = new InstalledPackage(download.platform(), download.projectId(), download.versionId(),
+                download.version(), fileName, Instant.now(this.clock).toString());
+        if (record) {
+            this.store.record(installed);
+        }
+        String message = "installed " + download.version() + " as " + fileName + "; it loads on the next restart"
+                + (record ? "." : ". It is not recorded yet, so /package update does not track it until it is.");
         return provider.dependencies(download.projectId(), download.versionId())
                 .thenApply(dependencies -> {
                     List<String> missing = dependencies.stream()
                             .filter(d -> d.kind() == DependencyKind.REQUIRED && !pluginInstalled.test(d.name()))
                             .map(PackageDependency::name)
                             .toList();
-                    return new InstallReport(download.platform(), download.projectId(), true, message, dependencies, missing, "");
+                    return new InstallReport(download.platform(), download.projectId(), true, message, dependencies, missing,
+                            "", installed, record);
                 })
                 .exceptionally(failure -> new InstallReport(download.platform(), download.projectId(), true, message,
-                        List.of(), List.of(), "Dependencies could not be read: " + Failures.message(failure)));
+                        List.of(), List.of(), "Dependencies could not be read: " + Failures.message(failure), installed, record));
+    }
+
+    /**
+     * Gets the server's plugins folder, where installs are placed.
+     *
+     * @return The folder.
+     */
+    public Path pluginsDirectory() {
+        return this.pluginsDirectory;
     }
 
     /**

@@ -1,6 +1,8 @@
 package io.github.mcseere.mcpackage.bukkit.tools;
 
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
+import io.github.mcseere.mcpackage.api.ProviderException;
+import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.bukkit.MCPackageRuntime;
@@ -14,6 +16,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -95,7 +100,23 @@ public final class BukkitPackageToolPort implements PackageToolPort {
 
     @Override
     public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version, String targetFile) {
-        return this.runtime.get().install().install(platform, projectId, version, targetFile, this::isPluginInstalled);
+        // The agent records the install itself with the record tool.
+        return this.runtime.get().install().install(platform, projectId, version, targetFile, false, this::isPluginInstalled);
+    }
+
+    @Override
+    public void recordPackage(InstalledPackage record) {
+        MCPackageRuntime current = this.runtime.get();
+        Path jar = current.install().pluginsDirectory().resolve(record.fileName()).normalize();
+        if (!jar.getParent().equals(current.install().pluginsDirectory().normalize()) || !Files.isRegularFile(jar)) {
+            throw new ProviderException(Reason.NOT_FOUND, "There is no " + record.fileName()
+                    + " in the plugins folder; download it first.");
+        }
+        try {
+            current.store().record(record);
+        } catch (IllegalStateException | UncheckedIOException e) {
+            throw new ProviderException(Reason.STORAGE, e.getMessage(), e);
+        }
     }
 
     @Override

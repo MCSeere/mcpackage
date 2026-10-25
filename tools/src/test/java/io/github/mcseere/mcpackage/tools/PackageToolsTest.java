@@ -84,6 +84,7 @@ class PackageToolsTest {
     private static final class FakePort implements PackageToolPort {
         final Set<String> granted = new HashSet<>();
         final List<String> installs = new ArrayList<>();
+        final List<InstalledPackage> records = new ArrayList<>();
         final List<RunReport> logged = new ArrayList<>();
 
         @Override
@@ -111,7 +112,16 @@ class PackageToolsTest {
         public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version, String targetFile) {
             this.installs.add(platform.id() + ":" + projectId + ":" + version + ":" + targetFile);
             return CompletableFuture.completedFuture(new InstallReport(platform, projectId, true, "installed 2.0 as Econ-2.0.jar.",
-                    List.of(), List.of(), ""));
+                    List.of(), List.of(), "", new InstalledPackage(platform, projectId, "2.0", "2.0", targetFile, "now"), false));
+        }
+
+        @Override
+        public void recordPackage(InstalledPackage record) {
+            if ("Missing.jar".equals(record.fileName())) {
+                throw new ProviderException(Reason.NOT_FOUND, "There is no Missing.jar in the plugins folder; download it first.");
+            }
+            this.records.removeIf(r -> r.platform() == record.platform() && r.projectId().equalsIgnoreCase(record.projectId()));
+            this.records.add(record);
         }
 
         @Override
@@ -125,12 +135,14 @@ class PackageToolsTest {
     }
 
     @Test
-    void registersTwentyDistinctToolsWithValidSchemas() {
+    void registersTwentyFiveDistinctToolsWithValidSchemas() {
         List<PluginTool> tools = PackageTools.all(new FakePort());
-        assertEquals(20, tools.size());
-        assertEquals(20, tools.stream().map(PluginTool::getName).distinct().count());
+        assertEquals(25, tools.size());
+        assertEquals(25, tools.stream().map(PluginTool::getName).distinct().count());
         for (PluginTool t : tools) {
-            assertTrue(t.getName().matches("mcpackage_(github|gitlab|modrinth|hangar|spigotmc)_(discovery|check_version|dependency|download)"), t.getName());
+            assertTrue(t.getName().matches("mcpackage_(github|gitlab|modrinth|hangar|spigotmc)_(discovery|check_version|dependency|download|record)"), t.getName());
+            String platform = t.getName().split("_")[1];
+            assertTrue(t.getClass().getPackageName().endsWith(".tools." + platform), t.getClass().getName());
             assertEquals(List.of(PackageTools.CATEGORY_ID), t.getCategories());
             assertTrue(t.getParametersJsonSchema().startsWith("{\"type\": \"object\""));
             assertTrue(t.getClass().getSimpleName().endsWith("Tool"));
@@ -186,11 +198,38 @@ class PackageToolsTest {
         assertEquals(List.of("modrinth:econ:2.0:Econ-2.0.jar"), port.installs);
         assertEquals(1, port.logged.size());
         assertTrue(answer.startsWith("Modrinth econ: installed 2.0"), answer);
+        assertTrue(answer.endsWith("call mcpackage_modrinth_record with project=econ, version=2.0, file_name=Econ-2.0.jar."), answer);
+        assertTrue(port.records.isEmpty(), "the download tool must not record");
 
         String missing = tool(PackageTools.all(port), "mcpackage_modrinth_download")
                 .execute(Map.of("project", "econ"), SERVER).join();
         assertTrue(missing.contains("'target_file' argument is required"), missing);
         assertEquals(1, port.installs.size());
+    }
+
+    @Test
+    void recordToolsWriteOneRecordPerProject() {
+        FakePort port = new FakePort();
+        PluginTool record = tool(PackageTools.all(port), "mcpackage_github_record");
+        assertTrue(record.getParametersJsonSchema().contains("\"required\": [\"project\", \"version\", \"file_name\"]"));
+        ToolCaller player = new ToolCaller("player", PLAYER.toString());
+        Map<String, Object> args = Map.of("project", "acme/econ", "version", "v2", "file_name", "Econ-2.jar");
+        assertTrue(record.execute(args, player).join().contains(Permissions.INSTALL));
+        assertTrue(port.records.isEmpty());
+
+        String answer = record.execute(args, SERVER).join();
+        assertEquals("GitHub acme/econ: recorded v2 as Econ-2.jar in github.json; /package update now keeps it current.", answer);
+        record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Econ-3.jar"), SERVER).join();
+        assertEquals(1, port.records.size());
+        assertEquals("v3", port.records.get(0).version());
+        assertEquals(2, port.logged.size());
+
+        assertTrue(record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "../evil.jar"), SERVER).join()
+                .contains("plain .jar file name"));
+        assertTrue(record.execute(Map.of("project", "acme/econ", "version", "v3"), SERVER).join()
+                .contains("'file_name' argument is required"));
+        assertTrue(record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Missing.jar"), SERVER).join()
+                .startsWith("Error: There is no Missing.jar"));
     }
 
     @Test

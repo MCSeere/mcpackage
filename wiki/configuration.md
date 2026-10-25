@@ -33,7 +33,10 @@ state file, or handed to an AI.
 ## State files
 
 `plugins/MCPackage/github.json`, `gitlab.json`, `modrinth.json`, `spigotmc.json` and
-`papermc.json` (Hangar) record what MCPackage installed, and only that:
+`papermc.json` (Hangar) record what MCPackage installed, and only that. A record is
+written by `/package install`, by `/package update` when it stages a newer version, and
+by the `mcpackage_{platform}_record` [AI tool](ai-tools.md) — never by the download tool.
+Each project has at most one record; writing it again replaces it.
 
 ```json
 {

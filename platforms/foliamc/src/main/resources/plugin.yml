@@ -7,7 +7,7 @@ description: An AI-powered plugin package manager for FoliaMC
 folia-supported: true
 
 # MCAgents is optional: when present it writes the run logs and receives the
-# twenty AI tools, so it loads first.
+# twenty-five AI tools, so it loads first.
 softdepend: [MCAgents]
 
 commands:

@@ -62,13 +62,13 @@ class ServiceTest {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
                 root.resolve("staging"), CLOCK);
-        InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, name -> false).join();
+        InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
         assertTrue(report.success(), report.message());
         assertTrue(Files.exists(root.resolve("plugins/econ-1.0.jar")));
         assertEquals(List.of("Vault"), report.missing());
         assertEquals("1.0", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
 
-        InstallReport again = install.install(PlatformType.MODRINTH, "econ", null, "econ-1.0.jar", name -> true).join();
+        InstallReport again = install.install(PlatformType.MODRINTH, "econ", null, "econ-1.0.jar", true, name -> true).join();
         assertFalse(again.success());
         assertTrue(again.message().contains("already installed"));
     }
@@ -78,13 +78,17 @@ class ServiceTest {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
                 root.resolve("staging"), CLOCK);
-        InstallReport wrong = install.install(PlatformType.MODRINTH, "econ", "1.0", "missing.jar", name -> false).join();
+        InstallReport wrong = install.install(PlatformType.MODRINTH, "econ", "1.0", "missing.jar", false, name -> false).join();
         assertFalse(wrong.success());
         assertTrue(wrong.message().contains("econ-1.0.jar"), wrong.message());
 
-        InstallReport named = install.install(PlatformType.MODRINTH, "econ", "1.0", "econ-1.0.jar", name -> false).join();
+        InstallReport named = install.install(PlatformType.MODRINTH, "econ", "1.0", "econ-1.0.jar", false, name -> false).join();
         assertTrue(named.success(), named.message());
         assertTrue(Files.exists(root.resolve("plugins/econ-1.0.jar")));
+        // Left for the record tool: nothing is written, and the report carries what to record.
+        assertFalse(named.recorded());
+        assertTrue(store.find(PlatformType.MODRINTH, "econ").isEmpty());
+        assertEquals("econ-1.0.jar", named.record().orElseThrow().fileName());
     }
 
     @Test
