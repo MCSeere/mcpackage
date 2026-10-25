@@ -1,6 +1,9 @@
-package io.github.mcseere.mcpackage.tools;
+package io.github.mcseere.mcpackage.tools.modrinth;
 
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.tools.AbstractCheckVersionTool;
+import io.github.mcseere.mcpackage.tools.PackageToolPort;
+import io.github.mcseere.mcpackage.tools.PluginTool;
 
 /**
  * {@code mcpackage_modrinth_check_version}: checks a Modrinth project's newest or named version.

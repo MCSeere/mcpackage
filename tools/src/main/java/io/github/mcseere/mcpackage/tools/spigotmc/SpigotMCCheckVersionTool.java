@@ -1,6 +1,9 @@
-package io.github.mcseere.mcpackage.tools;
+package io.github.mcseere.mcpackage.tools.spigotmc;
 
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.tools.AbstractCheckVersionTool;
+import io.github.mcseere.mcpackage.tools.PackageToolPort;
+import io.github.mcseere.mcpackage.tools.PluginTool;
 
 /**
  * {@code mcpackage_spigotmc_check_version}: checks a SpigotMC project's newest or named version.

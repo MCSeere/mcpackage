@@ -1,6 +1,9 @@
-package io.github.mcseere.mcpackage.tools;
+package io.github.mcseere.mcpackage.tools.github;
 
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.tools.AbstractDiscoveryTool;
+import io.github.mcseere.mcpackage.tools.PackageToolPort;
+import io.github.mcseere.mcpackage.tools.PluginTool;
 
 /**
  * {@code mcpackage_github_discovery}: searches GitHub for plugins.

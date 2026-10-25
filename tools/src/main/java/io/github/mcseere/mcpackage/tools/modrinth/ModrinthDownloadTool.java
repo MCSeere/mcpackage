@@ -1,6 +1,9 @@
-package io.github.mcseere.mcpackage.tools;
+package io.github.mcseere.mcpackage.tools.modrinth;
 
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.tools.AbstractDownloadTool;
+import io.github.mcseere.mcpackage.tools.PackageToolPort;
+import io.github.mcseere.mcpackage.tools.PluginTool;
 
 /**
  * {@code mcpackage_modrinth_download}: installs a Modrinth project's jar into the plugins folder.

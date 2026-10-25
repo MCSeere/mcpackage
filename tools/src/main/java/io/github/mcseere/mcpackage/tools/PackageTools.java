@@ -1,5 +1,26 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcseere.mcpackage.tools.github.GithubCheckVersionTool;
+import io.github.mcseere.mcpackage.tools.github.GithubDependencyTool;
+import io.github.mcseere.mcpackage.tools.github.GithubDiscoveryTool;
+import io.github.mcseere.mcpackage.tools.github.GithubDownloadTool;
+import io.github.mcseere.mcpackage.tools.gitlab.GitlabCheckVersionTool;
+import io.github.mcseere.mcpackage.tools.gitlab.GitlabDependencyTool;
+import io.github.mcseere.mcpackage.tools.gitlab.GitlabDiscoveryTool;
+import io.github.mcseere.mcpackage.tools.gitlab.GitlabDownloadTool;
+import io.github.mcseere.mcpackage.tools.hangar.HangarCheckVersionTool;
+import io.github.mcseere.mcpackage.tools.hangar.HangarDependencyTool;
+import io.github.mcseere.mcpackage.tools.hangar.HangarDiscoveryTool;
+import io.github.mcseere.mcpackage.tools.hangar.HangarDownloadTool;
+import io.github.mcseere.mcpackage.tools.modrinth.ModrinthCheckVersionTool;
+import io.github.mcseere.mcpackage.tools.modrinth.ModrinthDependencyTool;
+import io.github.mcseere.mcpackage.tools.modrinth.ModrinthDiscoveryTool;
+import io.github.mcseere.mcpackage.tools.modrinth.ModrinthDownloadTool;
+import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCCheckVersionTool;
+import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCDependencyTool;
+import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCDiscoveryTool;
+import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCDownloadTool;
+
 import java.util.List;
 
 /**

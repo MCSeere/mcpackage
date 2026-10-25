@@ -13,7 +13,9 @@ is registered and the commands keep working.
 | `{Prefix}DownloadTool` | `mcpackage_{platform}_download` | `mcseere.mcpackage.install` |
 
 `{Prefix}` is `Github`, `Gitlab`, `Modrinth`, `Hangar` or `SpigotMC`; `{platform}` is
-the lowercase id. Arguments:
+the lowercase id. Each platform's classes live in its own package,
+`io.github.mcseere.mcpackage.tools.{platform}`; the shared bases and helpers stay in
+`io.github.mcseere.mcpackage.tools`. Arguments:
 
 | Operation | Arguments |
 |---|---|

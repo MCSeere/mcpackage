@@ -1,6 +1,9 @@
-package io.github.mcseere.mcpackage.tools;
+package io.github.mcseere.mcpackage.tools.gitlab;
 
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.tools.AbstractDownloadTool;
+import io.github.mcseere.mcpackage.tools.PackageToolPort;
+import io.github.mcseere.mcpackage.tools.PluginTool;
 
 /**
  * {@code mcpackage_gitlab_download}: installs a GitLab project's jar into the plugins folder.
