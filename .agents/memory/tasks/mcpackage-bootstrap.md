@@ -55,3 +55,14 @@ MCAgents as a tool.
 * Added `.gitignore` (with `.agents/plans/` excluded), `.gitattributes`, `AGENTS.md`, the
   root and memory indexes, and this record.
 * Next: task 2 adds the Gradle build at `project-version=0.0.0`.
+
+### Task 2 — build/gradle
+
+* Added the Gradle 9.5 wrapper, `gradle.properties` (`io.github.mcseere`, `MCSeere`,
+  `mcpackage`, `project-version=0.0.0`, configuration cache, parallel, caching),
+  `settings.gradle` with the eight modules, and every module's `build.gradle`.
+* `api`, `common`, `bukkit` publish as `mcpackage-{module}`; `tools` and the platforms do
+  not. The platform modules take every sibling `compileOnly`; `platforms:engine` takes
+  them all `implementation` and shades `MCPackage-{version}.jar`, keeping only its own
+  `plugin.yml` and `config.yml`.
+* `./gradlew build` passes on the empty modules (Maven Central answered 429 twice first).

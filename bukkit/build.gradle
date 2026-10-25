@@ -1,0 +1,51 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://hub.spigotmc.org/nexus/content/groups/public/'
+
+        content {
+            includeGroup 'org.bukkit'
+            includeGroup 'org.spigotmc'
+        }
+    }
+}
+
+// The shared Bukkit core. tools is compileOnly rather than implementation: it
+// is unpublished, so an implementation dependency would leak an unresolvable
+// coordinate into this module's POM. The engine jar bundles it instead.
+dependencies {
+    compileOnly project(':api')
+    compileOnly project(':common')
+    compileOnly project(':tools')
+
+    compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
+}
+
+base {
+    archivesName = 'mcpackage-bukkit'
+}
+
+// Shared registry, credentials, coordinates and common POM data come from the
+// root build.gradle; this block only declares what is unique to this module.
+def moduleArtifactId = "${rootProject.ext.artifactPrefix}-bukkit"
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            // Published as io.github.mcseere:mcpackage-bukkit
+            artifactId = moduleArtifactId
+
+            pom {
+                name = moduleArtifactId
+                description = 'MCSeere MCPackage Bukkit'
+            }
+        }
+    }
+}
