@@ -31,9 +31,38 @@ public record PackageVersion(PlatformType platform, String projectId, String ver
     /**
      * Picks the plugin jar among the files: the first one ending in {@code .jar}.
      *
+     * <p>Only a caller with no agent to choose for it, such as
+     * {@code /package install} or {@code /package update}, picks a file this
+     * way; a download is always told which file to fetch.</p>
+     *
      * @return The jar, or empty when the version has none.
      */
     public Optional<PackageFile> jar() {
         return this.files.stream().filter(PackageFile::isJar).findFirst();
+    }
+
+    /**
+     * Finds one attached file by its name: an exact match first, then one
+     * differing only in case.
+     *
+     * @param name The file name, as {@link #files()} lists it.
+     * @return The file, or empty when the version has no file of that name.
+     */
+    public Optional<PackageFile> file(String name) {
+        String wanted = Text.orEmpty(name).strip();
+        if (wanted.isEmpty()) {
+            return Optional.empty();
+        }
+        return this.files.stream().filter(f -> f.name().equals(wanted)).findFirst()
+                .or(() -> this.files.stream().filter(f -> f.name().equalsIgnoreCase(wanted)).findFirst());
+    }
+
+    /**
+     * Lists the names of the attached files, in the order the platform gave them.
+     *
+     * @return The file names.
+     */
+    public List<String> fileNames() {
+        return this.files.stream().map(PackageFile::name).toList();
     }
 }

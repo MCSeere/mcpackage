@@ -129,9 +129,9 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
     }
 
     @Override
-    protected CompletableFuture<JarPayload> fetchJar(PackageVersion version) {
-        String page = WEB + "/resources/" + version.projectId() + "/download";
-        String fallbackName = version.jar().map(PackageFile::name).orElse(version.projectId() + ".jar");
+    protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
+        String page = file.url();
+        String fallbackName = file.name();
         return fetch(HttpCall.get(URI.create(page), browserHeaders()), "the download of resource " + version.projectId())
                 .thenCompose(result -> {
                     if (JarDescriptorReader.isJar(result.body())) {

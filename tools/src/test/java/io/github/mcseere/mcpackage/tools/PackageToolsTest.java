@@ -59,7 +59,7 @@ class PackageToolsTest {
                 return CompletableFuture.failedFuture(new ProviderException(Reason.RATE_LIMITED, "Rate limit reached."));
             }
             return CompletableFuture.completedFuture(new PackageVersion(this.platform, projectId, "2.0", "2.0", "2026-01-01",
-                    List.of(new PackageFile("Econ-2.0.jar", "u", 10))));
+                    List.of(new PackageFile("Econ-2.0.jar", "u", 10), new PackageFile("Econ-2.0-sources.zip", "s", -1))));
         }
 
         @Override
@@ -74,7 +74,8 @@ class PackageToolsTest {
         }
 
         @Override
-        public CompletableFuture<DownloadResult> download(String projectId, String version, Path directory, String fileName) {
+        public CompletableFuture<DownloadResult> download(String projectId, String version, String targetFile, Path directory,
+                                                          String fileName) {
             throw new UnsupportedOperationException("tools install through the port");
         }
     }
@@ -107,8 +108,8 @@ class PackageToolsTest {
         }
 
         @Override
-        public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version) {
-            this.installs.add(platform.id() + ":" + projectId + ":" + version);
+        public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version, String targetFile) {
+            this.installs.add(platform.id() + ":" + projectId + ":" + version + ":" + targetFile);
             return CompletableFuture.completedFuture(new InstallReport(platform, projectId, true, "installed 2.0 as Econ-2.0.jar.",
                     List.of(), List.of(), ""));
         }
@@ -133,6 +134,7 @@ class PackageToolsTest {
             assertEquals(List.of(PackageTools.CATEGORY_ID), t.getCategories());
             assertTrue(t.getParametersJsonSchema().startsWith("{\"type\": \"object\""));
             assertTrue(t.getClass().getSimpleName().endsWith("Tool"));
+            assertEquals(t.getName().endsWith("_download"), t.getParametersJsonSchema().contains("\"required\": [\"project\", \"target_file\"]"));
         }
     }
 
@@ -157,6 +159,7 @@ class PackageToolsTest {
         List<PluginTool> tools = PackageTools.all(new FakePort());
         String version = tool(tools, "mcpackage_hangar_check_version").execute(Map.of("project", "acme/econ"), SERVER).join();
         assertTrue(version.contains("version 2.0") && version.contains("an update is available"), version);
+        assertTrue(version.contains("\n- Econ-2.0.jar (10 bytes)\n- Econ-2.0-sources.zip — not a jar\n"), version);
 
         String deps = tool(tools, "mcpackage_spigotmc_dependency").execute(Map.of("project", "42"), SERVER).join();
         assertTrue(deps.contains("Vault (required) — not installed"), deps);
@@ -179,10 +182,15 @@ class PackageToolsTest {
     void downloadsInstallThroughThePortAndLog() {
         FakePort port = new FakePort();
         String answer = tool(PackageTools.all(port), "mcpackage_modrinth_download")
-                .execute(Map.of("project", "econ", "version", "2.0"), SERVER).join();
-        assertEquals(List.of("modrinth:econ:2.0"), port.installs);
+                .execute(Map.of("project", "econ", "version", "2.0", "target_file", "Econ-2.0.jar"), SERVER).join();
+        assertEquals(List.of("modrinth:econ:2.0:Econ-2.0.jar"), port.installs);
         assertEquals(1, port.logged.size());
         assertTrue(answer.startsWith("Modrinth econ: installed 2.0"), answer);
+
+        String missing = tool(PackageTools.all(port), "mcpackage_modrinth_download")
+                .execute(Map.of("project", "econ"), SERVER).join();
+        assertTrue(missing.contains("'target_file' argument is required"), missing);
+        assertEquals(1, port.installs.size());
     }
 
     @Test

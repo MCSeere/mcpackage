@@ -56,12 +56,13 @@ public interface PackageToolPort {
     /**
      * Installs a package into the plugins folder and records it.
      *
-     * @param platform  The platform.
-     * @param projectId The project.
-     * @param version   The version; null or blank for the newest.
+     * @param platform   The platform.
+     * @param projectId  The project.
+     * @param version    The version; null or blank for the newest.
+     * @param targetFile The version's file the agent chose, as the version lists it.
      * @return A future completing with the report; it never fails.
      */
-    CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version);
+    CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version, String targetFile);
 
     /**
      * Appends a tool run to today's log.

@@ -1,12 +1,23 @@
 # Platforms
 
-| Platform | A project is | Discovery | Versions | Download | Dependencies |
+| Platform | A project is | Discovery | Versions | Files offered | Dependencies |
 |---|---|---|---|---|---|
-| GitHub | `owner/repo` | Repositories tagged `minecraft-plugin` | Releases; a version is a tag | The release's first `.jar` asset | `plugin.yml` or `paper-plugin.yml` in the repository at that tag, then the release jar, then the README |
-| GitLab | Numeric id or `group/project` | Global project search (needs a token) or the public listing | Releases; a version is a tag | The first `.jar` release link, through `/releases/{tag}/downloads/{path}` | As GitHub |
-| Modrinth | Slug or id, such as `luckperms` | Projects of type `plugin` | Versions for Bukkit, Spigot, Paper, Purpur and Folia; newest first | The version's primary file | The version's own dependency list, with project names |
-| Hangar | `author/slug` | Project search | Paper versions; newest first | `/versions/{version}/PAPER/download` | The version's Paper plugin dependencies |
-| SpigotMC | Numeric resource id | An author's resources, by numeric author id | The current version only | The resource's download page | The `plugin.yml` inside the downloaded jar |
+| GitHub | `owner/repo` | Repositories tagged `minecraft-plugin` | Releases; a version is a tag | Every release asset | `plugin.yml` or `paper-plugin.yml` in the repository at that tag, then the release jar, then the README |
+| GitLab | Numeric id or `group/project` | Global project search (needs a token) or the public listing | Releases; a version is a tag | Every release link, fetched through `/releases/{tag}/downloads/{path}` | As GitHub |
+| Modrinth | Slug or id, such as `luckperms` | Projects of type `plugin` | Versions for Bukkit, Spigot, Paper, Purpur and Folia; newest first | Every file of the version, primary first | The version's own dependency list, with project names |
+| Hangar | `author/slug` | Project search | Paper versions; newest first | The Paper file, fetched from `/versions/{version}/PAPER/download` | The version's Paper plugin dependencies |
+| SpigotMC | Numeric resource id | An author's resources, by numeric author id | The current version only | One jar, `{Title}-{version}.jar`, fetched from the download page | The `plugin.yml` inside the downloaded jar |
+
+## Which file is downloaded
+
+A provider never guesses. A download names the file it wants, exactly as the version
+lists it (a name differing only in case also matches), and a name the version does not
+list, or a file that is not a `.jar`, is refused with the list of files it has.
+
+* The AI tools let the agent choose: the check-version tool lists every file, and the
+  download tool requires one of those names as `target_file`.
+* `/package install` and `/package update` have no agent, so they take the version's
+  first `.jar` (on Modrinth the primary file) and name it themselves.
 
 ## Limits worth knowing
 

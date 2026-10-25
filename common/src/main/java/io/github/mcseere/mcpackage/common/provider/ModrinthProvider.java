@@ -28,7 +28,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>A project is its slug or id. Discovery is limited to the {@code plugin}
  * project type and versions to the Bukkit-family loaders. The newest version is
- * the first one Modrinth lists; its jar is the primary file, and its
+ * the first one Modrinth lists; its files are listed primary first, and its
  * dependencies come from the version's own {@code dependencies} array.</p>
  */
 public final class ModrinthProvider extends AbstractHttpProvider {
@@ -117,14 +117,10 @@ public final class ModrinthProvider extends AbstractHttpProvider {
     }
 
     @Override
-    protected CompletableFuture<JarPayload> fetchJar(PackageVersion version) {
-        Optional<PackageFile> jar = version.jar();
-        if (jar.isEmpty()) {
-            return failed(Reason.NOT_FOUND, "Modrinth version " + version.version() + " has no .jar file.");
-        }
+    protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
         // Files are served from Modrinth's CDN, which takes no token.
-        HttpCall call = HttpCall.get(URI.create(jar.get().url()), Map.of("User-Agent", headers(null).get("User-Agent")));
-        return fetch(call, jar.get().name()).thenApply(result -> new JarPayload(result.body(), jar.get().name()));
+        HttpCall call = HttpCall.get(URI.create(file.url()), Map.of("User-Agent", headers(null).get("User-Agent")));
+        return fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**

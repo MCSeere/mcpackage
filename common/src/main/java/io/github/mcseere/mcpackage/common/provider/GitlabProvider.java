@@ -120,13 +120,9 @@ public final class GitlabProvider extends AbstractHttpProvider {
     }
 
     @Override
-    protected CompletableFuture<JarPayload> fetchJar(PackageVersion version) {
-        Optional<PackageFile> jar = version.jar();
-        if (jar.isEmpty()) {
-            return failed(Reason.NOT_FOUND, "Release " + version.version() + " of " + version.projectId() + " has no .jar link.");
-        }
-        HttpCall call = HttpCall.get(URI.create(jar.get().url()), headers(null));
-        return fetch(call, jar.get().name()).thenApply(result -> new JarPayload(result.body(), jar.get().name()));
+    protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
+        HttpCall call = HttpCall.get(URI.create(file.url()), headers(null));
+        return fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**

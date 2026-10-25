@@ -129,10 +129,23 @@ public abstract class AbstractPlatformTool implements PluginTool {
      * @return The JSON schema.
      */
     protected final String projectSchema() {
+        return projectSchema(null, null);
+    }
+
+    /**
+     * Builds the schema of a tool taking a project, an optional version and
+     * one more required text argument.
+     *
+     * @param extra       The extra argument's name; null for none.
+     * @param description The extra argument's description, for the AI.
+     * @return The JSON schema.
+     */
+    protected final String projectSchema(String extra, String description) {
         return "{\"type\": \"object\", \"properties\": {"
                 + "\"project\": {\"type\": \"string\", \"description\": \"The " + this.platform.displayName()
                 + " project: " + this.projectHint + ".\"}, "
                 + "\"version\": {\"type\": \"string\", \"description\": \"The version or tag. Leave it out for the newest.\"}"
-                + "}, \"required\": [\"project\"]}";
+                + ((extra == null) ? "" : ", \"" + extra + "\": {\"type\": \"string\", \"description\": \"" + description + "\"}")
+                + "}, \"required\": [\"project\"" + ((extra == null) ? "" : ", \"" + extra + "\"") + "]}";
     }
 }

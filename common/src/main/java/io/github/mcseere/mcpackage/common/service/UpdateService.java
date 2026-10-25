@@ -2,6 +2,7 @@ package io.github.mcseere.mcpackage.common.service;
 
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
+import io.github.mcseere.mcpackage.api.model.PackageFile;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
@@ -107,7 +108,14 @@ public final class UpdateService {
                     if (!apply) {
                         return CompletableFuture.completedFuture(new Entry(record, latest.version(), Status.AVAILABLE, ""));
                     }
-                    return provider.get().download(record.projectId(), latest.versionId(), this.updateDirectory, record.fileName())
+                    // No agent chooses here, so the new version's jar is picked as PackageVersion#jar() does.
+                    Optional<PackageFile> jar = latest.jar();
+                    if (jar.isEmpty()) {
+                        return CompletableFuture.completedFuture(new Entry(record, latest.version(), Status.FAILED,
+                                "version " + latest.version() + " has no .jar file"));
+                    }
+                    return provider.get().download(record.projectId(), latest.versionId(), jar.get().name(),
+                                    this.updateDirectory, record.fileName())
                             .thenApply(download -> {
                                 this.store.record(new InstalledPackage(record.platform(), record.projectId(),
                                         download.versionId(), download.version(), record.fileName(),

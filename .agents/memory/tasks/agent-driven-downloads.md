@@ -62,3 +62,20 @@ grouped by platform.
   names the packages.
 * `:tools:build` and `:bukkit:compileJava` pass.
 * Next: task 3 adds `target_file`.
+
+### Task 3 — feat/target-file
+
+* `api`: `IPlatformProvider#download(projectId, version, targetFile, directory, fileName)`;
+  `PackageVersion#file(name)` (exact, then case-insensitive) and `#fileNames()`.
+* `common`: `AbstractHttpProvider#locate` refuses a blank, unlisted or non-jar
+  `targetFile` and names the version's files; each provider's `fetchFile(version, file)`
+  fetches exactly that file (GitHub asset, GitLab link, Modrinth file, Hangar Paper file,
+  SpigotMC page). `InstallService#install` takes `targetFile`; with none (the
+  `/package install` command) it picks `PackageVersion#jar()` itself, as does
+  `UpdateService`.
+* `tools`: `PackageToolPort#install` takes `targetFile`; the download schema requires
+  `target_file`; check-version lists every file with its size and marks non-jars.
+* `bukkit`: the port passes `targetFile` through; `HandleInstall` passes none.
+* Wiki: `platforms.md` gains *Which file is downloaded*; `ai-tools.md` documents
+  `target_file`. 29 tests pass.
+* Next: task 4 adds the record tools and stops the download tool recording.

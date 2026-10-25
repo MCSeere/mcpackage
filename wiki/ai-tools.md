@@ -20,7 +20,8 @@ the lowercase id. Each platform's classes live in its own package,
 | Operation | Arguments |
 |---|---|
 | Discovery | `query` (required); `limit`, 1 to 25, default 10. On SpigotMC `query` is the numeric author id. |
-| Check version, dependency, download | `project` (required), as [Platforms](platforms.md) describes; `version`, left out for the newest. |
+| Check version, dependency | `project` (required), as [Platforms](platforms.md) describes; `version`, left out for the newest. |
+| Download | As check version, plus `target_file` (required): the exact name of one file the check-version tool listed. |
 
 ## Who may use them
 
@@ -32,11 +33,13 @@ the lowercase id. Each platform's classes live in its own package,
 
 ## What they do
 
-* Discovery, check version and dependency only read. Check version also compares the
-  newest version with what MCPackage installed; dependency marks each dependency
-  installed or not on this server.
-* Download installs exactly as `/package install` does: into `plugins/`, recorded in the
-  state file, loaded on the next restart, never over an existing file. Each download is
+* Discovery, check version and dependency only read. Check version lists every file
+  attached to the version, by name, and compares it with what MCPackage installed;
+  dependency marks each dependency installed or not on this server.
+* Download fetches exactly the `target_file` the agent chose — never a guessed jar — and
+  installs it as `/package install` does: into `plugins/`, recorded in the state file,
+  loaded on the next restart, never over an existing file. A name the version does not
+  list is answered with the files it has. Each download is
   logged to `logs/{date}.md`.
 * A failure — a missing project, a rate limit, a disabled platform, a download that is
   not a jar — is answered as `Error: …`, so the AI can tell the player what happened.
