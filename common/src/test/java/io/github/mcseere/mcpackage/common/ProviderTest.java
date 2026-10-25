@@ -1,0 +1,166 @@
+package io.github.mcseere.mcpackage.common;
+
+import io.github.mcseere.mcpackage.api.ProviderException;
+import io.github.mcseere.mcpackage.api.ProviderException.Reason;
+import io.github.mcseere.mcpackage.api.model.DependencyKind;
+import io.github.mcseere.mcpackage.api.model.DownloadResult;
+import io.github.mcseere.mcpackage.api.model.PackageDependency;
+import io.github.mcseere.mcpackage.api.model.PackageInfo;
+import io.github.mcseere.mcpackage.api.model.PackageVersion;
+import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.api.model.ProviderSettings;
+import io.github.mcseere.mcpackage.common.http.HttpErrors;
+import io.github.mcseere.mcpackage.common.provider.GithubProvider;
+import io.github.mcseere.mcpackage.common.provider.GitlabProvider;
+import io.github.mcseere.mcpackage.common.provider.HangarProvider;
+import io.github.mcseere.mcpackage.common.provider.ModrinthProvider;
+import io.github.mcseere.mcpackage.common.provider.SpigotMCProvider;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ProviderTest {
+
+    private static final String UA = "MCSeere-MCPackage/test";
+
+    private static ProviderSettings settings(PlatformType platform, String token) {
+        return new ProviderSettings(platform.defaultBaseUrl(), token);
+    }
+
+    private static <T> ProviderException failure(CompletableFuture<T> future) {
+        Throwable thrown = assertThrows(Throwable.class, future::join);
+        return (ProviderException) HttpErrors.unwrap(thrown);
+    }
+
+    @Test
+    void githubSearchesVersionsAndDownloads(@TempDir Path dir) {
+        FakeTransport http = new FakeTransport()
+                .text("/search/repositories?q=econ+topic:minecraft-plugin", """
+                        {"items": [{"full_name": "acme/econ", "name": "econ", "owner": {"login": "acme"},
+                          "description": "Money", "html_url": "https://github.com/acme/econ", "stargazers_count": 7}]}""")
+                .text("/repos/acme/econ/releases/latest", """
+                        {"tag_name": "v1.2.0", "published_at": "2026-01-01T00:00:00Z",
+                         "assets": [{"id": 5, "name": "notes.txt", "size": 3}, {"id": 9, "name": "Econ-1.2.0.jar", "size": 10}]}""")
+                .bytes("/releases/assets/9", FakeTransport.jar("name: Econ\ndepend: [Vault]"));
+        GithubProvider github = new GithubProvider(http, settings(PlatformType.GITHUB, "secret"), UA);
+
+        List<PackageInfo> found = github.search("econ", 5).join();
+        assertEquals("acme/econ", found.get(0).projectId());
+        assertEquals("Bearer secret", http.call("/search/").headers().get("Authorization"));
+
+        PackageVersion latest = github.latestVersion("acme/econ").join();
+        assertEquals("v1.2.0", latest.version());
+        assertEquals("Econ-1.2.0.jar", latest.jar().orElseThrow().name());
+
+        DownloadResult download = github.download("acme/econ", null, dir, null).join();
+        assertEquals(dir.resolve("Econ-1.2.0.jar"), download.file());
+        assertTrue(Files.exists(download.file()));
+        assertEquals("application/octet-stream", http.call("/releases/assets/9").headers().get("Accept"));
+
+        // No descriptor in the repository, so the release jar's own plugin.yml answers.
+        List<PackageDependency> deps = github.dependencies("acme/econ", null).join();
+        assertEquals(List.of(new PackageDependency("Vault", "", DependencyKind.REQUIRED)), deps);
+    }
+
+    @Test
+    void githubRejectsBadIdsAndReportsRateLimits() {
+        FakeTransport http = new FakeTransport()
+                .answer("/releases/latest", 403, Map.of("x-ratelimit-remaining", List.of("0")), new byte[0]);
+        GithubProvider github = new GithubProvider(http, settings(PlatformType.GITHUB, ""), UA);
+        assertEquals(Reason.INVALID_INPUT, failure(github.latestVersion("not a repo")).reason());
+        assertEquals(Reason.RATE_LIMITED, failure(github.latestVersion("acme/econ")).reason());
+        assertFalse(http.call("/releases/latest").headers().containsKey("Authorization"));
+    }
+
+    @Test
+    void gitlabUsesTheReleaseDownloadEndpoint(@TempDir Path dir) {
+        FakeTransport http = new FakeTransport()
+                .text("/projects/acme%2Ftool/releases/permalink/latest", """
+                        {"tag_name": "2.0.0", "released_at": "2026-02-02",
+                         "assets": {"links": [{"name": "Tool.jar", "url": "https://x/other",
+                           "direct_asset_url": "https://gitlab.com/acme/tool/-/releases/2.0.0/downloads/bin/Tool.jar"}]}}""")
+                .bytes("/releases/2.0.0/downloads/bin/Tool.jar", FakeTransport.jar("name: Tool"));
+        GitlabProvider gitlab = new GitlabProvider(http, settings(PlatformType.GITLAB, "tok"), UA);
+        DownloadResult download = gitlab.download("acme/tool", "", dir, "Renamed.jar").join();
+        assertEquals("2.0.0", download.version());
+        assertEquals(dir.resolve("Renamed.jar"), download.file());
+        assertEquals("tok", http.call("/downloads/bin/Tool.jar").headers().get("PRIVATE-TOKEN"));
+    }
+
+    @Test
+    void modrinthReadsVersionsAndNamedDependencies() {
+        FakeTransport http = new FakeTransport()
+                .text("/project/econ/version", """
+                        [{"id": "AbC", "version_number": "3.1", "date_published": "2026-03-03",
+                          "files": [{"filename": "econ-sources.jar", "url": "u1", "primary": false},
+                                    {"filename": "econ.jar", "url": "u2", "primary": true}]}]""")
+                .text("/version/AbC", """
+                        {"dependencies": [{"project_id": "P1", "dependency_type": "required"},
+                                          {"project_id": "P2", "dependency_type": "incompatible"}]}""")
+                .text("/projects?ids=", "[{\"id\": \"P1\", \"title\": \"Vault\"}]");
+        ModrinthProvider modrinth = new ModrinthProvider(http, settings(PlatformType.MODRINTH, ""), UA);
+        PackageVersion latest = modrinth.latestVersion("econ").join();
+        assertEquals("econ.jar", latest.jar().orElseThrow().name());
+        assertEquals(latest, modrinth.version("econ", "3.1").join());
+        assertEquals(List.of(new PackageDependency("Vault", "P1", DependencyKind.REQUIRED),
+                new PackageDependency("P2", "P2", DependencyKind.INCOMPATIBLE)), modrinth.dependencies("econ", null).join());
+        assertEquals(UA, http.call("/project/econ/version").headers().get("User-Agent"));
+        assertEquals(Reason.NOT_FOUND, failure(modrinth.version("econ", "9.9")).reason());
+    }
+
+    @Test
+    void hangarExchangesTheKeyAndReadsDependencies() {
+        FakeTransport http = new FakeTransport()
+                .text("/authenticate?apiKey=key", "{\"token\": \"jwt\", \"expiresIn\": 600000}")
+                .text("/projects/Acme/Econ/versions?limit=1", """
+                        {"result": [{"name": "4.0", "createdAt": "2026-04-04",
+                          "downloads": {"PAPER": {"fileInfo": {"name": "Econ-4.0.jar", "sizeBytes": 12}}}}]}""")
+                .text("/projects/Acme/Econ/versions/4.0", """
+                        {"name": "4.0", "pluginDependencies": {"PAPER": [
+                          {"name": "Vault", "required": true}, {"name": "PlaceholderAPI", "required": false}]}}""");
+        HangarProvider hangar = new HangarProvider(http, settings(PlatformType.HANGAR, "key"), UA);
+        assertEquals(List.of(new PackageDependency("Vault", "", DependencyKind.REQUIRED),
+                new PackageDependency("PlaceholderAPI", "", DependencyKind.OPTIONAL)), hangar.dependencies("Acme/Econ", null).join());
+        assertEquals("HangarAuth jwt", http.call("/versions/4.0").headers().get("Authorization"));
+        assertEquals(1, http.calls.stream().filter(c -> c.uri().toString().contains("/authenticate")).count());
+    }
+
+    @Test
+    void spigotNeedsAnAuthorIdAndFollowsTheDownloadPage(@TempDir Path dir) {
+        FakeTransport http = new FakeTransport()
+                .text("action=getResource&id=42", """
+                        {"id": "42", "title": "Cool Plugin", "current_version": "1.5",
+                         "author": {"id": "7", "username": "dev"}, "stats": {"downloads": "100"}}""")
+                .text("/resources/42/download", "<html><a href=\"/files/Cool-1.5.jar?x=1&amp;y=2\">get</a></html>")
+                .bytes("/files/Cool-1.5.jar", FakeTransport.jar("name: Cool\nsoftdepend: [Vault]"));
+        SpigotMCProvider spigot = new SpigotMCProvider(http, settings(PlatformType.SPIGOTMC, ""), UA);
+        assertEquals(Reason.UNSUPPORTED, failure(spigot.search("cool", 5)).reason());
+        assertEquals(Reason.INVALID_INPUT, failure(spigot.latestVersion("cool")).reason());
+        assertEquals("1.5", spigot.latestVersion("42").join().version());
+        assertEquals(Reason.UNSUPPORTED, failure(spigot.version("42", "1.4")).reason());
+        DownloadResult download = spigot.download("42", null, dir, null).join();
+        assertEquals("Cool-1.5.jar", download.file().getFileName().toString());
+        assertEquals(List.of(new PackageDependency("Vault", "", DependencyKind.OPTIONAL)), spigot.dependencies("42", null).join());
+    }
+
+    @Test
+    void spigotReportsABrowserCheckReadably(@TempDir Path dir) {
+        FakeTransport http = new FakeTransport()
+                .text("action=getResource&id=42", "{\"id\": \"42\", \"title\": \"X\", \"current_version\": \"1\"}")
+                .text("/resources/42/download", "<html>Just a moment...</html>");
+        SpigotMCProvider spigot = new SpigotMCProvider(http, settings(PlatformType.SPIGOTMC, ""), UA);
+        ProviderException error = failure(spigot.download("42", null, dir, null));
+        assertEquals(Reason.UNSUPPORTED, error.reason());
+        assertTrue(error.getMessage().contains("https://www.spigotmc.org/resources/42/download"));
+    }
+}
