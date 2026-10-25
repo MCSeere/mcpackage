@@ -1,10 +1,14 @@
 package io.github.mcseere.mcpackage.common.service;
 
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
+import io.github.mcseere.mcpackage.api.ProviderException;
+import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.DependencyKind;
 import io.github.mcseere.mcpackage.api.model.DownloadResult;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
+import io.github.mcseere.mcpackage.api.model.PackageFile;
+import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
@@ -78,14 +82,20 @@ public final class InstallService {
     /**
      * Installs a package.
      *
+     * <p>An agent names the file it chose in {@code targetFile}, and exactly
+     * that file is fetched. A caller with no agent to choose, such as
+     * {@code /package install}, passes null and gets the version's jar as
+     * {@link PackageVersion#jar()} picks it.</p>
+     *
      * @param platform        The platform.
      * @param projectId       The project.
      * @param version         The version or tag; null or blank for the newest.
+     * @param targetFile      The version's file to fetch; null or blank for its jar.
      * @param pluginInstalled Tells whether a plugin of a given name is on this server.
      * @return A future completing with the report; it never fails.
      */
     public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version,
-                                                    Predicate<String> pluginInstalled) {
+                                                    String targetFile, Predicate<String> pluginInstalled) {
         Optional<IPlatformProvider> provider = this.registry.get(platform);
         if (provider.isEmpty()) {
             return done(InstallReport.failed(platform, projectId, platform.displayName() + " is disabled in config.yml."));
@@ -100,7 +110,12 @@ public final class InstallService {
             return done(InstallReport.failed(platform, projectId, "already installed as " + existing.get().fileName()
                     + " (" + existing.get().version() + "); run /package update to replace it."));
         }
-        return provider.get().download(projectId, version, this.stagingDirectory, null)
+        CompletableFuture<Target> target = (targetFile != null && !targetFile.isBlank())
+                ? CompletableFuture.completedFuture(new Target(version, targetFile.strip()))
+                : defaultJar(provider.get(), projectId, version);
+        return target
+                .thenCompose(chosen -> provider.get().download(projectId, chosen.version(), chosen.file(),
+                        this.stagingDirectory, null))
                 .thenCompose(download -> place(provider.get(), download, pluginInstalled))
                 .exceptionally(failure -> InstallReport.failed(platform, projectId, Failures.message(failure)));
     }
@@ -141,6 +156,31 @@ public final class InstallService {
                 })
                 .exceptionally(failure -> new InstallReport(download.platform(), download.projectId(), true, message,
                         List.of(), List.of(), "Dependencies could not be read: " + Failures.message(failure)));
+    }
+
+    /**
+     * Picks a version's jar for a caller that named no file.
+     *
+     * @param provider  The provider.
+     * @param projectId The project.
+     * @param version   The version or tag; null or blank for the newest.
+     * @return A future completing with the resolved version and the jar's name.
+     */
+    private static CompletableFuture<Target> defaultJar(IPlatformProvider provider, String projectId, String version) {
+        CompletableFuture<PackageVersion> resolved = (version == null || version.isBlank())
+                ? provider.latestVersion(projectId) : provider.version(projectId, version.strip());
+        return resolved.thenApply(found -> new Target(found.versionId(), found.jar().map(PackageFile::name)
+                .orElseThrow(() -> new ProviderException(Reason.NOT_FOUND, provider.platform().displayName() + " "
+                        + found.projectId() + " " + found.version() + " has no .jar file."))));
+    }
+
+    /**
+     * The version and file a download fetches.
+     *
+     * @param version The version or tag; null or blank for the newest.
+     * @param file    The version's file to fetch.
+     */
+    private record Target(String version, String file) {
     }
 
     /**

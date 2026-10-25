@@ -13,8 +13,9 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Version check: reads a project's newest (or a named) version on one
- * platform and compares it with what MCPackage installed. Read-only, and needs
- * {@value Permissions#SEARCH}.
+ * platform, lists every file attached to it so the agent can choose the
+ * {@code target_file} to download, and compares it with what MCPackage
+ * installed. Read-only, and needs {@value Permissions#SEARCH}.
  */
 public abstract class AbstractCheckVersionTool extends AbstractPlatformTool {
 
@@ -42,8 +43,9 @@ public abstract class AbstractCheckVersionTool extends AbstractPlatformTool {
     @Override
     public String getDescription() {
         return "Checks a " + platform().displayName() + " project's newest version (or one named version): its version, "
-                + "publish date and jar file, and whether it is newer than the copy MCPackage installed on this server. "
-                + "Read-only.";
+                + "publish date, every file attached to it, and whether it is newer than the copy MCPackage installed on "
+                + "this server. Pass one of the listed file names as target_file to mcpackage_" + platform().id()
+                + "_download. Read-only.";
     }
 
     @Override
@@ -74,9 +76,21 @@ public abstract class AbstractCheckVersionTool extends AbstractPlatformTool {
             out.append(", published ").append(found.publishedAt());
         }
         out.append(". ");
-        Optional<PackageFile> jar = found.jar();
-        out.append(jar.map(f -> "Jar: " + f.name() + (f.size() >= 0 ? " (" + f.size() + " bytes). " : ". "))
-                .orElse("No jar file is attached. "));
+        if (found.files().isEmpty()) {
+            out.append("No files are attached. ");
+        } else {
+            out.append("Files (").append(found.files().size()).append("), by name for target_file:");
+            for (PackageFile file : found.files()) {
+                out.append("\n- ").append(file.name());
+                if (file.size() >= 0) {
+                    out.append(" (").append(file.size()).append(" bytes)");
+                }
+                if (!file.isJar()) {
+                    out.append(" — not a jar");
+                }
+            }
+            out.append('\n');
+        }
         if (installed.isEmpty()) {
             out.append("MCPackage has not installed this project here.");
         } else {

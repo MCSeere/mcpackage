@@ -68,13 +68,22 @@ public interface IPlatformProvider {
     CompletableFuture<List<PackageDependency>> dependencies(String projectId, String version);
 
     /**
-     * Downloads a version's plugin jar into a directory.
+     * Downloads one named file of a version into a directory.
      *
-     * @param projectId The project, as the platform identifies it.
-     * @param version   The version or tag; null or blank for the newest.
-     * @param directory The directory to write the jar into; created when missing.
-     * @param fileName  The file name to write; null to keep the platform's own.
+     * <p>The provider never guesses which file is wanted: it fetches exactly
+     * {@code targetFile}, one of the names {@link PackageVersion#files()} lists
+     * for that version, and fails with {@link ProviderException.Reason#NOT_FOUND}
+     * when the version has no file of that name, or
+     * {@link ProviderException.Reason#INVALID_INPUT} when it is blank or not a
+     * {@code .jar}.</p>
+     *
+     * @param projectId  The project, as the platform identifies it.
+     * @param version    The version or tag; null or blank for the newest.
+     * @param targetFile The file to fetch, as the version lists it.
+     * @param directory  The directory to write the jar into; created when missing.
+     * @param fileName   The file name to write; null to keep the platform's own.
      * @return A future completing with what was written.
      */
-    CompletableFuture<DownloadResult> download(String projectId, String version, Path directory, String fileName);
+    CompletableFuture<DownloadResult> download(String projectId, String version, String targetFile, Path directory,
+                                               String fileName);
 }

@@ -27,8 +27,8 @@ import java.util.regex.Pattern;
  * GitHub releases ({@code https://api.github.com}).
  *
  * <p>A project is {@code owner/repo}. Discovery searches repositories tagged
- * {@code minecraft-plugin}; a version is a release tag and its jar is the first
- * {@code .jar} asset. Dependencies come from the repository's descriptor at that
+ * {@code minecraft-plugin}; a version is a release tag and its files are the
+ * release assets, of which a download fetches the one it is told to. Dependencies come from the repository's descriptor at that
  * tag, then the release jar's own descriptor, then the README.</p>
  */
 public final class GithubProvider extends AbstractHttpProvider {
@@ -124,13 +124,9 @@ public final class GithubProvider extends AbstractHttpProvider {
     }
 
     @Override
-    protected CompletableFuture<JarPayload> fetchJar(PackageVersion version) {
-        Optional<PackageFile> jar = version.jar();
-        if (jar.isEmpty()) {
-            return failed(Reason.NOT_FOUND, "Release " + version.version() + " of " + version.projectId() + " has no .jar asset.");
-        }
-        HttpCall call = HttpCall.get(URI.create(jar.get().url()), headers("application/octet-stream"));
-        return fetch(call, jar.get().name()).thenApply(result -> new JarPayload(result.body(), jar.get().name()));
+    protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
+        HttpCall call = HttpCall.get(URI.create(file.url()), headers("application/octet-stream"));
+        return fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**

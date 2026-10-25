@@ -62,7 +62,7 @@ class ProviderTest {
         assertEquals("v1.2.0", latest.version());
         assertEquals("Econ-1.2.0.jar", latest.jar().orElseThrow().name());
 
-        DownloadResult download = github.download("acme/econ", null, dir, null).join();
+        DownloadResult download = github.download("acme/econ", null, "Econ-1.2.0.jar", dir, null).join();
         assertEquals(dir.resolve("Econ-1.2.0.jar"), download.file());
         assertTrue(Files.exists(download.file()));
         assertEquals("application/octet-stream", http.call("/releases/assets/9").headers().get("Accept"));
@@ -70,6 +70,30 @@ class ProviderTest {
         // No descriptor in the repository, so the release jar's own plugin.yml answers.
         List<PackageDependency> deps = github.dependencies("acme/econ", null).join();
         assertEquals(List.of(new PackageDependency("Vault", "", DependencyKind.REQUIRED)), deps);
+    }
+
+    @Test
+    void downloadsFetchExactlyTheNamedFile(@TempDir Path dir) {
+        FakeTransport http = new FakeTransport()
+                .text("/project/econ/version", """
+                        [{"id": "AbC", "version_number": "3.1",
+                          "files": [{"filename": "econ.jar", "url": "https://cdn/primary.jar", "primary": true},
+                                    {"filename": "econ-folia.jar", "url": "https://cdn/folia.jar", "primary": false},
+                                    {"filename": "econ.zip", "url": "https://cdn/econ.zip", "primary": false}]}]""")
+                .bytes("https://cdn/folia.jar", FakeTransport.jar("name: EconFolia"));
+        ModrinthProvider modrinth = new ModrinthProvider(http, settings(PlatformType.MODRINTH, ""), UA);
+        PackageVersion latest = modrinth.latestVersion("econ").join();
+        assertEquals(List.of("econ.jar", "econ-folia.jar", "econ.zip"), latest.fileNames());
+
+        DownloadResult download = modrinth.download("econ", null, "ECON-FOLIA.jar", dir, null).join();
+        assertEquals(dir.resolve("econ-folia.jar"), download.file());
+        assertFalse(http.calls.stream().anyMatch(c -> c.uri().toString().contains("primary.jar")));
+
+        ProviderException unknown = failure(modrinth.download("econ", null, "other.jar", dir, null));
+        assertEquals(Reason.NOT_FOUND, unknown.reason());
+        assertTrue(unknown.getMessage().contains("econ.jar, econ-folia.jar, econ.zip"), unknown.getMessage());
+        assertEquals(Reason.INVALID_INPUT, failure(modrinth.download("econ", null, "econ.zip", dir, null)).reason());
+        assertEquals(Reason.INVALID_INPUT, failure(modrinth.download("econ", null, " ", dir, null)).reason());
     }
 
     @Test
@@ -91,7 +115,7 @@ class ProviderTest {
                            "direct_asset_url": "https://gitlab.com/acme/tool/-/releases/2.0.0/downloads/bin/Tool.jar"}]}}""")
                 .bytes("/releases/2.0.0/downloads/bin/Tool.jar", FakeTransport.jar("name: Tool"));
         GitlabProvider gitlab = new GitlabProvider(http, settings(PlatformType.GITLAB, "tok"), UA);
-        DownloadResult download = gitlab.download("acme/tool", "", dir, "Renamed.jar").join();
+        DownloadResult download = gitlab.download("acme/tool", "", "Tool.jar", dir, "Renamed.jar").join();
         assertEquals("2.0.0", download.version());
         assertEquals(dir.resolve("Renamed.jar"), download.file());
         assertEquals("tok", http.call("/downloads/bin/Tool.jar").headers().get("PRIVATE-TOKEN"));
@@ -148,7 +172,7 @@ class ProviderTest {
         assertEquals(Reason.INVALID_INPUT, failure(spigot.latestVersion("cool")).reason());
         assertEquals("1.5", spigot.latestVersion("42").join().version());
         assertEquals(Reason.UNSUPPORTED, failure(spigot.version("42", "1.4")).reason());
-        DownloadResult download = spigot.download("42", null, dir, null).join();
+        DownloadResult download = spigot.download("42", null, "Cool-Plugin-1.5.jar", dir, null).join();
         assertEquals("Cool-1.5.jar", download.file().getFileName().toString());
         assertEquals(List.of(new PackageDependency("Vault", "", DependencyKind.OPTIONAL)), spigot.dependencies("42", null).join());
     }
@@ -159,7 +183,7 @@ class ProviderTest {
                 .text("action=getResource&id=42", "{\"id\": \"42\", \"title\": \"X\", \"current_version\": \"1\"}")
                 .text("/resources/42/download", "<html>Just a moment...</html>");
         SpigotMCProvider spigot = new SpigotMCProvider(http, settings(PlatformType.SPIGOTMC, ""), UA);
-        ProviderException error = failure(spigot.download("42", null, dir, null));
+        ProviderException error = failure(spigot.download("42", null, "X-1.jar", dir, null));
         assertEquals(Reason.UNSUPPORTED, error.reason());
         assertTrue(error.getMessage().contains("https://www.spigotmc.org/resources/42/download"));
     }

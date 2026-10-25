@@ -5,6 +5,7 @@ import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.DownloadResult;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
+import io.github.mcseere.mcpackage.api.model.PackageFile;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
@@ -109,12 +110,13 @@ public abstract class AbstractHttpProvider implements IPlatformProvider {
     }
 
     /**
-     * Fetches the jar of a resolved version.
+     * Fetches one file of a resolved version.
      *
      * @param version The version.
+     * @param file    The file to fetch, one of the version's own files.
      * @return A future completing with the jar's bytes and suggested file name.
      */
-    protected abstract CompletableFuture<JarPayload> fetchJar(PackageVersion version);
+    protected abstract CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file);
 
     /**
      * Downloaded jar bytes and the name the platform gave them.
@@ -138,9 +140,37 @@ public abstract class AbstractHttpProvider implements IPlatformProvider {
         return (version == null || version.isBlank()) ? latestVersion(projectId) : version(projectId, version.strip());
     }
 
+    /**
+     * Finds the file a caller asked for among a version's files.
+     *
+     * <p>There is no fallback: a blank name, a name the version does not list
+     * and a file that is not a jar are each refused, naming the files the
+     * version has so the caller can choose again.</p>
+     *
+     * @param version    The version.
+     * @param targetFile The file name asked for.
+     * @return The file.
+     * @throws ProviderException When the name is blank, unknown or not a jar.
+     */
+    protected final PackageFile locate(PackageVersion version, String targetFile) {
+        String listed = version.fileNames().isEmpty() ? "it has no files"
+                : "its files are " + String.join(", ", version.fileNames());
+        if (targetFile == null || targetFile.isBlank()) {
+            throw new ProviderException(Reason.INVALID_INPUT, "Name the file to download; " + listed + ".");
+        }
+        PackageFile file = version.file(targetFile).orElseThrow(() -> new ProviderException(Reason.NOT_FOUND,
+                name() + " " + version.projectId() + " " + version.version() + " has no file named '"
+                        + targetFile.strip() + "'; " + listed + "."));
+        if (!file.isJar()) {
+            throw new ProviderException(Reason.INVALID_INPUT, file.name() + " is not a .jar file; " + listed + ".");
+        }
+        return file;
+    }
+
     @Override
-    public CompletableFuture<DownloadResult> download(String projectId, String version, Path directory, String fileName) {
-        return resolve(projectId, version).thenCompose(resolved -> fetchJar(resolved).thenApply(jar -> {
+    public CompletableFuture<DownloadResult> download(String projectId, String version, String targetFile, Path directory,
+                                                      String fileName) {
+        return resolve(projectId, version).thenCompose(resolved -> fetchFile(resolved, locate(resolved, targetFile)).thenApply(jar -> {
             String fallback = resolved.projectId().replaceAll(".*/", "") + "-" + resolved.version();
             String name = JarFiles.safeName((fileName == null || fileName.isBlank()) ? jar.fileName() : fileName, fallback);
             Path written = JarFiles.write(jar.bytes(), directory, name);
@@ -151,13 +181,18 @@ public abstract class AbstractHttpProvider implements IPlatformProvider {
 
     /**
      * Reads dependencies from the version's own jar, for platforms that
-     * publish no dependency metadata.
+     * publish no dependency metadata. Only the descriptor is read and nothing
+     * is written, so the version's first jar stands in for the plugin.
      *
      * @param version The version.
      * @return A future completing with what the jar's descriptor declares.
      */
     protected final CompletableFuture<List<PackageDependency>> dependenciesFromJar(PackageVersion version) {
-        return fetchJar(version).thenApply(jar -> JarDescriptorReader.read(jar.bytes())
+        Optional<PackageFile> jar = version.jar();
+        if (jar.isEmpty()) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+        return fetchFile(version, jar.get()).thenApply(payload -> JarDescriptorReader.read(payload.bytes())
                 .map(PluginDescriptorParser::parse)
                 .orElse(List.of()));
     }

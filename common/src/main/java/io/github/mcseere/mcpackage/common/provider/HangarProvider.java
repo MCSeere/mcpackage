@@ -140,11 +140,11 @@ public final class HangarProvider extends AbstractHttpProvider {
     }
 
     @Override
-    protected CompletableFuture<JarPayload> fetchJar(PackageVersion version) {
-        String name = version.jar().map(PackageFile::name).orElse(version.projectId().replaceAll(".*/", "") + "-" + version.version() + ".jar");
+    protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
+        // A version carries one Paper file, served by the download endpoint, which locate() already matched by name.
         URI uri = api("/projects/" + version.projectId() + "/versions/" + encode(version.versionId()) + "/" + PAPER + "/download");
-        return authenticated(() -> fetch(HttpCall.get(uri, headers(null)), name))
-                .thenApply(result -> new JarPayload(result.body(), name));
+        return authenticated(() -> fetch(HttpCall.get(uri, headers(null)), file.name()))
+                .thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**

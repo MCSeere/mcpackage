@@ -94,8 +94,8 @@ public final class BukkitPackageToolPort implements PackageToolPort {
     }
 
     @Override
-    public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version) {
-        return this.runtime.get().install().install(platform, projectId, version, this::isPluginInstalled);
+    public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version, String targetFile) {
+        return this.runtime.get().install().install(platform, projectId, version, targetFile, this::isPluginInstalled);
     }
 
     @Override

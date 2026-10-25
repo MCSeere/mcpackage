@@ -8,9 +8,10 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Download: installs a project's jar from one platform into the plugins
- * folder, records it in the platform's state file and logs the run. It changes
- * the server, so it needs {@value Permissions#INSTALL}.
+ * Download: installs the one file the agent chose ({@code target_file}) of a
+ * project's version from one platform into the plugins folder, records it in
+ * the platform's state file and logs the run. It changes the server, so it
+ * needs {@value Permissions#INSTALL}.
  *
  * <p>The jar is never loaded: it starts on the next restart. A project already
  * installed by MCPackage, or a jar whose file name is already taken, is refused,
@@ -41,24 +42,27 @@ public abstract class AbstractDownloadTool extends AbstractPlatformTool {
 
     @Override
     public String getDescription() {
-        return "Downloads a " + platform().displayName() + " project's newest (or named) plugin jar into the server's "
-                + "plugins folder and records it so /package update keeps it current. The plugin loads on the next "
-                + "restart; required dependencies the server lacks are listed. Changes the server: confirm the project "
-                + "with the discovery and dependency tools first.";
+        return "Downloads one file of a " + platform().displayName() + " project's newest (or named) version into the "
+                + "server's plugins folder and records it so /package update keeps it current. Pick the file yourself: "
+                + "call mcpackage_" + platform().id() + "_check_version first and pass one of the file names it lists as "
+                + "target_file. The plugin loads on the next restart; required dependencies the server lacks are listed. "
+                + "Changes the server: confirm the project with the discovery and dependency tools first.";
     }
 
     @Override
     public String getParametersJsonSchema() {
-        return projectSchema();
+        return projectSchema("target_file", "The exact name of the file to download, one of the files "
+                + "mcpackage_" + platform().id() + "_check_version lists for that version.");
     }
 
     @Override
     protected final CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String project = ToolArguments.required(arguments, "project");
         String version = ToolArguments.optional(arguments, "version");
+        String targetFile = ToolArguments.required(arguments, "target_file");
         // Fails fast with a readable answer when the platform is disabled.
         provider();
-        return port().install(platform(), project, version).thenApply(report -> {
+        return port().install(platform(), project, version, targetFile).thenApply(report -> {
             port().log(caller, report);
             return format(report);
         });
