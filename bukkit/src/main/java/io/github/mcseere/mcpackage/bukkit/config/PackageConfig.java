@@ -1,0 +1,56 @@
+package io.github.mcseere.mcpackage.bukkit.config;
+
+import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.api.model.ProviderSettings;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.time.Duration;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * The settings read from {@code config.yml}, once per enable or reload.
+ *
+ * <p>This is the central place platform tokens are read from: each platform's
+ * {@code token} is handed to its provider only, and never logged or shown.</p>
+ *
+ * @param providers   Each enabled platform's base URL and token.
+ * @param timeout     How long one HTTP request may take.
+ * @param searchLimit The most results per platform a search shows.
+ * @param agentLogs   True to have MCAgents write each run's log entry.
+ */
+public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Duration timeout, int searchLimit,
+                            boolean agentLogs) {
+
+    /**
+     * Copies the provider map so the settings cannot change.
+     */
+    public PackageConfig {
+        providers = Collections.unmodifiableMap(new EnumMap<>(providers));
+    }
+
+    /**
+     * Reads the settings, falling back to safe defaults for anything missing.
+     *
+     * @param config The loaded {@code config.yml}.
+     * @return The settings.
+     */
+    public static PackageConfig from(FileConfiguration config) {
+        Map<PlatformType, ProviderSettings> providers = new EnumMap<>(PlatformType.class);
+        for (PlatformType platform : PlatformType.values()) {
+            ConfigurationSection section = config.getConfigurationSection("platforms." + platform.id());
+            if (section != null && !section.getBoolean("enabled", true)) {
+                continue;
+            }
+            String baseUrl = (section == null) ? "" : section.getString("base_url", "");
+            String token = (section == null) ? "" : section.getString("token", "");
+            providers.put(platform, new ProviderSettings(
+                    (baseUrl == null || baseUrl.isBlank()) ? platform.defaultBaseUrl() : baseUrl, token));
+        }
+        long timeoutSeconds = Math.max(5, config.getLong("http.timeout_seconds", 30));
+        int limit = Math.max(1, Math.min(25, config.getInt("search.limit", 5)));
+        return new PackageConfig(providers, Duration.ofSeconds(timeoutSeconds), limit, config.getBoolean("agent.write_logs", true));
+    }
+}

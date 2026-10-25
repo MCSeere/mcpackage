@@ -1,0 +1,45 @@
+name: ${name}
+version: ${version}
+main: io.github.mcseere.mcpackage.engine.MCPackageEnginePlugin
+api-version: '1.20'
+author: MCSeere
+description: A universal AI-powered plugin package manager for SpigotMC, PaperMC and FoliaMC
+folia-supported: true
+
+# MCAgents is optional: when present it writes the run logs and receives the
+# twenty AI tools, so it loads first.
+softdepend: [MCAgents]
+
+commands:
+  mcpackage:
+    description: Search, install and update plugins from GitHub, GitLab, Modrinth, Hangar and SpigotMC.
+    usage: /mcpackage <help|search|install|update|reload>
+    aliases: [package]
+
+# Every subcommand needs its own node, and every node defaults to op: this
+# plugin changes what the server runs.
+permissions:
+  mcseere.mcpackage.*:
+    description: Every MCPackage permission.
+    default: op
+    children:
+      mcseere.mcpackage.help: true
+      mcseere.mcpackage.search: true
+      mcseere.mcpackage.install: true
+      mcseere.mcpackage.update: true
+      mcseere.mcpackage.reload: true
+  mcseere.mcpackage.help:
+    description: Show the /package help menu.
+    default: op
+  mcseere.mcpackage.search:
+    description: Search the platforms with /package search, and use the AI discovery, version and dependency tools.
+    default: op
+  mcseere.mcpackage.install:
+    description: Install a plugin with /package install, and use the AI download tools.
+    default: op
+  mcseere.mcpackage.update:
+    description: Check and download updates of the recorded plugins with /package update.
+    default: op
+  mcseere.mcpackage.reload:
+    description: Reread config.yml with /package reload.
+    default: op
