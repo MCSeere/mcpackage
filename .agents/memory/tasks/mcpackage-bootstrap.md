@@ -113,3 +113,22 @@ MCAgents as a tool.
 * Failures, rate limits included, come back as `Error:` answers; downloads install through
   the port and are logged.
 * 6 tests pass. Next: task 6 implements the port, registrar and command in `bukkit`.
+
+### Task 6 — feat/command
+
+* `bukkit`: `AbstractMCPackagePlugin` (one bootstrap for every platform), `MCPackageRuntime`
+  rebuilt whole on reload, `PackageConfig` (the central place tokens are read from),
+  `PlatformSupport` (async executor plus a sender executor that is the player's region on
+  Folia), the optional `MCAgentsBridge` (server caller, no tools, used to write log
+  entries) and `MCAgentsToolRegistrar`, which registers all twenty tools when MCAgents
+  runs, and `BukkitPackageToolPort`.
+* `/mcpackage`, alias `/package`: `help`, `search [platform] <query>`,
+  `install <platform> <project> [version]`, `update [check]` and `reload`. Every path
+  checks its own `mcseere.mcpackage.*` node (all default `op`); work runs off the calling
+  thread for any sender, including the console or an agent dispatching the command.
+* `RunReporter` sends each report to its sender and appends it to
+  `plugins/MCPackage/logs/{date}.md`; `AgentLogAuthor` has MCAgents write the entry and
+  always keeps the plain report under it, falling back to the report alone.
+* The SpigotMC, PaperMC and FoliaMC bootstraps and the engine entry point, each with
+  `plugin.yml` (`softdepend: [MCAgents]`, the permission tree) and `config.yml`. The
+  universal jar carries one `plugin.yml` and one `config.yml`; `./gradlew build` passes.
