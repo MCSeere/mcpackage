@@ -13,3 +13,4 @@ description: Router for this repository's agent set — lists every index and no
 | Index | Scope | Load when |
 |---|---|---|
 | [`memory-index.md`](memory-index.md) | `.agents/memory/` | Every session, to continue recorded work. |
+| [`project-wiki-index.md`](project-wiki-index.md) | `wiki/` | Writing or checking human documentation. |

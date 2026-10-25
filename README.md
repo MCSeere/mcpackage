@@ -2,31 +2,55 @@
 
 **The Intelligent AI-Powered Package Manager for Minecraft Servers**
 
-`mcpackage` (developed under the MCSeere organization) is a next-generation, AI-driven package manager and updater for Minecraft plugins. Designed for the MCEngine ecosystem, it automates plugin discovery, compatibility checking, and downloading across multiple platforms using Model Context Protocol (MCP) and AI tool calling.
+`mcpackage` (developed under the MCSeere organization) is an AI-driven package manager
+and updater for Minecraft server plugins. It discovers plugins, checks their versions,
+resolves their dependencies and downloads them from GitHub, GitLab, Modrinth, Hangar
+(PaperMC) and SpigotMC, and it hands every one of those operations to
+[MCAgents](https://github.com/MCPaimon/mcagents) as an AI tool.
 
-## 🚀 Core Features
+## Project Overview
 
-*   **AI-Powered Operations**: Integrates with MCAgents to intelligently check server environment compatibility (Paper, Folia, Spigot, Fabric) *before* downloading updates to prevent server crashes.
-*   **Multi-Platform Support**: Seamlessly fetches releases and updates from GitHub, GitLab, Modrinth, Hangar (PaperMC), and SpigotMC.
-*   **Conversational Administration**: Allows server owners to manage, update, and discover plugins using natural language commands.
-*   **Smart Dependency Resolution**: Automatically detects and fetches required dependencies for target plugins.
+* **Platform:** [github.com](https://github.com)
+* **Organization:** [MCSeere](https://github.com/MCSeere)
+* **Repository:** [mcpackage](https://github.com/MCSeere/mcpackage)
 
-## 📂 Configuration & State Management
+## Core Features
 
-The system separates authentication from state management. 
+*   **One universal jar.** `MCPackage.jar` runs on SpigotMC, PaperMC and FoliaMC and
+    detects the server at startup.
+*   **Multi-platform support.** Search, version checks, dependency resolution and
+    downloads for GitHub, GitLab, Modrinth, Hangar and SpigotMC.
+*   **AI tools.** Twenty MCAgents tools, one per platform and operation, registered at
+    runtime by reflection when MCAgents is installed. MCAgents is optional.
+*   **Safe by default.** `/package` (alias of `/mcpackage`) needs a `mcseere.mcpackage.*`
+    permission for every subcommand, downloads never overwrite a running plugin, and
+    updates apply on the next restart.
+*   **Reports and logs.** Every run is reported to whoever started it and logged to
+    `plugins/MCPackage/logs/{date}.md`, written by the agent when MCAgents is present.
 
-*   `config.yml`: The core configuration file used to store platform authentication tokens (e.g., GitHub Personal Access Tokens, Modrinth API keys) securely.
-*   **State Files (`*.json`)**: The following JSON files act as state/lock files. They **only save the records of downloaded plugins**, tracking the exact version tag, repository slug, and platform origin currently installed on your server.
-    *   `github.json` - Tracks plugins downloaded from GitHub Releases.
-    *   `gitlab.json` - Tracks plugins downloaded from GitLab Releases.
-    *   `modrinth.json` - Tracks plugins downloaded via Modrinth project slugs.
-    *   `spigotmc.json` - Tracks plugins downloaded from SpigotMC resources.
-    *   `papermc.json` - Tracks plugins downloaded from PaperMC/Hangar.
-    *   *(More platform state files will be generated as new platforms like Azure or Bitbucket are integrated).*
+## Configuration & State Management
+
+The system separates authentication from state management.
+
+*   `config.yml` stores the platform authentication tokens (for example GitHub personal
+    access tokens or Modrinth API keys). Tokens are only ever sent to their own platform.
+*   **State files (`*.json`)** only record the plugins MCPackage installed: the project,
+    the version, the jar's file name and the platform it came from — `github.json`,
+    `gitlab.json`, `modrinth.json`, `spigotmc.json` and `papermc.json` (Hangar).
+
+## Documentation
+
+| Page | Covers |
+|---|---|
+| [Installation](wiki/installation.md) | Requirements, the jar to install, building from source. |
+| [Configuration](wiki/configuration.md) | Every `config.yml` key and the state files. |
+| [Commands](wiki/commands.md) | `/package` subcommands, permissions, reports and logs. |
+| [Platforms](wiki/platforms.md) | How each platform addresses a project and what it supports. |
+| [AI tools](wiki/ai-tools.md) | The twenty MCAgents tools and who may use them. |
 
 ## ⚖️ License & Terms of Use
 
-This software is **PROPRIETARY AND COMMERCIAL**. It is not open-source. 
-Usage is strictly limited to authorized MCSeere organizations, individuals with explicit written permission, and users holding an active monthly or yearly subscription. Reverse engineering, redistribution, and unauthorized sharing are strictly prohibited. 
+This software is **PROPRIETARY AND COMMERCIAL**. It is not open-source.
+Usage is strictly limited to authorized MCSeere organizations, individuals with explicit written permission, and users holding an active monthly or yearly subscription. Reverse engineering, redistribution, and unauthorized sharing are strictly prohibited.
 
 Please see the [LICENSE](LICENSE) file for full legal terms and conditions.

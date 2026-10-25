@@ -1,0 +1,40 @@
+# AI tools
+
+When MCAgents is running, MCPackage registers twenty tools with it under the category
+`mcpackage`: four operations on each of five platforms. The binding is made at runtime
+by reflection, so MCPackage is not tied to one MCAgents build; without MCAgents nothing
+is registered and the commands keep working.
+
+| Class | Tool name | Permission |
+|---|---|---|
+| `{Prefix}DiscoveryTool` | `mcpackage_{platform}_discovery` | `mcseere.mcpackage.search` |
+| `{Prefix}CheckVersionTool` | `mcpackage_{platform}_check_version` | `mcseere.mcpackage.search` |
+| `{Prefix}DependencyTool` | `mcpackage_{platform}_dependency` | `mcseere.mcpackage.search` |
+| `{Prefix}DownloadTool` | `mcpackage_{platform}_download` | `mcseere.mcpackage.install` |
+
+`{Prefix}` is `Github`, `Gitlab`, `Modrinth`, `Hangar` or `SpigotMC`; `{platform}` is
+the lowercase id. Arguments:
+
+| Operation | Arguments |
+|---|---|
+| Discovery | `query` (required); `limit`, 1 to 25, default 10. On SpigotMC `query` is the numeric author id. |
+| Check version, dependency, download | `project` (required), as [Platforms](platforms.md) describes; `version`, left out for the newest. |
+
+## Who may use them
+
+* **The server** — the console, or a job MCAgents runs for the server — may use every
+  tool.
+* **A player** may use a tool only while online and holding its permission, checked on
+  the player's own thread.
+* **Anyone else**, such as an unknown caller type, is refused.
+
+## What they do
+
+* Discovery, check version and dependency only read. Check version also compares the
+  newest version with what MCPackage installed; dependency marks each dependency
+  installed or not on this server.
+* Download installs exactly as `/package install` does: into `plugins/`, recorded in the
+  state file, loaded on the next restart, never over an existing file. Each download is
+  logged to `logs/{date}.md`.
+* A failure — a missing project, a rate limit, a disabled platform, a download that is
+  not a jar — is answered as `Error: …`, so the AI can tell the player what happened.
