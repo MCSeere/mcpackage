@@ -1,0 +1,53 @@
+---
+name: agent-driven-downloads
+description: Task record for moving the tools into platform packages, letting the agent pick the downloaded file, and adding explicit record tools.
+---
+
+# Agent-driven downloads
+
+**Status:** in progress
+
+## Goal
+
+The AI agent, not a guess in the provider, decides which file of a release is
+downloaded, and records an install in the state file explicitly, with the tool classes
+grouped by platform.
+
+## Objective
+
+* Every `{Prefix}*Tool` lives in `io.github.mcseere.mcpackage.tools.{platform}`; the
+  bases and helpers stay in `io.github.mcseere.mcpackage.tools`.
+* Check-version answers list every file of a version; download tools require
+  `target_file`, passed through `PackageToolPort#install`, `InstallService#install` and
+  `IPlatformProvider#download`, and every provider fetches exactly that file or fails.
+* Five `mcpackage_{platform}_record` tools (`project`, `version`, `file_name`, node
+  `mcseere.mcpackage.install`) write the state file through `PackageToolPort#recordPackage`;
+  the download tool no longer records, so the two never write the same install twice.
+* `./gradlew build` passes; the chain merges in order and Publish/Release are green.
+
+## Decisions taken while the owner was away
+
+| Question | Choice |
+|---|---|
+| Who picks a file when there is no agent | `/package install` and `/package update` pick the version's jar themselves (`PackageVersion#jar`) and pass its name; providers never guess. |
+| Does `/package install` still record | Yes, in one step: it has no agent to call the record tool. Only the tool path skips recording. |
+| A `target_file` that is not listed | The download fails with `NOT_FOUND` and lists the files the version has. |
+| What the record tool checks | The file name is a plain jar name and the jar is in `plugins/`. |
+| Version | `0.2.0`: the `api` contract breaks, and a pre-1.0 break is a minor bump. |
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | Task record | `chore/agent-driven-downloads-plan` | |
+| 2 | Tool namespaces | `refactor/tool-namespace` | |
+| 3 | Agent-chosen download file | `feat/target-file` | |
+| 4 | Record tools | `feat/record-tool` | |
+| 5 | Release | `release/0.2.0` | |
+
+## Progress
+
+### Task 1 — chore/agent-driven-downloads-plan
+
+* Added this record and its memory index row.
+* Next: task 2 moves the platform tools into their packages.
