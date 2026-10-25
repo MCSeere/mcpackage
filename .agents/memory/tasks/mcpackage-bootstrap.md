@@ -66,3 +66,14 @@ MCAgents as a tool.
   them all `implementation` and shades `MCPackage-{version}.jar`, keeping only its own
   `plugin.yml` and `config.yml`.
 * `./gradlew build` passes on the empty modules (Maven Central answered 429 twice first).
+
+### Task 3 — ci/workflow
+
+* Added `.github/workflows/publish.yml` and `release.yml`, thin callers of
+  `MCEngine/actions` at `@master`. They follow the house rule rather than PROMPT.md's
+  push/tag triggers: Publish runs only when a `release/{version}` pull request merges into
+  `master` (or by hand on `master`) and fails when `{version}` is not the merged
+  `project-version`; Release follows a successful Publish and attaches
+  `platforms/engine/build/libs/MCPackage-{version}.jar`.
+* Nothing runs on an ordinary pull request, so tasks 4–7 are verified by a local
+  `./gradlew build`; the release task is where CI first runs.
