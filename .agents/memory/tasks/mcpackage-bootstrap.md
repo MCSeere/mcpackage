@@ -77,3 +77,21 @@ MCAgents as a tool.
   `platforms/engine/build/libs/MCPackage-{version}.jar`.
 * Nothing runs on an ordinary pull request, so tasks 4–7 are verified by a local
   `./gradlew build`; the release task is where CI first runs.
+
+### Task 4 — feat/provider
+
+* `api`: `IPlatformProvider` (search, latest version, named version, dependencies,
+  download), `ProviderException` with a `Reason`, and the models `PlatformType` (id,
+  display name, default base URL, state file), `PackageInfo`, `PackageVersion`,
+  `PackageFile`, `PackageDependency`/`DependencyKind`, `DownloadResult`,
+  `ProviderSettings` (token masked in `toString`) and `InstalledPackage`.
+* `common`: `GithubProvider`, `GitlabProvider`, `ModrinthProvider`, `HangarProvider` (API
+  key exchanged for a cached JWT) and `SpigotMCProvider` (numeric author discovery, page
+  scraping for the jar, dependencies from the jar's descriptor) on
+  `AbstractHttpProvider`; a JDK-backed `HttpTransport`; an in-house `Json`; descriptor,
+  README and jar dependency readers; `VersionComparator`; `JarFiles` (safe names, jar
+  check, atomic write); `PackageStateStore` for the per-platform state files; the
+  `SearchService`, `InstallService` and `UpdateService` with their `RunReport`s; and
+  `RunLogWriter` for `logs/{date}.md`.
+* 21 offline tests against a fake transport pass.
+* Next: task 5 builds the twenty tools on `IPlatformProvider` and `InstallService`.
