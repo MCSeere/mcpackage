@@ -1,0 +1,15 @@
+---
+name: memory-index
+description: Index of memory — task records an agent reads to continue work instead of restarting it.
+---
+
+# Memory Index
+
+**Scope:** `.agents/memory/`
+**Parent:** [root-index](root-index.md)
+
+## Tasks
+
+| File | Purpose |
+|---|---|
+| [`../memory/tasks/mcpackage-bootstrap.md`](../memory/tasks/mcpackage-bootstrap.md) | Record of the initial build of MCPackage, task by task, through release 0.1.0. |
