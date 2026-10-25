@@ -132,3 +132,13 @@ MCAgents as a tool.
 * The SpigotMC, PaperMC and FoliaMC bootstraps and the engine entry point, each with
   `plugin.yml` (`softdepend: [MCAgents]`, the permission tree) and `config.yml`. The
   universal jar carries one `plugin.yml` and one `config.yml`; `./gradlew build` passes.
+
+### Task 7 — docs/wiki
+
+* Rewrote `README.md` as an overview that matches what was built (the earlier text named
+  Fabric and MCP, which the plugin does not use), keeping the license section.
+* Added `wiki/installation.md`, `configuration.md`, `commands.md`, `platforms.md` and
+  `ai-tools.md`, and `.agents/index/project-wiki-index.md`, routed from the root index.
+* Fixed `exportJar` to replace a test server's earlier `MCPackage-*.jar`: it compared the
+  lowercase project name case-sensitively.
+* Next: the release task sets `project-version=0.1.0` and writes the changelog.

@@ -123,7 +123,7 @@ tasks.register('exportJar') {
             if (destDir.exists() && destDir.isDirectory()) {
                 // Delete existing jars starting with projectName
                 destDir.listFiles().each { f ->
-                    if (f.name.startsWith(projectName) && f.name.endsWith(".jar")) {
+                    if (f.name.toLowerCase().startsWith(projectName.toLowerCase()) && f.name.endsWith(".jar")) {
                         println "Deleting existing plugin jar: ${f.name}"
                         f.delete()
                     }
