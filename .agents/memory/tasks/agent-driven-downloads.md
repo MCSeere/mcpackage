@@ -5,7 +5,7 @@ description: Task record for moving the tools into platform packages, letting th
 
 # Agent-driven downloads
 
-**Status:** in progress
+**Status:** done — merged through release 0.2.0
 
 ## Goal
 
@@ -39,11 +39,11 @@ grouped by platform.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/agent-driven-downloads-plan` | |
-| 2 | Tool namespaces | `refactor/tool-namespace` | |
-| 3 | Agent-chosen download file | `feat/target-file` | |
-| 4 | Record tools | `feat/record-tool` | |
-| 5 | Release | `release/0.2.0` | |
+| 1 | Task record | `chore/agent-driven-downloads-plan` | #9 |
+| 2 | Tool namespaces | `refactor/tool-namespace` | #10 |
+| 3 | Agent-chosen download file | `feat/target-file` | #11 |
+| 4 | Record tools | `feat/record-tool` | #12 |
+| 5 | Release | `release/0.2.0` | #13 |
 
 ## Progress
 
@@ -95,3 +95,9 @@ grouped by platform.
 * Docs: `ai-tools.md`, `configuration.md`, README, installation page, plugin.yml
   comments and the wiki index say twenty-five tools. 31 tests pass.
 * Next: the release task.
+
+### Task 5 — release/0.2.0
+
+* Set `project-version=0.2.0` and added `wiki/logs/0/2/0/CHANGELOG.md`.
+* Filled the PR column. The chain merges in order #9 to #13; merging #13 runs Publish,
+  which tags `v0.2.0`, then Release, which attaches `MCPackage-0.2.0.jar`.
