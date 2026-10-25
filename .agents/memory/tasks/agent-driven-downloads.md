@@ -51,3 +51,14 @@ grouped by platform.
 
 * Added this record and its memory index row.
 * Next: task 2 moves the platform tools into their packages.
+
+### Task 2 — refactor/tool-namespace
+
+* Moved the twenty `{Prefix}{Work}Tool` classes into `tools.github`, `tools.gitlab`,
+  `tools.modrinth`, `tools.hangar` and `tools.spigotmc`, each with a `package-info.java`;
+  the operation bases, `PluginTool`, `PackageTools`, `PackageToolPort`, `ToolAccess`,
+  `ToolArguments`, `ToolCaller` and `MCAgentsToolAdapter` stay in `tools`.
+* `PackageTools` imports the moved classes; tool names are unchanged. `wiki/ai-tools.md`
+  names the packages.
+* `:tools:build` and `:bukkit:compileJava` pass.
+* Next: task 3 adds `target_file`.
