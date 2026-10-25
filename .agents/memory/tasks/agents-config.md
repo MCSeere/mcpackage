@@ -5,7 +5,7 @@ description: Task record for the agents block (model and token, global by defaul
 
 # Agents config
 
-**Status:** in progress
+**Status:** done — merged through release 0.3.0
 
 ## Goal
 
@@ -38,9 +38,9 @@ owner sets the model and key once for the whole server.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/agents-config-plan` | |
-| 2 | Agents block with global fallback | `feat/agents-config` | |
-| 3 | Release | `release/0.3.0` | |
+| 1 | Task record | `chore/agents-config-plan` | #14 |
+| 2 | Agents block with global fallback | `feat/agents-config` | #15 |
+| 3 | Release | `release/0.3.0` | #16 |
 
 ## Progress
 
@@ -61,3 +61,9 @@ owner sets the model and key once for the whole server.
 * All four `config.yml` copies gain the `agents` block; `wiki/configuration.md`
   documents it. `bukkit` gained JUnit and `AgentsSettingsTest` (4 tests).
 * Next: the release task.
+
+### Task 3 — release/0.3.0
+
+* Set `project-version=0.3.0` and added `wiki/logs/0/3/0/CHANGELOG.md`.
+* Filled the PR column. The chain merges in order #14 to #16; merging #16 runs Publish,
+  which tags `v0.3.0`, then Release, which attaches `MCPackage-0.3.0.jar`.
