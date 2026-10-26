@@ -1,5 +1,4 @@
 /**
- * Delivering a run's report: to its sender, and into the daily log, written by
- * the agent when MCAgents is present.
+ * Delivering a run's report to the sender who started it.
  */
 package io.github.mcseere.mcpackage.bukkit.report;

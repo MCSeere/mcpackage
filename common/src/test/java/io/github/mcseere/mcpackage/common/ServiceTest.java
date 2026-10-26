@@ -3,7 +3,6 @@ package io.github.mcseere.mcpackage.common;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
-import io.github.mcseere.mcpackage.common.log.RunLogWriter;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import io.github.mcseere.mcpackage.common.service.InstallService;
@@ -108,17 +107,5 @@ class ServiceTest {
         assertTrue(Files.exists(root.resolve("update/Econ.jar")));
         assertEquals("1.1", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
         assertEquals(1, update.update(true).join().count(UpdateReport.Status.UP_TO_DATE));
-    }
-
-    @Test
-    void logAppendsOneSectionPerRun(@TempDir Path root) throws Exception {
-        RunLogWriter log = new RunLogWriter(root.resolve("logs"), CLOCK);
-        Path file = log.append("search", "Console", "First.");
-        log.append("update", "Steve", "Second.");
-        assertEquals(root.resolve("logs/2026-10-25.md"), file);
-        String text = Files.readString(file);
-        assertTrue(text.startsWith("# MCPackage log — 2026-10-25\n"));
-        assertTrue(text.contains("## 12:30:00 — search (by Console)\n\nFirst.\n"));
-        assertTrue(text.contains("## 12:30:00 — update (by Steve)\n\nSecond.\n"));
     }
 }

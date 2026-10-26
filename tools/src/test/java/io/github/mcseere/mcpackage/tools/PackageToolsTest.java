@@ -12,7 +12,6 @@ import io.github.mcseere.mcpackage.api.model.PackageFile;
 import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.common.report.RunReport;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import org.junit.jupiter.api.Test;
 
@@ -85,7 +84,6 @@ class PackageToolsTest {
         final Set<String> granted = new HashSet<>();
         final List<String> installs = new ArrayList<>();
         final List<InstalledPackage> records = new ArrayList<>();
-        final List<RunReport> logged = new ArrayList<>();
 
         @Override
         public Optional<IPlatformProvider> provider(PlatformType platform) {
@@ -122,11 +120,6 @@ class PackageToolsTest {
             }
             this.records.removeIf(r -> r.platform() == record.platform() && r.projectId().equalsIgnoreCase(record.projectId()));
             this.records.add(record);
-        }
-
-        @Override
-        public void log(ToolCaller caller, RunReport report) {
-            this.logged.add(report);
         }
     }
 
@@ -191,12 +184,11 @@ class PackageToolsTest {
     }
 
     @Test
-    void downloadsInstallThroughThePortAndLog() {
+    void downloadsInstallThroughThePort() {
         FakePort port = new FakePort();
         String answer = tool(PackageTools.all(port), "mcpackage_modrinth_download")
                 .execute(Map.of("project", "econ", "version", "2.0", "target_file", "Econ-2.0.jar"), SERVER).join();
         assertEquals(List.of("modrinth:econ:2.0:Econ-2.0.jar"), port.installs);
-        assertEquals(1, port.logged.size());
         assertTrue(answer.startsWith("Modrinth econ: installed 2.0"), answer);
         assertTrue(answer.endsWith("call mcpackage_modrinth_record with project=econ, version=2.0, file_name=Econ-2.0.jar."), answer);
         assertTrue(port.records.isEmpty(), "the download tool must not record");
@@ -222,7 +214,6 @@ class PackageToolsTest {
         record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Econ-3.jar"), SERVER).join();
         assertEquals(1, port.records.size());
         assertEquals("v3", port.records.get(0).version());
-        assertEquals(2, port.logged.size());
 
         assertTrue(record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "../evil.jar"), SERVER).join()
                 .contains("plain .jar file name"));

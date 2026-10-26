@@ -12,7 +12,7 @@ description: Index of the human wiki — the pages a contributor or operator rea
 
 | File | Purpose |
 |---|---|
-| [`../../wiki/commands.md`](../../wiki/commands.md) | `/package` subcommands, permissions, how a run behaves, reports and logs. |
+| [`../../wiki/commands.md`](../../wiki/commands.md) | `/package` subcommands, permissions, how a run behaves and its report. |
 | [`../../wiki/configuration.md`](../../wiki/configuration.md) | Every `config.yml` key, the tokens, the state files and folders. |
 | [`../../wiki/platforms.md`](../../wiki/platforms.md) | How each platform addresses a project and its limits. |
 | [`../../wiki/ai-tools.md`](../../wiki/ai-tools.md) | The twenty-five MCAgents tools, their arguments and who may use them. |

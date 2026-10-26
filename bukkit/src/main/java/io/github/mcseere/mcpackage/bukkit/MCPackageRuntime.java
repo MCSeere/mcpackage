@@ -1,12 +1,9 @@
 package io.github.mcseere.mcpackage.bukkit;
 
-import io.github.mcseere.mcpackage.bukkit.bridge.mcagents.MCAgentsBridge;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
 import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
-import io.github.mcseere.mcpackage.bukkit.report.AgentLogAuthor;
 import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
 import io.github.mcseere.mcpackage.common.http.JdkHttpTransport;
-import io.github.mcseere.mcpackage.common.log.RunLogWriter;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallService;
 import io.github.mcseere.mcpackage.common.service.SearchService;
@@ -29,7 +26,7 @@ import java.time.Clock;
  * @param search   Searches across platforms.
  * @param install  Installs one package.
  * @param update   Updates the recorded packages.
- * @param reporter Sends and logs reports.
+ * @param reporter Sends reports to their senders.
  */
 public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, PackageStateStore store,
                                SearchService search, InstallService install, UpdateService update,
@@ -41,10 +38,9 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
      * @param plugin   The plugin.
      * @param platform The platform's schedulers.
      * @param config   The settings.
-     * @param bridge   The bridge to MCAgents, bound or not.
      * @return The runtime.
      */
-    public static MCPackageRuntime create(JavaPlugin plugin, PlatformSupport platform, PackageConfig config, MCAgentsBridge bridge) {
+    public static MCPackageRuntime create(JavaPlugin plugin, PlatformSupport platform, PackageConfig config) {
         String userAgent = "MCSeere/mcpackage/" + plugin.getDescription().getVersion() + " (github.com/MCSeere/mcpackage)";
         ProviderRegistry registry = ProviderRegistry.create(new JdkHttpTransport(config.timeout()), config.providers(), userAgent);
         Path data = plugin.getDataFolder().toPath();
@@ -52,8 +48,7 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         Path updateFolder = plugin.getServer().getUpdateFolderFile().toPath();
         PackageStateStore store = new PackageStateStore(data);
         Clock clock = Clock.systemDefaultZone();
-        RunReporter reporter = new RunReporter(plugin, platform, new AgentLogAuthor(bridge, config.agentLogs(), config.agents()),
-                new RunLogWriter(data.resolve("logs"), clock));
+        RunReporter reporter = new RunReporter(plugin, platform);
         return new MCPackageRuntime(config, registry, store, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock),
                 new UpdateService(registry, store, updateFolder, clock), reporter);

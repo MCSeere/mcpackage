@@ -47,7 +47,6 @@ the lowercase id. Each platform's classes live in its own package,
   current. The jar must already be in `plugins/` and `file_name` must be a plain `.jar`
   name. A project already recorded is replaced, not added again, so recording twice
   never duplicates an entry.
-* Each download and each record is logged to `logs/{date}.md`.
 * A failure — a missing project, a rate limit, a disabled platform, a download that is
   not a jar — is answered as `Error: …`, so the AI can tell the player what happened.
 

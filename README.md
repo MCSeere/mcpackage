@@ -25,8 +25,8 @@ resolves their dependencies and downloads them from GitHub, GitLab, Modrinth, Ha
 *   **Safe by default.** `/package` (alias of `/mcpackage`) needs a `mcseere.mcpackage.*`
     permission for every subcommand, downloads never overwrite a running plugin, and
     updates apply on the next restart.
-*   **Reports and logs.** Every run is reported to whoever started it and logged to
-    `plugins/MCPackage/logs/{date}.md`, written by the agent when MCAgents is present.
+*   **Reports.** Every run is reported to whoever started it. Server-wide logging lives
+    in [MCLog](https://github.com/MCVassago/mclog).
 
 ## Configuration & State Management
 
@@ -44,7 +44,7 @@ The system separates authentication from state management.
 |---|---|
 | [Installation](wiki/installation.md) | Requirements, the jar to install, building from source. |
 | [Configuration](wiki/configuration.md) | Every `config.yml` key and the state files. |
-| [Commands](wiki/commands.md) | `/package` subcommands, permissions, reports and logs. |
+| [Commands](wiki/commands.md) | `/package` subcommands, permissions and reports. |
 | [Platforms](wiki/platforms.md) | How each platform addresses a project and what it supports. |
 | [AI tools](wiki/ai-tools.md) | The twenty-five MCAgents tools and who may use them. |
 

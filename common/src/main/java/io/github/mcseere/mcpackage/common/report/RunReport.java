@@ -6,8 +6,7 @@ import java.util.List;
  * What a search, install or update run reports.
  *
  * <p>Every run reports in this one shape, so the command can send it to the
- * sender, an agent can be asked to write it up, and the log can record it,
- * without any of them knowing which run produced it.</p>
+ * sender without knowing which run produced it.</p>
  */
 public interface RunReport {
 
@@ -38,20 +37,4 @@ public interface RunReport {
      * @return True when at least one item failed.
      */
     boolean hasFailures();
-
-    /**
-     * Renders the report as Markdown, for the log and for an agent.
-     *
-     * @return The Markdown.
-     */
-    default String markdown() {
-        StringBuilder out = new StringBuilder(summary()).append('\n');
-        if (!lines().isEmpty()) {
-            out.append('\n');
-            for (String line : lines()) {
-                out.append("- ").append(line).append('\n');
-            }
-        }
-        return out.toString();
-    }
 }
