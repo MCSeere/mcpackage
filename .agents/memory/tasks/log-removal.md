@@ -5,7 +5,7 @@ description: Task record for removing MCPackage's run log, now owned by MCLog, a
 
 # Log removal
 
-**Status:** in progress
+**Status:** done — merged through release 0.4.0
 
 ## Goal
 
@@ -38,10 +38,10 @@ log of its own, and its `agents` block follows the ecosystem's nine-modality lay
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/log-removal-plan` | |
-| 2 | Remove the run log | `refactor/run-log-removal` | |
-| 3 | Nine-modality agents block | `chore/agents-modalities` | |
-| 4 | Release | `release/0.4.0` | |
+| 1 | Task record | `chore/log-removal-plan` | #17 |
+| 2 | Remove the run log | `refactor/run-log-removal` | #18 |
+| 3 | Nine-modality agents block | `chore/agents-modalities` | #19 |
+| 4 | Release | `release/0.4.0` | #20 |
 
 ## Progress
 
@@ -71,3 +71,9 @@ log of its own, and its `agents` block follows the ecosystem's nine-modality lay
   `config.yml`, then (text only) `getAgentsModel()` / `getDefaultModel()`.
 * `AgentsSettingsTest` covers the nine modalities and the legacy key (5 tests).
 * Next: the release task cuts 0.4.0.
+
+### Task 4 — release/0.4.0
+
+* Set `project-version=0.4.0` and added `wiki/logs/0/4/0/CHANGELOG.md`.
+* Filled the PR column. The chain merges in order #17 to #20; merging #20 runs Publish,
+  which tags `v0.4.0`, then Release, which attaches `MCPackage-0.4.0.jar`.
