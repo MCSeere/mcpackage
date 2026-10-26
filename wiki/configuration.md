@@ -7,7 +7,7 @@
 | `enable` | `true` | `false` keeps the plugin installed but switched off. |
 | `http.timeout_seconds` | `30` | How long one platform request may take (at least 5). |
 | `search.limit` | `5` | The most results per platform `/package search` shows (1 to 25). |
-| `agents.model` | `global` | The OpenRouter model for agent work; see [The agent's model and key](#the-agents-model-and-key). |
+| `agents.{modality}` | `global` | The OpenRouter model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`; see [The agent's key and models](#the-agents-key-and-models). |
 | `agents.token` | `global` | The OpenRouter API key the agent spends; see below. |
 | `platforms.{id}.enabled` | `true` | `false` switches a platform off for the commands and the tools. |
 | `platforms.{id}.base_url` | the platform's API | Point a platform at another API base URL, such as a self-hosted GitLab. |
@@ -31,23 +31,33 @@ platform's rate limit and reaches private projects.
 A token is sent to its own platform only. It is never logged, shown in chat, written to a
 state file, or handed to an AI.
 
-## The agent's model and key
+## The agent's key and models
 
 ```yaml
 agents:
-  model: global
   token: global
+  text: global
+  image: global
+  video: global
+  speech: global
+  decisions: global
+  embeddings: global
+  rerank: global
+  transcription: global
+  audio: global
 ```
 
+`token` is the OpenRouter API key; the other nine keys name the model for each modality.
 MCPackage runs no agent work of its own since 0.4.0 (the AI tools run on the caller's
 agent); the block is kept so every plugin's `config.yml` has the same shape.
 
-`global` means "whatever MCAgents is configured with": MCPackage reads `agents.model`
-and `agents.token` from `plugins/MCAgents/config.yml` at runtime, through MCAgents' `getAgentsModel()` and `getAgentsToken()` (MCAgents 6.2.0;
-an older MCAgents answers with its default model and server key). Any other value is
-used as written — an OpenRouter model id such as `openrouter/free`, or an OpenRouter API
-key — so MCPackage can run on its own model or key while the rest of the server shares
-MCAgents'. Model ids are lower-cased.
+`global` means "whatever MCAgents is configured with": MCPackage reads the same key from
+MCAgents at runtime — a `getAgents{Modality}()` getter when MCAgents has one, otherwise
+`agents.{modality}` in `plugins/MCAgents/config.yml`, and for `text` finally
+`getAgentsModel()`; the key through `getAgentsToken()`. Any other value is used as
+written — an OpenRouter model id such as `openrouter/free`, or an OpenRouter API key.
+Model ids are lower-cased. A `config.yml` from before 0.4.0 that still has `agents.model`
+keeps it as the `text` model.
 
 ## State files
 
