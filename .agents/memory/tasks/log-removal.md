@@ -60,3 +60,14 @@ log of its own, and its `agents` block follows the ecosystem's nine-modality lay
 * Wiki (commands, configuration, ai-tools, installation), README and plugin.yml no
   longer mention `logs/`. `./gradlew build` passes.
 * Next: task 3 moves the `agents` block to the nine modality keys.
+
+### Task 3 — chore/agents-modalities
+
+* All four `config.yml` ship `agents.token` plus `text`, `image`, `video`, `speech`,
+  `decisions`, `embeddings`, `rerank`, `transcription`, `audio`, each `global`.
+* `AgentsSettings` is now `(token, Map<Modality, String>)` with a `Modality` enum;
+  `agents.model` from an older file is read as `text`. `MCAgentsGlobal#model(Modality)`
+  tries a `getAgents{Modality}()` getter, then `agents.{modality}` in MCAgents'
+  `config.yml`, then (text only) `getAgentsModel()` / `getDefaultModel()`.
+* `AgentsSettingsTest` covers the nine modalities and the legacy key (5 tests).
+* Next: the release task cuts 0.4.0.

@@ -19,7 +19,7 @@ import java.util.Map;
  * @param providers   Each enabled platform's base URL and token.
  * @param timeout     How long one HTTP request may take.
  * @param searchLimit The most results per platform a search shows.
- * @param agents      The model and key the agent runs on; {@code global} defers to MCAgents.
+ * @param agents      The key and per-modality models agent work runs on; {@code global} defers to MCAgents.
  */
 public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Duration timeout, int searchLimit,
                             AgentsSettings agents) {
