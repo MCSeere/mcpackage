@@ -14,12 +14,6 @@ search:
   # The most results per platform /package search shows (1 to 25).
   limit: 5
 
-agent:
-  # When MCAgents is installed, have it write each run's entry in
-  # logs/{date}.md, using the model and key under 'agents' below. The plain
-  # report is always written under the agent's text.
-  write_logs: true
-
 # -----------------------------------------------------------------------------
 #  AI agent
 # -----------------------------------------------------------------------------

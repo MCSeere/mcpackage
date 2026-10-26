@@ -7,8 +7,7 @@
 | `enable` | `true` | `false` keeps the plugin installed but switched off. |
 | `http.timeout_seconds` | `30` | How long one platform request may take (at least 5). |
 | `search.limit` | `5` | The most results per platform `/package search` shows (1 to 25). |
-| `agent.write_logs` | `true` | Have MCAgents write each log entry, using the model and key under `agents`. |
-| `agents.model` | `global` | The OpenRouter model the agent writes log entries with; see [The agent's model and key](#the-agents-model-and-key). |
+| `agents.model` | `global` | The OpenRouter model for agent work; see [The agent's model and key](#the-agents-model-and-key). |
 | `agents.token` | `global` | The OpenRouter API key the agent spends; see below. |
 | `platforms.{id}.enabled` | `true` | `false` switches a platform off for the commands and the tools. |
 | `platforms.{id}.base_url` | the platform's API | Point a platform at another API base URL, such as a self-hosted GitLab. |
@@ -40,16 +39,15 @@ agents:
   token: global
 ```
 
+MCPackage runs no agent work of its own since 0.4.0 (the AI tools run on the caller's
+agent); the block is kept so every plugin's `config.yml` has the same shape.
+
 `global` means "whatever MCAgents is configured with": MCPackage reads `agents.model`
-and `agents.token` from `plugins/MCAgents/config.yml` each time the agent writes an
-entry, through MCAgents' `getAgentsModel()` and `getAgentsToken()` (MCAgents 6.2.0;
+and `agents.token` from `plugins/MCAgents/config.yml` at runtime, through MCAgents' `getAgentsModel()` and `getAgentsToken()` (MCAgents 6.2.0;
 an older MCAgents answers with its default model and server key). Any other value is
 used as written — an OpenRouter model id such as `openrouter/free`, or an OpenRouter API
 key — so MCPackage can run on its own model or key while the rest of the server shares
 MCAgents'. Model ids are lower-cased.
-
-If neither this file nor MCAgents gives a model and a key, the entry is written from the
-plain report with a note saying which one is missing.
 
 ## State files
 
@@ -80,6 +78,5 @@ alone, never overwritten. Delete a record to stop MCPackage tracking that plugin
 
 | Folder | Holds |
 |---|---|
-| `plugins/MCPackage/logs/` | One Markdown log per day, `{yyyy-MM-dd}.md`. |
 | `plugins/MCPackage/downloads/` | Installs waiting to be moved into `plugins/`; a jar is left here when its name is already taken. |
 | `plugins/update/` | The server's update folder, where `/package update` stages newer jars. |

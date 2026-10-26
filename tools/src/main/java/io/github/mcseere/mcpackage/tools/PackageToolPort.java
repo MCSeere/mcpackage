@@ -3,7 +3,6 @@ package io.github.mcseere.mcpackage.tools;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.common.report.RunReport;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 
 import java.util.Optional;
@@ -76,12 +75,4 @@ public interface PackageToolPort {
      *         not in the plugins folder or the state file cannot be written.
      */
     void recordPackage(InstalledPackage record);
-
-    /**
-     * Appends a tool run to today's log.
-     *
-     * @param caller Who the call ran for.
-     * @param report What it did.
-     */
-    void log(ToolCaller caller, RunReport report);
 }

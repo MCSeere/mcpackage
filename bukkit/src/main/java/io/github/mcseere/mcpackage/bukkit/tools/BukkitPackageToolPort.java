@@ -8,7 +8,6 @@ import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.bukkit.MCPackageRuntime;
 import io.github.mcseere.mcpackage.bukkit.ServerPlugins;
 import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
-import io.github.mcseere.mcpackage.common.report.RunReport;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import io.github.mcseere.mcpackage.tools.PackageToolPort;
 import io.github.mcseere.mcpackage.tools.ToolCaller;
@@ -117,11 +116,5 @@ public final class BukkitPackageToolPort implements PackageToolPort {
         } catch (IllegalStateException | UncheckedIOException e) {
             throw new ProviderException(Reason.STORAGE, e.getMessage(), e);
         }
-    }
-
-    @Override
-    public void log(ToolCaller caller, RunReport report) {
-        String who = "AI tool for " + (caller.isServer() ? "the server" : caller.accountType() + " " + caller.accountUuid());
-        this.runtime.get().reporter().log(who, report);
     }
 }

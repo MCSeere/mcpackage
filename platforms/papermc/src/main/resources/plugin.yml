@@ -5,8 +5,8 @@ api-version: '1.20'
 author: MCSeere
 description: An AI-powered plugin package manager for PaperMC
 
-# MCAgents is optional: when present it writes the run logs and receives the
-# twenty-five AI tools, so it loads first.
+# MCAgents is optional: when present it receives the twenty-five AI tools, so
+# it loads first.
 softdepend: [MCAgents]
 
 commands:

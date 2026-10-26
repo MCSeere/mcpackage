@@ -49,3 +49,14 @@ log of its own, and its `agents` block follows the ecosystem's nine-modality lay
 
 * Added this record and its memory index row.
 * Next: task 2 removes the run log.
+
+### Task 2 — refactor/run-log-removal
+
+* Deleted `common.log.RunLogWriter` (and its package), `bukkit.report.AgentLogAuthor`,
+  `PackageToolPort#log`, `RunReport#markdown`, `MCAgentsBridge#askAsServer` and the
+  `agent.write_logs` key in all four `config.yml`.
+* `RunReporter` only sends the report to its sender; download and record tools no
+  longer log. `MCPackageRuntime#create` no longer takes the bridge.
+* Wiki (commands, configuration, ai-tools, installation), README and plugin.yml no
+  longer mention `logs/`. `./gradlew build` passes.
+* Next: task 3 moves the `agents` block to the nine modality keys.

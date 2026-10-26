@@ -6,10 +6,8 @@ import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.provider.JarFiles;
-import io.github.mcseere.mcpackage.common.report.RunReport;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
@@ -75,38 +73,7 @@ public abstract class AbstractRecordTool extends AbstractPlatformTool {
         InstalledPackage record = new InstalledPackage(platform(), project, version, version, fileName,
                 Instant.now().toString());
         port().recordPackage(record);
-        Recorded report = new Recorded(record);
-        port().log(caller, report);
-        return CompletableFuture.completedFuture(report.summary());
-    }
-
-    /**
-     * A record written, as the run log and the AI see it.
-     *
-     * @param record The record.
-     */
-    private record Recorded(InstalledPackage record) implements RunReport {
-
-        @Override
-        public String action() {
-            return "record";
-        }
-
-        @Override
-        public String summary() {
-            return this.record.platform().displayName() + " " + this.record.projectId() + ": recorded "
-                    + this.record.version() + " as " + this.record.fileName() + " in " + this.record.platform().stateFile()
-                    + "; /package update now keeps it current.";
-        }
-
-        @Override
-        public List<String> lines() {
-            return List.of();
-        }
-
-        @Override
-        public boolean hasFailures() {
-            return false;
-        }
+        return CompletableFuture.completedFuture(platform().displayName() + " " + project + ": recorded " + version
+                + " as " + fileName + " in " + platform().stateFile() + "; /package update now keeps it current.");
     }
 }

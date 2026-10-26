@@ -3,8 +3,8 @@
 ## Requirements
 
 * A SpigotMC, PaperMC or FoliaMC server on Minecraft 26.3, running Java 25.
-* Optional: [MCAgents](https://github.com/MCPaimon/mcagents). With it, the agent writes
-  each run's log entry and the twenty-five [AI tools](ai-tools.md) are registered. Without it,
+* Optional: [MCAgents](https://github.com/MCPaimon/mcagents). With it, the
+  twenty-five [AI tools](ai-tools.md) are registered. Without it,
   every command works the same.
 
 ## Install
@@ -33,7 +33,7 @@ the build replaces the jar there too.
 | Module | Holds |
 |---|---|
 | `api` | `IPlatformProvider`, the package models and the permission node names. |
-| `common` | The five providers, HTTP and JSON, the state files, the search, install and update services, the run log. |
+| `common` | The five providers, HTTP and JSON, the state files, the search, install and update services. |
 | `tools` | The twenty-five MCAgents tools and the reflective adapter. |
 | `bukkit` | The shared plugin bootstrap, `/package`, the MCAgents bridge. |
 | `platforms/{spigotmc,papermc,foliamc}` | Each server's scheduling support and entry point. |

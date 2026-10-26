@@ -9,7 +9,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Download: installs the one file the agent chose ({@code target_file}) of a
- * project's version from one platform into the plugins folder and logs the run.
+ * project's version from one platform into the plugins folder.
  * It changes the server, so it needs {@value Permissions#INSTALL}.
  *
  * <p>It does not write the state file: the answer names the values to pass to
@@ -66,10 +66,7 @@ public abstract class AbstractDownloadTool extends AbstractPlatformTool {
         String targetFile = ToolArguments.required(arguments, "target_file");
         // Fails fast with a readable answer when the platform is disabled.
         provider();
-        return port().install(platform(), project, version, targetFile).thenApply(report -> {
-            port().log(caller, report);
-            return format(report);
-        });
+        return port().install(platform(), project, version, targetFile).thenApply(this::format);
     }
 
     /**

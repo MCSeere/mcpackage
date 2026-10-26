@@ -33,7 +33,7 @@ import java.util.logging.Logger;
  * everything else.</p>
  *
  * <p><strong>MCAgents is optional.</strong> Without it the commands work the
- * same and the log is written from the plain report.</p>
+ * same and no AI tools are registered.</p>
  */
 public abstract class AbstractMCPackagePlugin extends JavaPlugin {
 
@@ -95,7 +95,7 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
         this.platformSupport = createPlatformSupport();
         this.bridge = new MCAgentsBridge(logger);
         this.bridge.bind();
-        this.runtime = MCPackageRuntime.create(this, this.platformSupport, PackageConfig.from(getConfig()), this.bridge);
+        this.runtime = MCPackageRuntime.create(this, this.platformSupport, PackageConfig.from(getConfig()));
 
         registerCommand();
 
@@ -115,7 +115,7 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
     public boolean reloadRuntime() {
         try {
             reloadConfig();
-            this.runtime = MCPackageRuntime.create(this, this.platformSupport, PackageConfig.from(getConfig()), this.bridge);
+            this.runtime = MCPackageRuntime.create(this, this.platformSupport, PackageConfig.from(getConfig()));
             return true;
         } catch (RuntimeException e) {
             getLogger().log(Level.SEVERE, "Could not reload config.yml.", e);

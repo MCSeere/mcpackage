@@ -6,8 +6,8 @@ author: MCSeere
 description: A universal AI-powered plugin package manager for SpigotMC, PaperMC and FoliaMC
 folia-supported: true
 
-# MCAgents is optional: when present it writes the run logs and receives the
-# twenty-five AI tools, so it loads first.
+# MCAgents is optional: when present it receives the twenty-five AI tools, so
+# it loads first.
 softdepend: [MCAgents]
 
 commands:

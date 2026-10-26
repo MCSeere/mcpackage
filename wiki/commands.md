@@ -34,28 +34,8 @@ number.
 * **One failure does not stop the rest.** A platform that is rate limited or down is
   reported on its own line.
 
-## Reports and logs
+## Reports
 
-The sender gets the run's summary and one line per item. The run is then appended to
-`plugins/MCPackage/logs/{yyyy-MM-dd}.md`:
-
-```markdown
-## 14:02:11 — update (by Console)
-
-Two plugins were updated and wait for a restart; Geyser failed because Hangar is rate
-limited, so run /package update again later.
-
-### Report
-
-Checked 3 package(s): 2 updated, 0 available, 0 up to date, 1 failed, 0 skipped. Restart the server to apply the updates.
-
-- Modrinth luckperms (LuckPerms.jar): 5.4.139 -> 5.4.140 — updated: staged in the update folder, applies on the next restart
-- …
-
-_Entry written by MCAgents._
-```
-
-With MCAgents installed and `agent.write_logs: true`, the agent writes the opening
-paragraph as the server, without tools, from the report alone. The report itself is
-always kept beneath it, and without an agent the entry is the report with a note saying
-why.
+The sender gets the run's summary and one line per item, up to thirty lines. MCPackage
+keeps no log of its own; server-wide logging is [MCLog](https://github.com/MCVassago/mclog)'s
+job.
