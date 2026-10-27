@@ -8,7 +8,7 @@ import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Entry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Status;
-import io.github.mcseere.mcpackage.common.state.PackageStateStore;
+import io.github.mcseere.mcpackage.common.state.PackageStates;
 import io.github.mcseere.mcpackage.common.version.VersionComparator;
 
 import java.nio.file.Path;
@@ -39,7 +39,7 @@ public final class UpdateService {
     /**
      * The state files.
      */
-    private final PackageStateStore store;
+    private final PackageStates store;
 
     /**
      * The server's update folder.
@@ -59,7 +59,7 @@ public final class UpdateService {
      * @param updateDirectory The server's update folder.
      * @param clock           The clock update times are read from.
      */
-    public UpdateService(ProviderRegistry registry, PackageStateStore store, Path updateDirectory, Clock clock) {
+    public UpdateService(ProviderRegistry registry, PackageStates store, Path updateDirectory, Clock clock) {
         this.registry = registry;
         this.store = store;
         this.updateDirectory = updateDirectory;

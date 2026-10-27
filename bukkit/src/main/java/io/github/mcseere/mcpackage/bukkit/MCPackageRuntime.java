@@ -3,16 +3,22 @@ package io.github.mcseere.mcpackage.bukkit;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
 import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
 import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
+import io.github.mcseere.mcpackage.common.central.CentralPackageStates;
+import io.github.mcseere.mcpackage.common.central.ServerId;
 import io.github.mcseere.mcpackage.common.http.JdkHttpTransport;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallService;
 import io.github.mcseere.mcpackage.common.service.SearchService;
 import io.github.mcseere.mcpackage.common.service.UpdateService;
 import io.github.mcseere.mcpackage.common.state.PackageStateStore;
+import io.github.mcseere.mcpackage.common.state.PackageStates;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.Locale;
+import java.util.UUID;
 
 /**
  * Everything built from one reading of {@code config.yml}.
@@ -22,13 +28,13 @@ import java.time.Clock;
  *
  * @param config   The settings.
  * @param registry The enabled providers.
- * @param store    The state files.
+ * @param store    Where installed package records are kept: the state files, or the central server.
  * @param search   Searches across platforms.
  * @param install  Installs one package.
  * @param update   Updates the recorded packages.
  * @param reporter Sends reports to their senders.
  */
-public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, PackageStateStore store,
+public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, PackageStates store,
                                SearchService search, InstallService install, UpdateService update,
                                RunReporter reporter) {
 
@@ -46,11 +52,38 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         Path data = plugin.getDataFolder().toPath();
         Path plugins = data.getParent();
         Path updateFolder = plugin.getServer().getUpdateFolderFile().toPath();
-        PackageStateStore store = new PackageStateStore(data);
+        PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
         RunReporter reporter = new RunReporter(plugin, platform);
         return new MCPackageRuntime(config, registry, store, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock),
                 new UpdateService(registry, store, updateFolder, clock), reporter);
+    }
+
+    /**
+     * Builds the store the installed package records are kept in, from {@code database.type}.
+     *
+     * <p>{@code file} (the default) keeps one JSON file per platform in the data folder.
+     * {@code central} keeps them on the central server named by the top-level
+     * {@code central_server} block, under this server's own id from {@code server-id.txt}.</p>
+     *
+     * @param plugin The plugin, for its configuration and logger.
+     * @param data   The plugin's data folder.
+     * @return The store.
+     */
+    private static PackageStates createStore(JavaPlugin plugin, Path data) {
+        FileConfiguration config = plugin.getConfig();
+        String type = config.getString("database.type", "file").trim().toLowerCase(Locale.ROOT);
+        if (!type.equals("central")) {
+            if (!type.equals("file")) {
+                plugin.getLogger().warning("Unknown database.type '" + type + "'; keeping package records in files.");
+            }
+            return new PackageStateStore(data);
+        }
+        UUID serverId = ServerId.load(data);
+        String url = config.getString("central_server.url", "");
+        plugin.getLogger().info("Keeping package records on the central server at " + url + " as server " + serverId);
+        return new CentralPackageStates(url, config.getString("central_server.token", ""),
+                config.getInt("central_server.timeout_seconds", 120), serverId);
     }
 }

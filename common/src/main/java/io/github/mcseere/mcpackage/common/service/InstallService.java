@@ -12,7 +12,7 @@ import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
-import io.github.mcseere.mcpackage.common.state.PackageStateStore;
+import io.github.mcseere.mcpackage.common.state.PackageStates;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -49,7 +49,7 @@ public final class InstallService {
     /**
      * The state files.
      */
-    private final PackageStateStore store;
+    private final PackageStates store;
 
     /**
      * The server's plugins folder.
@@ -75,7 +75,7 @@ public final class InstallService {
      * @param stagingDirectory Where downloads wait before they are moved into place.
      * @param clock            The clock install times are read from.
      */
-    public InstallService(ProviderRegistry registry, PackageStateStore store, Path pluginsDirectory,
+    public InstallService(ProviderRegistry registry, PackageStates store, Path pluginsDirectory,
                           Path stagingDirectory, Clock clock) {
         this.registry = registry;
         this.store = store;

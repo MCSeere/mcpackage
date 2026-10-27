@@ -31,7 +31,7 @@ import java.util.Optional;
  * <p>A file that cannot be read is reported, never overwritten, so a corrupt
  * record is left for an operator to fix rather than silently emptied.</p>
  */
-public final class PackageStateStore {
+public final class PackageStateStore implements PackageStates {
 
     /**
      * The top-level member holding the records.
@@ -59,6 +59,7 @@ public final class PackageStateStore {
      * @return The records; empty when the file does not exist yet.
      * @throws IllegalStateException When the file exists but cannot be read.
      */
+    @Override
     public synchronized List<InstalledPackage> load(PlatformType platform) {
         Path file = this.directory.resolve(platform.stateFile());
         if (!Files.exists(file)) {
@@ -83,6 +84,7 @@ public final class PackageStateStore {
      * @return The records, platform by platform.
      * @throws IllegalStateException When a file exists but cannot be read.
      */
+    @Override
     public synchronized List<InstalledPackage> all() {
         List<InstalledPackage> records = new ArrayList<>();
         for (PlatformType platform : PlatformType.values()) {
@@ -98,6 +100,7 @@ public final class PackageStateStore {
      * @param projectId The project, compared ignoring case.
      * @return The record, or empty when the project is not recorded.
      */
+    @Override
     public synchronized Optional<InstalledPackage> find(PlatformType platform, String projectId) {
         return load(platform).stream().filter(p -> p.projectId().equalsIgnoreCase(projectId)).findFirst();
     }
@@ -108,6 +111,7 @@ public final class PackageStateStore {
      * @param record The record.
      * @throws UncheckedIOException When the file cannot be written.
      */
+    @Override
     public synchronized void record(InstalledPackage record) {
         List<InstalledPackage> records = new ArrayList<>(load(record.platform()));
         records.removeIf(p -> p.projectId().equalsIgnoreCase(record.projectId()));
