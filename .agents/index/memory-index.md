@@ -16,3 +16,4 @@ description: Index of memory — task records an agent reads to continue work in
 | [`../memory/tasks/agent-driven-downloads.md`](../memory/tasks/agent-driven-downloads.md) | Record of the platform tool packages, agent-chosen download files and record tools, through release 0.2.0. |
 | [`../memory/tasks/agents-config.md`](../memory/tasks/agents-config.md) | Record of the `agents` block (model and token, `global` by default) resolved against MCAgents, through release 0.3.0. |
 | [`../memory/tasks/log-removal.md`](../memory/tasks/log-removal.md) | Record of removing the run log (moved to MCLog) and the nine-modality `agents` block, through release 0.4.0. |
+| [`../memory/tasks/central-state.md`](../memory/tasks/central-state.md) | Record of keeping installed package records on the central server (`database.type: central`), through release 0.5.0. |
