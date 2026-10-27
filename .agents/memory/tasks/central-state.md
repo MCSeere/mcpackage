@@ -37,5 +37,5 @@ so they can live there too.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Central state | `feat/central-state` | #22 |
-| 2 | Release | `release/0.5.0` | #23 |
+| 1 | Central state | `feat/central-state` | #21 |
+| 2 | Release | `release/0.5.0` | #22 |
