@@ -22,6 +22,13 @@ public final class Permissions {
     public static final String ALL = PREFIX + "*";
 
     /**
+     * Lets a sender run {@code /mcpackage} at all; the command declares it in
+     * {@code plugin.yml}, so a sender without it never sees the command. Every
+     * subcommand node grants it as a child, so holding any one of them is enough.
+     */
+    public static final String COMMAND = PREFIX + "command";
+
+    /**
      * Grants {@code /package help}.
      */
     public static final String HELP = PREFIX + "help";
