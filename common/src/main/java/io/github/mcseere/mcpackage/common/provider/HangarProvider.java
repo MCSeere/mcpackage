@@ -20,6 +20,11 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.encode;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
+
 /**
  * Hangar, PaperMC's plugin repository ({@code https://hangar.papermc.io/api/v1}).
  *
@@ -80,7 +85,7 @@ public final class HangarProvider extends AbstractHttpProvider {
     public CompletableFuture<List<PackageInfo>> search(String query, int limit) {
         return guarded(() -> {
             String q = encode(require(query, "The search query"));
-            return authenticated(() -> getJson("/projects?q=" + q + "&limit=" + clamp(limit, 25), "a search for '" + query + "'"))
+            return authenticated(() -> http().getJson("/projects?q=" + q + "&limit=" + clamp(limit, 25), "a search for '" + query + "'"))
                     .thenApply(json -> {
                         List<PackageInfo> found = new ArrayList<>();
                         for (JsonNode project : json.get("result").elements()) {
@@ -99,7 +104,7 @@ public final class HangarProvider extends AbstractHttpProvider {
     public CompletableFuture<PackageVersion> latestVersion(String projectId) {
         return guarded(() -> {
             String project = project(projectId);
-            return authenticated(() -> getJson("/projects/" + project + "/versions?limit=1&offset=0&platform=" + PAPER,
+            return authenticated(() -> http().getJson("/projects/" + project + "/versions?limit=1&offset=0&platform=" + PAPER,
                     "the versions of " + project)).thenApply(json -> {
                         JsonNode first = json.get("result").at(0);
                         if (first.isMissing()) {
@@ -115,7 +120,7 @@ public final class HangarProvider extends AbstractHttpProvider {
         return guarded(() -> {
             String project = project(projectId);
             String name = require(version, "The version");
-            return authenticated(() -> getJson("/projects/" + project + "/versions/" + encode(name),
+            return authenticated(() -> http().getJson("/projects/" + project + "/versions/" + encode(name),
                     "version " + name + " of " + project)).thenApply(json -> toVersion(project, json));
         });
     }
@@ -125,7 +130,7 @@ public final class HangarProvider extends AbstractHttpProvider {
         return guarded(() -> {
             String project = project(projectId);
             return resolve(project, version)
-                    .thenCompose(resolved -> authenticated(() -> getJson("/projects/" + project + "/versions/"
+                    .thenCompose(resolved -> authenticated(() -> http().getJson("/projects/" + project + "/versions/"
                             + encode(resolved.versionId()), "version " + resolved.version() + " of " + project)))
                     .thenApply(json -> {
                         List<PackageDependency> found = new ArrayList<>();
@@ -142,8 +147,8 @@ public final class HangarProvider extends AbstractHttpProvider {
     @Override
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
         // A version carries one Paper file, served by the download endpoint, which locate() already matched by name.
-        URI uri = api("/projects/" + version.projectId() + "/versions/" + encode(version.versionId()) + "/" + PAPER + "/download");
-        return authenticated(() -> fetch(HttpCall.get(uri, headers(null)), file.name()))
+        URI uri = http().api("/projects/" + version.projectId() + "/versions/" + encode(version.versionId()) + "/" + PAPER + "/download");
+        return authenticated(() -> http().fetch(HttpCall.get(uri, http().headers(null)), file.name()))
                 .thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
@@ -158,10 +163,10 @@ public final class HangarProvider extends AbstractHttpProvider {
         if (!settings().hasToken() || (this.jwt != null && System.currentTimeMillis() < this.jwtExpiresAt)) {
             return call.get();
         }
-        URI uri = api("/authenticate?apiKey=" + encode(settings().token()));
-        return fetch(HttpCall.post(uri, Map.of("User-Agent", headers(null).get("User-Agent"))), "an API token")
+        URI uri = http().api("/authenticate?apiKey=" + encode(settings().token()));
+        return http().fetch(HttpCall.post(uri, Map.of("User-Agent", http().headers(null).get("User-Agent"))), "an API token")
                 .thenCompose(result -> {
-                    JsonNode json = parseJson(result, "an API token");
+                    JsonNode json = http().parseJson(result, "an API token");
                     this.jwt = json.get("token").text();
                     // Renew a minute early so a request never carries an expired token.
                     long lifetime = Math.max(0, json.get("expiresIn").asLong(0) - 60_000);

@@ -21,6 +21,12 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.encode;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.firstPresent;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
+
 /**
  * GitLab releases ({@code https://gitlab.com/api/v4}).
  *
@@ -69,7 +75,7 @@ public final class GitlabProvider extends AbstractHttpProvider {
             String path = settings().hasToken()
                     ? "/search?scope=projects&search=" + q + "&per_page=" + perPage
                     : "/projects?search=" + q + "&order_by=star_count&per_page=" + perPage;
-            return getJson(path, "a search for '" + query + "'").thenApply(json -> {
+            return http().getJson(path, "a search for '" + query + "'").thenApply(json -> {
                 List<PackageInfo> found = new ArrayList<>();
                 for (JsonNode item : json.elements()) {
                     found.add(new PackageInfo(platform(), item.get("path_with_namespace").text(), item.get("name").text(),
@@ -85,7 +91,7 @@ public final class GitlabProvider extends AbstractHttpProvider {
     public CompletableFuture<PackageVersion> latestVersion(String projectId) {
         return guarded(() -> {
             String project = require(projectId, "The project");
-            return getJson("/projects/" + encode(project) + "/releases/permalink/latest", "a latest release of " + project)
+            return http().getJson("/projects/" + encode(project) + "/releases/permalink/latest", "a latest release of " + project)
                     .thenApply(json -> toVersion(project, json));
         });
     }
@@ -95,7 +101,7 @@ public final class GitlabProvider extends AbstractHttpProvider {
         return guarded(() -> {
             String project = require(projectId, "The project");
             String tag = require(version, "The tag");
-            return getJson("/projects/" + encode(project) + "/releases/" + encode(tag), "release " + tag + " of " + project)
+            return http().getJson("/projects/" + encode(project) + "/releases/" + encode(tag), "release " + tag + " of " + project)
                     .thenApply(json -> toVersion(project, json));
         });
     }
@@ -121,8 +127,8 @@ public final class GitlabProvider extends AbstractHttpProvider {
 
     @Override
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
-        HttpCall call = HttpCall.get(URI.create(file.url()), headers(null));
-        return fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
+        HttpCall call = HttpCall.get(URI.create(file.url()), http().headers(null));
+        return http().fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**
@@ -133,7 +139,7 @@ public final class GitlabProvider extends AbstractHttpProvider {
      * @return A future completing with the text, or empty when it does not exist.
      */
     private CompletableFuture<Optional<String>> raw(String pathAndQuery, String what) {
-        return getOptionalText(HttpCall.get(api(pathAndQuery), headers(null)), what);
+        return http().getOptionalText(HttpCall.get(http().api(pathAndQuery), http().headers(null)), what);
     }
 
     /**

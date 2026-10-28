@@ -23,6 +23,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.encode;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
+
 /**
  * Modrinth ({@code https://api.modrinth.com/v2}).
  *
@@ -61,7 +66,7 @@ public final class ModrinthProvider extends AbstractHttpProvider {
         return guarded(() -> {
             String q = encode(require(query, "The search query"));
             String facets = encode("[[\"project_type:plugin\"]]");
-            return getJson("/search?query=" + q + "&facets=" + facets + "&limit=" + clamp(limit, 100),
+            return http().getJson("/search?query=" + q + "&facets=" + facets + "&limit=" + clamp(limit, 100),
                     "a search for '" + query + "'").thenApply(json -> {
                         List<PackageInfo> found = new ArrayList<>();
                         for (JsonNode hit : json.get("hits").elements()) {
@@ -100,7 +105,7 @@ public final class ModrinthProvider extends AbstractHttpProvider {
     @Override
     public CompletableFuture<List<PackageDependency>> dependencies(String projectId, String version) {
         return resolve(projectId, version)
-                .thenCompose(resolved -> getJson("/version/" + encode(resolved.versionId()), "version " + resolved.version()))
+                .thenCompose(resolved -> http().getJson("/version/" + encode(resolved.versionId()), "version " + resolved.version()))
                 .thenCompose(json -> {
                     List<JsonNode> entries = json.get("dependencies").elements();
                     List<String> ids = entries.stream().map(e -> e.get("project_id").text()).filter(s -> !s.isEmpty()).distinct().toList();
@@ -119,8 +124,8 @@ public final class ModrinthProvider extends AbstractHttpProvider {
     @Override
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
         // Files are served from Modrinth's CDN, which takes no token.
-        HttpCall call = HttpCall.get(URI.create(file.url()), Map.of("User-Agent", headers(null).get("User-Agent")));
-        return fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
+        HttpCall call = HttpCall.get(URI.create(file.url()), Map.of("User-Agent", http().headers(null).get("User-Agent")));
+        return http().fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**
@@ -132,7 +137,7 @@ public final class ModrinthProvider extends AbstractHttpProvider {
     private CompletableFuture<List<PackageVersion>> versions(String projectId) {
         return guarded(() -> {
             String project = require(projectId, "The project");
-            return getJson("/project/" + encode(project) + "/version?loaders=" + LOADERS, "the versions of " + project)
+            return http().getJson("/project/" + encode(project) + "/version?loaders=" + LOADERS, "the versions of " + project)
                     .thenApply(json -> json.elements().stream().map(v -> toVersion(project, v)).toList());
         });
     }
@@ -147,7 +152,7 @@ public final class ModrinthProvider extends AbstractHttpProvider {
         if (ids.isEmpty()) {
             return CompletableFuture.completedFuture(Map.of());
         }
-        return getJson("/projects?ids=" + encode(Json.write(ids)), "dependency names")
+        return http().getJson("/projects?ids=" + encode(Json.write(ids)), "dependency names")
                 .thenApply(json -> {
                     Map<String, String> titles = new HashMap<>();
                     for (JsonNode project : json.elements()) {

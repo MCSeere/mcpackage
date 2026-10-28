@@ -23,6 +23,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.encode;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.firstPresent;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
+
 /**
  * GitHub releases ({@code https://api.github.com}).
  *
@@ -72,7 +78,7 @@ public final class GithubProvider extends AbstractHttpProvider {
     public CompletableFuture<List<PackageInfo>> search(String query, int limit) {
         return guarded(() -> {
             String q = encode(require(query, "The search query")) + "+topic:minecraft-plugin";
-            return getJson("/search/repositories?q=" + q + "&per_page=" + clamp(limit, 100), "a search for '" + query + "'")
+            return http().getJson("/search/repositories?q=" + q + "&per_page=" + clamp(limit, 100), "a search for '" + query + "'")
                     .thenApply(json -> {
                         List<PackageInfo> found = new ArrayList<>();
                         for (JsonNode item : json.get("items").elements()) {
@@ -89,7 +95,7 @@ public final class GithubProvider extends AbstractHttpProvider {
     public CompletableFuture<PackageVersion> latestVersion(String projectId) {
         return guarded(() -> {
             String repo = repo(projectId);
-            return getJson("/repos/" + repo + "/releases/latest", "a latest release of " + repo)
+            return http().getJson("/repos/" + repo + "/releases/latest", "a latest release of " + repo)
                     .thenApply(json -> toVersion(repo, json));
         });
     }
@@ -99,7 +105,7 @@ public final class GithubProvider extends AbstractHttpProvider {
         return guarded(() -> {
             String repo = repo(projectId);
             String tag = require(version, "The tag");
-            return getJson("/repos/" + repo + "/releases/tags/" + encode(tag), "release " + tag + " of " + repo)
+            return http().getJson("/repos/" + repo + "/releases/tags/" + encode(tag), "release " + tag + " of " + repo)
                     .thenApply(json -> toVersion(repo, json));
         });
     }
@@ -125,8 +131,8 @@ public final class GithubProvider extends AbstractHttpProvider {
 
     @Override
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
-        HttpCall call = HttpCall.get(URI.create(file.url()), headers("application/octet-stream"));
-        return fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
+        HttpCall call = HttpCall.get(URI.create(file.url()), http().headers("application/octet-stream"));
+        return http().fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**
@@ -137,7 +143,7 @@ public final class GithubProvider extends AbstractHttpProvider {
      * @return A future completing with the text, or empty when it does not exist.
      */
     private CompletableFuture<Optional<String>> raw(String pathAndQuery, String what) {
-        return getOptionalText(HttpCall.get(api(pathAndQuery), headers("application/vnd.github.raw")), what);
+        return http().getOptionalText(HttpCall.get(http().api(pathAndQuery), http().headers("application/vnd.github.raw")), what);
     }
 
     /**

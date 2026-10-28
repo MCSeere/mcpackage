@@ -8,19 +8,18 @@ import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
-import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
-import io.github.mcseere.mcpackage.common.http.HttpCall;
-import io.github.mcseere.mcpackage.common.http.HttpResult;
 import io.github.mcseere.mcpackage.common.http.HttpTransport;
 import io.github.mcseere.mcpackage.common.json.JsonNode;
 
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.failed;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
+import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
 
 /**
  * SpigotMC resources, through the simple API
@@ -29,7 +28,7 @@ import java.util.regex.Pattern;
  * <p>A project is a numeric resource id. The simple API has no free-text
  * search, so discovery lists one author's resources by numeric author id, and
  * it reports only a resource's current version. SpigotMC has no download API at
- * all: the jar is fetched from the resource's download page, following one link
+ * all: {@link SpigotMCDownloads} fetches the jar from the resource's download page, following one link
  * to a {@code .jar} when the page answers with HTML. A resource hosted elsewhere,
  * or a page behind a browser check, fails with a message naming the page so an
  * operator can fetch it by hand. Dependencies are read from the downloaded jar's
@@ -48,14 +47,9 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
     private static final Pattern NUMBER = Pattern.compile("\\d+");
 
     /**
-     * A link to a jar in a download page.
+     * Fetches jars from the download pages.
      */
-    private static final Pattern JAR_LINK = Pattern.compile("href=\"([^\"]+\\.jar[^\"]*)\"", Pattern.CASE_INSENSITIVE);
-
-    /**
-     * The file name in a {@code Content-Disposition} header.
-     */
-    private static final Pattern DISPOSITION = Pattern.compile("filename\\*?=(?:UTF-8'')?\"?([^\";]+)\"?", Pattern.CASE_INSENSITIVE);
+    private final SpigotMCDownloads downloads;
 
     /**
      * Builds the provider.
@@ -66,6 +60,7 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
      */
     public SpigotMCProvider(HttpTransport transport, ProviderSettings settings, String userAgent) {
         super(PlatformType.SPIGOTMC, transport, settings, userAgent);
+        this.downloads = new SpigotMCDownloads(http());
     }
 
     @Override
@@ -77,7 +72,7 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
                         + "numeric author id (the number in the author's profile URL), not '" + author + "'.");
             }
             int max = clamp(limit, 100);
-            return getJson("?action=getResourcesByAuthor&id=" + author, "the resources of author " + author)
+            return http().getJson("?action=getResourcesByAuthor&id=" + author, "the resources of author " + author)
                     .thenApply(json -> {
                         List<PackageInfo> found = new ArrayList<>();
                         for (JsonNode resource : json.elements()) {
@@ -95,7 +90,7 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
     public CompletableFuture<PackageVersion> latestVersion(String projectId) {
         return guarded(() -> {
             String id = resource(projectId);
-            return getJson("?action=getResource&id=" + id, "resource " + id).thenApply(json -> {
+            return http().getJson("?action=getResource&id=" + id, "resource " + id).thenApply(json -> {
                 if (json.get("id").isMissing()) {
                     throw new ProviderException(Reason.NOT_FOUND, "SpigotMC has no resource " + id + ".");
                 }
@@ -130,28 +125,7 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
 
     @Override
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
-        String page = file.url();
-        String fallbackName = file.name();
-        return fetch(HttpCall.get(URI.create(page), browserHeaders()), "the download of resource " + version.projectId())
-                .thenCompose(result -> {
-                    if (JarDescriptorReader.isJar(result.body())) {
-                        return CompletableFuture.completedFuture(new JarPayload(result.body(), fileName(result, fallbackName)));
-                    }
-                    Matcher link = JAR_LINK.matcher(result.text());
-                    if (!link.find()) {
-                        return failed(Reason.UNSUPPORTED, "SpigotMC served a web page instead of the jar (an external "
-                                + "download or a browser check). Download it by hand from " + page + ".");
-                    }
-                    URI next = result.finalUri().resolve(link.group(1).replace("&amp;", "&"));
-                    return fetch(HttpCall.get(next, browserHeaders()), "the download of resource " + version.projectId())
-                            .thenApply(jar -> {
-                                if (!JarDescriptorReader.isJar(jar.body())) {
-                                    throw new ProviderException(Reason.UNSUPPORTED, "The download linked from " + page
-                                            + " is not a jar. Download it by hand.");
-                                }
-                                return new JarPayload(jar.body(), fileName(jar, fallbackName));
-                            });
-                });
+        return this.downloads.fetch(version, file);
     }
 
     /**
@@ -164,36 +138,6 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
         String id = resource.get("id").text();
         return new PackageInfo(platform(), id, resource.get("title").text(), resource.get("author").get("username").text(),
                 resource.get("tag").text(), WEB + "/resources/" + id, resource.get("stats").get("downloads").asLong(-1));
-    }
-
-    /**
-     * Builds the headers a download page expects from a browser.
-     *
-     * @return The headers.
-     */
-    private Map<String, String> browserHeaders() {
-        Map<String, String> headers = headers("application/java-archive,application/octet-stream,text/html;q=0.8,*/*;q=0.5");
-        headers.put("User-Agent", "Mozilla/5.0 (compatible; " + headers.get("User-Agent") + ")");
-        return headers;
-    }
-
-    /**
-     * Reads the file name a download answered with.
-     *
-     * @param result   The download response.
-     * @param fallback The name to use when the response names none.
-     * @return The file name.
-     */
-    private static String fileName(HttpResult result, String fallback) {
-        return result.header("content-disposition")
-                .map(DISPOSITION::matcher)
-                .filter(Matcher::find)
-                .map(m -> m.group(1))
-                .orElseGet(() -> {
-                    String path = result.finalUri().getPath();
-                    return (path != null && path.toLowerCase(java.util.Locale.ROOT).endsWith(".jar"))
-                            ? path.substring(path.lastIndexOf('/') + 1) : fallback;
-                });
     }
 
     /**
