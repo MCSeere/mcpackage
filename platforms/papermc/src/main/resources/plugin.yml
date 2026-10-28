@@ -14,31 +14,48 @@ commands:
     description: Search, install and update plugins from GitHub, GitLab, Modrinth, Hangar and SpigotMC.
     usage: /mcpackage <help|search|install|update|reload>
     aliases: [package]
+    permission: mcseere.mcpackage.command
 
 # Every subcommand needs its own node, and every node defaults to op: this
-# plugin changes what the server runs.
+# plugin changes what the server runs. The command itself needs
+# mcseere.mcpackage.command, which every subcommand node grants, so a sender
+# holding none of them never sees /mcpackage.
 permissions:
   mcseere.mcpackage.*:
     description: Every MCPackage permission.
     default: op
     children:
+      mcseere.mcpackage.command: true
       mcseere.mcpackage.help: true
       mcseere.mcpackage.search: true
       mcseere.mcpackage.install: true
       mcseere.mcpackage.update: true
       mcseere.mcpackage.reload: true
+  mcseere.mcpackage.command:
+    description: Run /mcpackage (alias /package) at all; granted by every node below.
+    default: op
   mcseere.mcpackage.help:
     description: Show the /package help menu.
     default: op
+    children:
+      mcseere.mcpackage.command: true
   mcseere.mcpackage.search:
     description: Search the platforms with /package search, and use the AI discovery, version and dependency tools.
     default: op
+    children:
+      mcseere.mcpackage.command: true
   mcseere.mcpackage.install:
     description: Install a plugin with /package install, and use the AI download tools.
     default: op
+    children:
+      mcseere.mcpackage.command: true
   mcseere.mcpackage.update:
     description: Check and download updates of the recorded plugins with /package update.
     default: op
+    children:
+      mcseere.mcpackage.command: true
   mcseere.mcpackage.reload:
     description: Reread config.yml with /package reload.
     default: op
+    children:
+      mcseere.mcpackage.command: true

@@ -11,8 +11,20 @@ permission defaults to `op`. `/package` alone runs `help`.
 | `/package update [check]` | `mcseere.mcpackage.update` | Downloads newer versions of every recorded plugin into the update folder; `check` only reports them. |
 | `/package reload` | `mcseere.mcpackage.reload` | Rereads `config.yml`. |
 
-`mcseere.mcpackage.*` grants all of them. The [AI tools](ai-tools.md) check the same
-nodes.
+`mcseere.mcpackage.*` grants all of them. The command itself declares
+`mcseere.mcpackage.command` (default `op`), which every node above grants as a child, so a
+sender holding none of them never sees `/package` in chat completion. Tab completion and
+`help` only offer the subcommands the sender holds. The [AI tools](ai-tools.md) check the
+same nodes for the calling player.
+
+| Node | Default | Why |
+|---|---|---|
+| `mcseere.mcpackage.command` | `op` | Lets a sender run `/package` at all; granted by every node below. |
+| `mcseere.mcpackage.help` | `op` | Lists the plugin's admin surface. |
+| `mcseere.mcpackage.search` | `op` | Spends the server's platform tokens and rate limits. |
+| `mcseere.mcpackage.install` | `op` | Writes a jar the server will run. |
+| `mcseere.mcpackage.update` | `op` | Replaces running plugins on the next restart. |
+| `mcseere.mcpackage.reload` | `op` | Rereads the server's configuration. |
 
 `{platform}` is `github`, `gitlab`, `modrinth`, `hangar` (or `papermc`) or `spigotmc`. How
 each one names a project is in [Platforms](platforms.md). SpigotMC searches by numeric
