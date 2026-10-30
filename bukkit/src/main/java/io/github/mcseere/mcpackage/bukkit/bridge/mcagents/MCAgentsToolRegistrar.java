@@ -53,7 +53,7 @@ public final class MCAgentsToolRegistrar {
 
         try {
             ClassLoader loader = mcagents.getClass().getClassLoader();
-            Class<?> toolInterface = Class.forName(MCAgentsToolAdapter.AI_TOOL_CLASS, false, loader);
+            Class<?> toolInterface = MCAgentsToolAdapter.loadToolInterface(loader);
             Method registerTool = provider.getClass().getMethod("registerTool", toolInterface);
 
             // Optional: an older MCAgents without it still runs the tools under
