@@ -57,3 +57,21 @@ without changing behaviour, config keys, the `api` contract or messages.
   tests now see `api`.
 * `wiki/commands.md` carries the node table.
 * Next: task 2 splits the oversized classes.
+
+### Task 2 — refactor/single-responsibility
+
+* `common.json.Json` (415 lines) → `Json` (entry point), `JsonReader`, `JsonWriter`.
+* `common.provider.AbstractHttpProvider` (375) → `AbstractHttpProvider` (settings, download
+  flow, template), `ProviderRequests` (headers, status, JSON; reached as `http()`),
+  `ProviderCalls` (argument and future helpers), `VersionFiles` (requested-file check).
+* `SpigotMCProvider` → `SpigotMCProvider` (simple API) + `SpigotMCDownloads` (download
+  page scraping).
+* `common.descriptor.PluginDescriptorParser` → `PluginDescriptorParser`, `YamlLines`,
+  `PaperServerDependencies`.
+* `tools.MCAgentsToolAdapter` → `MCAgentsToolAdapter`, `ToolInvocationHandler`,
+  `AccountReader`; `MCAgentsToolRegistrar` reuses `loadToolInterface` instead of its own
+  lookup.
+* `common.service.InstallService` → `InstallService`, `InstallTarget`, `PluginsFolder`.
+* The command was already one class per subcommand (`command.sub.Handle*`); left as is.
+* No `api` type, config key, message or behaviour changed; `./gradlew build` passes.
+* Next: task 3 cuts release 0.6.0.
