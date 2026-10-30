@@ -5,7 +5,7 @@ description: Task record for tightening MCPackage's command permissions and spli
 
 # Plugin refactor
 
-**Status:** in progress
+**Status:** done — merged through release 0.6.0
 
 ## Goal
 
@@ -36,9 +36,9 @@ without changing behaviour, config keys, the `api` contract or messages.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Command permissions | `refactor/command-permissions` | — |
-| 2 | Single-responsibility split | `refactor/single-responsibility` | — |
-| 3 | Release | `release/0.6.0` | — |
+| 1 | Command permissions | `refactor/command-permissions` | #23 |
+| 2 | Single-responsibility split | `refactor/single-responsibility` | #24 |
+| 3 | Release | `release/0.6.0` | #25 |
 
 ## Progress
 
@@ -75,3 +75,7 @@ without changing behaviour, config keys, the `api` contract or messages.
 * The command was already one class per subcommand (`command.sub.Handle*`); left as is.
 * No `api` type, config key, message or behaviour changed; `./gradlew build` passes.
 * Next: task 3 cuts release 0.6.0.
+
+### Task 3 — release/0.6.0
+
+* `project-version` 0.6.0 and `wiki/logs/0/6/0/CHANGELOG.md`; this record closed.
