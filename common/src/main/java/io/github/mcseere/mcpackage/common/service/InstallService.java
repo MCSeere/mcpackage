@@ -1,21 +1,15 @@
 package io.github.mcseere.mcpackage.common.service;
 
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
-import io.github.mcseere.mcpackage.api.ProviderException;
-import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.DependencyKind;
 import io.github.mcseere.mcpackage.api.model.DownloadResult;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
-import io.github.mcseere.mcpackage.api.model.PackageFile;
-import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -117,10 +111,7 @@ public final class InstallService {
             return done(InstallReport.failed(platform, projectId, "already installed as " + existing.get().fileName()
                     + " (" + existing.get().version() + "); run /package update to replace it."));
         }
-        CompletableFuture<Target> target = (targetFile != null && !targetFile.isBlank())
-                ? CompletableFuture.completedFuture(new Target(version, targetFile.strip()))
-                : defaultJar(provider.get(), projectId, version);
-        return target
+        return InstallTarget.choose(provider.get(), projectId, version, targetFile)
                 .thenCompose(chosen -> provider.get().download(projectId, chosen.version(), chosen.file(),
                         this.stagingDirectory, null))
                 .thenCompose(download -> place(provider.get(), download, record, pluginInstalled))
@@ -140,17 +131,9 @@ public final class InstallService {
     private CompletableFuture<InstallReport> place(IPlatformProvider provider, DownloadResult download, boolean record,
                                                    Predicate<String> pluginInstalled) {
         String fileName = download.file().getFileName().toString();
-        Path target = this.pluginsDirectory.resolve(fileName);
-        if (Files.exists(target)) {
-            return done(InstallReport.failed(download.platform(), download.projectId(), "a file named " + fileName
-                    + " is already in the plugins folder, so the download was left at " + download.file() + "."));
-        }
-        try {
-            Files.createDirectories(this.pluginsDirectory);
-            Files.move(download.file(), target);
-        } catch (IOException e) {
-            return done(InstallReport.failed(download.platform(), download.projectId(),
-                    "could not move " + fileName + " into the plugins folder: " + e.getMessage()));
+        Optional<String> refused = PluginsFolder.moveIn(download.file(), this.pluginsDirectory);
+        if (refused.isPresent()) {
+            return done(InstallReport.failed(download.platform(), download.projectId(), refused.get()));
         }
         InstalledPackage installed = new InstalledPackage(download.platform(), download.projectId(), download.versionId(),
                 download.version(), fileName, Instant.now(this.clock).toString());
@@ -160,14 +143,8 @@ public final class InstallService {
         String message = "installed " + download.version() + " as " + fileName + "; it loads on the next restart"
                 + (record ? "." : ". It is not recorded yet, so /package update does not track it until it is.");
         return provider.dependencies(download.projectId(), download.versionId())
-                .thenApply(dependencies -> {
-                    List<String> missing = dependencies.stream()
-                            .filter(d -> d.kind() == DependencyKind.REQUIRED && !pluginInstalled.test(d.name()))
-                            .map(PackageDependency::name)
-                            .toList();
-                    return new InstallReport(download.platform(), download.projectId(), true, message, dependencies, missing,
-                            "", installed, record);
-                })
+                .thenApply(dependencies -> new InstallReport(download.platform(), download.projectId(), true, message,
+                        dependencies, missingRequired(dependencies, pluginInstalled), "", installed, record))
                 .exceptionally(failure -> new InstallReport(download.platform(), download.projectId(), true, message,
                         List.of(), List.of(), "Dependencies could not be read: " + Failures.message(failure), installed, record));
     }
@@ -182,28 +159,17 @@ public final class InstallService {
     }
 
     /**
-     * Picks a version's jar for a caller that named no file.
+     * Names the required dependencies this server lacks.
      *
-     * @param provider  The provider.
-     * @param projectId The project.
-     * @param version   The version or tag; null or blank for the newest.
-     * @return A future completing with the resolved version and the jar's name.
+     * @param dependencies    What the package declares.
+     * @param pluginInstalled Tells whether a plugin of a given name is on this server.
+     * @return The missing required plugins, in declared order.
      */
-    private static CompletableFuture<Target> defaultJar(IPlatformProvider provider, String projectId, String version) {
-        CompletableFuture<PackageVersion> resolved = (version == null || version.isBlank())
-                ? provider.latestVersion(projectId) : provider.version(projectId, version.strip());
-        return resolved.thenApply(found -> new Target(found.versionId(), found.jar().map(PackageFile::name)
-                .orElseThrow(() -> new ProviderException(Reason.NOT_FOUND, provider.platform().displayName() + " "
-                        + found.projectId() + " " + found.version() + " has no .jar file."))));
-    }
-
-    /**
-     * The version and file a download fetches.
-     *
-     * @param version The version or tag; null or blank for the newest.
-     * @param file    The version's file to fetch.
-     */
-    private record Target(String version, String file) {
+    private static List<String> missingRequired(List<PackageDependency> dependencies, Predicate<String> pluginInstalled) {
+        return dependencies.stream()
+                .filter(d -> d.kind() == DependencyKind.REQUIRED && !pluginInstalled.test(d.name()))
+                .map(PackageDependency::name)
+                .toList();
     }
 
     /**
