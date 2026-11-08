@@ -72,7 +72,7 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         FileSelector selector = createSelector(plugin, platform, config, userAgent);
         return new MCPackageRuntime(config, registry, store, selector, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
-                new UpdateService(registry, store, updateFolder, clock, selector), reporter);
+                new UpdateService(registry, store, plugins, updateFolder, clock, selector), reporter);
     }
 
     /**
