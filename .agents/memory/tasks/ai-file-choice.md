@@ -74,3 +74,15 @@ The owner was away and asked for the recommended option at every fork.
 ### Task 1 — plan/ai-file-choice
 
 Wrote this record.
+
+### Task 2 — feat/ai-file-selector
+
+Added `common.ai`: `AiSettings` (endpoint, model, key; `configured()` rejects MCAgents'
+`openrouter_api_key` placeholder), `FileChoice`, `FileSelection`, `FileSelector` (with
+`none(reason)`), `JarChoices` (jars only; one jar needs no choice) and
+`OpenRouterFileSelector` (one POST to `{url}/chat/completions` through `HttpTransport`,
+compact JSON prompt keyed `1…n`, reply read from first `{` to last `}`, unlisted files
+dropped, never fails). `PlatformSupport#serverType()` (Folia/Paper/Spigot),
+`AgentsSettings.Global#url()` and `MCAgentsGlobal#url()` (MCAgents `openrouter.url`).
+`MCPackageRuntime` builds the selector (model/key resolved per request, at least a 60 s
+timeout) and carries it; the services take it in tasks 3 and 4.

@@ -39,4 +39,12 @@ public interface PlatformSupport {
      * @return The executor.
      */
     Executor createSenderExecutor(JavaPlugin plugin, CommandSender sender);
+
+    /**
+     * Names the server software this support is for, as the AI that chooses a
+     * download's file is told it: {@code Folia}, {@code Paper} or {@code Spigot}.
+     *
+     * @return The server type.
+     */
+    String serverType();
 }

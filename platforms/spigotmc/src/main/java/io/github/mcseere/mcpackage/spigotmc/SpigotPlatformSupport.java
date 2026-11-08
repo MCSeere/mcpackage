@@ -44,4 +44,12 @@ public class SpigotPlatformSupport implements PlatformSupport {
             }
         };
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String serverType() {
+        return "Spigot";
+    }
 }

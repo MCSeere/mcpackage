@@ -58,6 +58,16 @@ public final class MCAgentsGlobal implements AgentsSettings.Global {
      * {@inheritDoc}
      */
     @Override
+    public String url() {
+        Plugin plugin = mcagents();
+        String value = (plugin == null) ? null : configured(plugin, "openrouter.url");
+        return (value == null) ? "" : value.strip();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public String token() {
         Plugin plugin = mcagents();
         return (plugin == null) ? "" : call(plugin, "getAgentsToken", "getServerApiKey");

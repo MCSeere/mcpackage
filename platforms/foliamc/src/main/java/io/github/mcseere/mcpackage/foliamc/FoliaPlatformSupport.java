@@ -49,4 +49,12 @@ public class FoliaPlatformSupport implements PlatformSupport {
         }
         return command -> Bukkit.getGlobalRegionScheduler().execute(plugin, command);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String serverType() {
+        return "Folia";
+    }
 }

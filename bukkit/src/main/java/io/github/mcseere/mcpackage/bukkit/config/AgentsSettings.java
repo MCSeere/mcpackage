@@ -103,6 +103,16 @@ public record AgentsSettings(String token, Map<Modality, String> models) {
          * @return The key, blank when MCAgents is not available or has none.
          */
         String token();
+
+        /**
+         * Gets MCAgents' {@code openrouter.url}, the OpenRouter-compatible API
+         * every AI request goes to.
+         *
+         * @return The URL, blank when MCAgents is not available or sets none.
+         */
+        default String url() {
+            return "";
+        }
     }
 
     /**

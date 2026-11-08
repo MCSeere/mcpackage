@@ -1,8 +1,13 @@
 package io.github.mcseere.mcpackage.bukkit;
 
+import io.github.mcseere.mcpackage.bukkit.config.AgentsSettings;
+import io.github.mcseere.mcpackage.bukkit.config.MCAgentsGlobal;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
 import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
 import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
+import io.github.mcseere.mcpackage.common.ai.AiSettings;
+import io.github.mcseere.mcpackage.common.ai.FileSelector;
+import io.github.mcseere.mcpackage.common.ai.OpenRouterFileSelector;
 import io.github.mcseere.mcpackage.common.central.CentralPackageStates;
 import io.github.mcseere.mcpackage.common.central.ServerId;
 import io.github.mcseere.mcpackage.common.http.JdkHttpTransport;
@@ -17,6 +22,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -29,12 +35,14 @@ import java.util.UUID;
  * @param config   The settings.
  * @param registry The enabled providers.
  * @param store    Where installed package records are kept: the state files, or the central server.
+ * @param selector Asks the configured AI which file of a release to download.
  * @param search   Searches across platforms.
  * @param install  Installs one package.
  * @param update   Updates the recorded packages.
  * @param reporter Sends reports to their senders.
  */
 public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, PackageStates store,
+                               FileSelector selector,
                                SearchService search, InstallService install, UpdateService update,
                                RunReporter reporter) {
 
@@ -55,9 +63,38 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
         RunReporter reporter = new RunReporter(plugin, platform);
-        return new MCPackageRuntime(config, registry, store, new SearchService(registry),
+        FileSelector selector = createSelector(plugin, platform, config, userAgent);
+        return new MCPackageRuntime(config, registry, store, selector, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock),
                 new UpdateService(registry, store, updateFolder, clock), reporter);
+    }
+
+    /**
+     * Builds the selector that asks the AI which file to download.
+     *
+     * <p>The model and key come from {@code agents.text} and {@code agents.token},
+     * where {@code global} means MCAgents' own, and the endpoint from MCAgents'
+     * {@code openrouter.url}. They are resolved on every request rather than
+     * here, because MCAgents may set its key after this plugin enabled. A model
+     * answers slower than a platform API, so its request may take at least a
+     * minute.</p>
+     *
+     * @param plugin    The plugin.
+     * @param platform  The platform's support, which names the server type.
+     * @param config    The settings.
+     * @param userAgent The User-Agent header sent with each request.
+     * @return The selector.
+     */
+    private static FileSelector createSelector(JavaPlugin plugin, PlatformSupport platform, PackageConfig config,
+                                               String userAgent) {
+        AgentsSettings agents = config.agents();
+        MCAgentsGlobal global = new MCAgentsGlobal();
+        String serverType = platform.serverType() + " " + plugin.getServer().getBukkitVersion();
+        Duration timeout = config.timeout().compareTo(Duration.ofSeconds(60)) < 0 ? Duration.ofSeconds(60) : config.timeout();
+        return new OpenRouterFileSelector(new JdkHttpTransport(timeout),
+                () -> new AiSettings(global.url(), agents.resolveModel(AgentsSettings.Modality.TEXT, global),
+                        agents.resolveToken(global)),
+                serverType, userAgent);
     }
 
     /**

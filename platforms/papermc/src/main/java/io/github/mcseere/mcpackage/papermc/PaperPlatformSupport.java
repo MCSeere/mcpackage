@@ -44,4 +44,12 @@ public class PaperPlatformSupport implements PlatformSupport {
             }
         };
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String serverType() {
+        return "Paper";
+    }
 }
