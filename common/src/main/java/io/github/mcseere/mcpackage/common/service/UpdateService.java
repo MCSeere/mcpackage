@@ -35,9 +35,11 @@ import java.util.concurrent.CompletableFuture;
  * downloads the chosen files. Where the AI is not configured or chooses
  * nothing usable, the first jar is taken and the entry says why.</p>
  *
- * <p>A newer jar is written to the server's update folder under the file name
- * the package already has, which is how Bukkit replaces a plugin on its next
- * restart: the running plugin is never touched. Packages are checked and
+ * <p>A newer jar is written to the update folder under its static name, the
+ * plugin's own name with no version in it, and the record takes that name; the
+ * jar is swapped in on the next restart and the running plugin is never
+ * touched. A record still carrying an older, versioned file name is moved to
+ * the static one by the same update. Packages are checked and
  * downloaded one after another rather than all at once, to stay inside the
  * platforms' rate limits, and one failing does not stop the rest.</p>
  */
@@ -205,14 +207,17 @@ public final class UpdateService {
             file = jars.get(0);
             how = "the AI did not choose (" + (note.isEmpty() ? "no answer" : note) + "), so " + file + " was taken; ";
         }
-        return check.provider().download(record.projectId(), latest.versionId(), file, this.updateDirectory,
-                        record.fileName())
+        // A null file name lets the provider give the jar its static, version-free name.
+        return check.provider().download(record.projectId(), latest.versionId(), file, this.updateDirectory, null)
                 .thenApply(download -> {
+                    String fileName = download.file().getFileName().toString();
                     this.store.record(new InstalledPackage(record.platform(), record.projectId(),
-                            download.versionId(), download.version(), record.fileName(),
+                            download.versionId(), download.version(), fileName,
                             Instant.now(this.clock).toString()));
+                    String renamed = fileName.equals(record.fileName()) ? ""
+                            : "renamed from " + record.fileName() + " to " + fileName + "; ";
                     return new Entry(record, latest.version(), Status.UPDATED,
-                            how + "staged in the update folder, applies on the next restart");
+                            how + renamed + "staged in the update folder, applies on the next restart");
                 })
                 .exceptionally(failure -> new Entry(record, latest.version(), Status.FAILED, Failures.message(failure)));
     }

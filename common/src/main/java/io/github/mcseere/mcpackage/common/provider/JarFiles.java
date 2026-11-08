@@ -3,6 +3,7 @@ package io.github.mcseere.mcpackage.common.provider;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
+import io.github.mcseere.mcpackage.common.descriptor.PluginDescriptorParser;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -45,6 +46,56 @@ public final class JarFiles {
             name = name + ".jar";
         }
         return name;
+    }
+
+    /**
+     * Names a download the same way for every version of a plugin.
+     *
+     * <p>The jar's own {@code plugin.yml} or {@code paper-plugin.yml}
+     * {@code name:} comes first, because it is the same for every version and
+     * every server build: a jar the platform calls {@code LuckPerms-Bukkit-5.4.102.jar}
+     * is written as {@code LuckPerms.jar}. A jar without one takes the
+     * platform's file name with its version stripped, see {@link #stripVersion(String)}.
+     * Which version is installed is then known only from the state record.</p>
+     *
+     * @param bytes     The jar's bytes.
+     * @param suggested The file name the platform gave it.
+     * @param fallback  The name used when neither gives one, such as the project id.
+     * @return A safe {@code .jar} file name with no version in it.
+     */
+    public static String staticName(byte[] bytes, String suggested, String fallback) {
+        String declared = JarDescriptorReader.read(bytes).map(PluginDescriptorParser::name).orElse("");
+        if (!declared.isBlank()) {
+            return safeName(declared, fallback);
+        }
+        return stripVersion(safeName(suggested, fallback));
+    }
+
+    /**
+     * Strips the version from a jar file name.
+     *
+     * <p>The name is split on {@code -} and {@code _}; from the first part
+     * after the first that starts with a digit (or {@code v} and a digit),
+     * everything is dropped: {@code Econ-2.0.1.jar} and
+     * {@code worldedit-bukkit-7.3.0-SNAPSHOT.jar} become {@code Econ.jar} and
+     * {@code worldedit-bukkit.jar}. A name with no such part is kept.</p>
+     *
+     * @param fileName The file name, ending in {@code .jar}.
+     * @return The name without its version.
+     */
+    public static String stripVersion(String fileName) {
+        String base = fileName.toLowerCase(Locale.ROOT).endsWith(".jar")
+                ? fileName.substring(0, fileName.length() - 4) : fileName;
+        String[] parts = base.split("(?=[-_])");
+        StringBuilder kept = new StringBuilder(parts[0]);
+        for (int i = 1; i < parts.length; i++) {
+            if (parts[i].substring(1).matches("(?i)v?\\d.*")) {
+                break;
+            }
+            kept.append(parts[i]);
+        }
+        String name = kept.toString();
+        return (name.isBlank() ? base : name) + ".jar";
     }
 
     /**

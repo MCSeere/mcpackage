@@ -81,7 +81,7 @@ public interface IPlatformProvider {
      * @param version    The version or tag; null or blank for the newest.
      * @param targetFile The file to fetch, as the version lists it.
      * @param directory  The directory to write the jar into; created when missing.
-     * @param fileName   The file name to write; null to keep the platform's own.
+     * @param fileName   The file name to write; null for a static name: the jar's plugin name, or the platform's file name without its version.
      * @return A future completing with what was written.
      */
     CompletableFuture<DownloadResult> download(String projectId, String version, String targetFile, Path directory,

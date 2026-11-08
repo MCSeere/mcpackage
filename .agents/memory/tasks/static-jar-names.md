@@ -75,3 +75,12 @@ Wrote this record.
 `JarDescriptorReader.read(Path)` (try-with-resources `ZipFile`, `paper-plugin.yml` then
 `plugin.yml`, empty on a missing, locked or broken file) plus `version(Path)` and
 `name(Path)`. Tests in `DescriptorParserTest`.
+
+### Task 3 — feat/static-jar-names
+
+`JarFiles.staticName(bytes, suggested, fallback)` (descriptor `name:` first, else
+`stripVersion`) and `JarFiles.stripVersion` (cut from the first `-`/`_` part starting with a
+digit or `v` + digit). `AbstractHttpProvider#download` uses it whenever no file name is
+passed; the fallback is the project id without a version. `UpdateService` passes null and
+records the written (static) name, noting a rename. Tests: `JarFilesTest`, and
+`ProviderTest`/`ServiceTest` expect static names. Wiki: commands, configuration.

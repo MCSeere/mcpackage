@@ -63,7 +63,7 @@ class ProviderTest {
         assertEquals("Econ-1.2.0.jar", latest.jar().orElseThrow().name());
 
         DownloadResult download = github.download("acme/econ", null, "Econ-1.2.0.jar", dir, null).join();
-        assertEquals(dir.resolve("Econ-1.2.0.jar"), download.file());
+        assertEquals(dir.resolve("Econ.jar"), download.file());
         assertTrue(Files.exists(download.file()));
         assertEquals("application/octet-stream", http.call("/releases/assets/9").headers().get("Accept"));
 
@@ -86,7 +86,7 @@ class ProviderTest {
         assertEquals(List.of("econ.jar", "econ-folia.jar", "econ.zip"), latest.fileNames());
 
         DownloadResult download = modrinth.download("econ", null, "ECON-FOLIA.jar", dir, null).join();
-        assertEquals(dir.resolve("econ-folia.jar"), download.file());
+        assertEquals(dir.resolve("EconFolia.jar"), download.file());
         assertFalse(http.calls.stream().anyMatch(c -> c.uri().toString().contains("primary.jar")));
 
         ProviderException unknown = failure(modrinth.download("econ", null, "other.jar", dir, null));
@@ -173,7 +173,7 @@ class ProviderTest {
         assertEquals("1.5", spigot.latestVersion("42").join().version());
         assertEquals(Reason.UNSUPPORTED, failure(spigot.version("42", "1.4")).reason());
         DownloadResult download = spigot.download("42", null, "Cool-Plugin-1.5.jar", dir, null).join();
-        assertEquals("Cool-1.5.jar", download.file().getFileName().toString());
+        assertEquals("Cool.jar", download.file().getFileName().toString());
         assertEquals(List.of(new PackageDependency("Vault", "", DependencyKind.OPTIONAL)), spigot.dependencies("42", null).join());
     }
 

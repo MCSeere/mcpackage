@@ -139,8 +139,11 @@ public abstract class AbstractHttpProvider implements IPlatformProvider {
     public CompletableFuture<DownloadResult> download(String projectId, String version, String targetFile, Path directory,
                                                       String fileName) {
         return resolve(projectId, version).thenCompose(resolved -> fetchFile(resolved, VersionFiles.locate(name(), resolved, targetFile)).thenApply(jar -> {
-            String fallback = resolved.projectId().replaceAll(".*/", "") + "-" + resolved.version();
-            String name = JarFiles.safeName((fileName == null || fileName.isBlank()) ? jar.fileName() : fileName, fallback);
+            // No version in the name: the state record alone says which version is installed.
+            String fallback = resolved.projectId().replaceAll(".*/", "");
+            String name = (fileName == null || fileName.isBlank())
+                    ? JarFiles.staticName(jar.bytes(), jar.fileName(), fallback)
+                    : JarFiles.safeName(fileName, fallback);
             Path written = JarFiles.write(jar.bytes(), directory, name);
             return new DownloadResult(this.platform, resolved.projectId(), resolved.versionId(), resolved.version(),
                     written, jar.bytes().length);

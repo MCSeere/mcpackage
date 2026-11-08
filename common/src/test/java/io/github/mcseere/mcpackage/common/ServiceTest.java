@@ -99,7 +99,7 @@ class ServiceTest {
                 root.resolve("staging"), CLOCK);
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
         assertTrue(report.success(), report.message());
-        assertTrue(Files.exists(root.resolve("plugins/econ-1.0.jar")));
+        assertTrue(Files.exists(root.resolve("plugins/Econ.jar")));
         assertEquals(List.of("Vault"), report.missing());
         assertEquals("1.0", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
 
@@ -136,7 +136,7 @@ class ServiceTest {
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
 
         assertTrue(report.success(), report.message());
-        assertTrue(Files.exists(root.resolve("plugins/econ-folia-2.0.jar")));
+        assertTrue(Files.exists(root.resolve("plugins/Econ.jar")));
         assertEquals(1, ai.asked.size());
         // Only the jars are offered: the sources zip is never sent.
         assertEquals(List.of("econ-spigot-2.0.jar", "econ-folia-2.0.jar"), ai.asked.get(0).get(0).files());
@@ -152,7 +152,7 @@ class ServiceTest {
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
 
         assertTrue(report.success(), report.message());
-        assertTrue(Files.exists(root.resolve("plugins/econ-spigot-2.0.jar")));
+        assertTrue(Files.exists(root.resolve("plugins/Econ.jar")));
         assertTrue(report.message().contains("no key"), report.message());
     }
 
@@ -177,11 +177,11 @@ class ServiceTest {
 
         InstallReport named = install.install(PlatformType.MODRINTH, "econ", "1.0", "econ-1.0.jar", false, name -> false).join();
         assertTrue(named.success(), named.message());
-        assertTrue(Files.exists(root.resolve("plugins/econ-1.0.jar")));
+        assertTrue(Files.exists(root.resolve("plugins/Econ.jar")));
         // Left for the record tool: nothing is written, and the report carries what to record.
         assertFalse(named.recorded());
         assertTrue(store.find(PlatformType.MODRINTH, "econ").isEmpty());
-        assertEquals("econ-1.0.jar", named.record().orElseThrow().fileName());
+        assertEquals("Econ.jar", named.record().orElseThrow().fileName());
     }
 
     @Test
@@ -208,7 +208,9 @@ class ServiceTest {
         assertEquals(1, asked.size(), "the up-to-date package is not sent");
         assertEquals("Econ-Folia.jar", asked.get(0).installedFile());
         assertEquals(List.of("econ-spigot-2.0.jar", "econ-folia-2.0.jar"), asked.get(0).files());
-        assertTrue(Files.exists(root.resolve("update/Econ-Folia.jar")));
+        assertTrue(Files.exists(root.resolve("update/Econ.jar")));
+        assertEquals("Econ.jar", store.find(PlatformType.MODRINTH, "econ").orElseThrow().fileName());
+        assertTrue(applied.entries().get(0).message().contains("renamed from Econ-Folia.jar"), applied.entries().get(0).message());
         assertTrue(http.uris().stream().anyMatch(u -> u.toString().equals("https://cdn/folia.jar")));
         assertTrue(http.uris().stream().noneMatch(u -> u.toString().equals("https://cdn/spigot.jar")));
         assertEquals("econ", applied.entries().get(0).installed().projectId(), "entries keep record order");
