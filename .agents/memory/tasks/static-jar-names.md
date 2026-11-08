@@ -95,3 +95,13 @@ REPLACE_EXISTING (atomic where possible); failures are logged and left staged.
 `AbstractMCPackagePlugin#onLoad` runs it and arms one JVM shutdown hook (guarded by the
 `mcseere.mcpackage.swapHook` system property). Bukkit tests now see `common`. Test:
 `UpdateFolderSwapTest`. Wiki: commands, configuration (folders table).
+
+### Task 5 — feat/jar-version-sync
+
+`UpdateService` gained a constructor taking `pluginsDirectory` (older ones pass null = no
+sync). Before phase 1, `sync(record)` reads `plugins/{fileName}` with
+`JarDescriptorReader.version`; on a difference (`VersionComparator.same` false) it writes
+the record with the jar's version as both `version` and `versionId`, and the entry
+message starts with the note. Skipped when the jar is missing/unreadable or an update is
+staged under that name. Runs in `check` mode too. `MCPackageRuntime` passes `plugins/`.
+Tests: hand-replaced jar synced, staged update left alone. Wiki: commands.

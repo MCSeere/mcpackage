@@ -60,6 +60,11 @@ number.
   report says it did. Nothing but the jar names is sent. Without a key or model, or when
   the model answers nothing usable, the first jar is taken and the report says why. See
   [Configuration](configuration.md#the-agents-key-and-models).
+* **An update trusts the jar over the record.** Before anything is checked, each recorded
+  jar in `plugins/` is opened and its `version:` read. When it differs from the record —
+  the jar was replaced by hand — the record is rewritten to the jar's version and the
+  report says so, then the check runs from there. A jar with an update already staged is
+  left alone. `check` does this too.
 * **An update checks first and asks the AI once.** Every record is checked against its
   platform's latest version; only the outdated ones go on, and `check` stops there with
   no AI call. Of those, the ones whose new version has more than one jar are sent to the

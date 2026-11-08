@@ -185,6 +185,38 @@ class ServiceTest {
     }
 
     @Test
+    void updateSyncsARecordWithAJarReplacedByHand(@TempDir Path root) throws Exception {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ.jar", "then"));
+        Path plugins = Files.createDirectories(root.resolve("plugins"));
+        Files.write(plugins.resolve("Econ.jar"), FakeTransport.jar("name: Econ\nversion: 1.1\n"));
+        UpdateService update = new UpdateService(modrinthOnly(modrinth("1.1")), store, plugins, root.resolve("update"),
+                CLOCK, FileSelector.none("no AI"));
+
+        UpdateReport report = update.update(false).join();
+
+        assertEquals(1, report.count(UpdateReport.Status.UP_TO_DATE));
+        assertTrue(report.entries().get(0).message().contains("not the recorded 1.0"), report.entries().get(0).message());
+        assertEquals("1.1", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
+    }
+
+    @Test
+    void updateLeavesARecordWhoseUpdateIsStaged(@TempDir Path root) throws Exception {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.1", "1.1", "Econ.jar", "then"));
+        Path plugins = Files.createDirectories(root.resolve("plugins"));
+        Files.write(plugins.resolve("Econ.jar"), FakeTransport.jar("name: Econ\nversion: 1.0\n"));
+        Files.write(Files.createDirectories(root.resolve("update")).resolve("Econ.jar"),
+                FakeTransport.jar("name: Econ\nversion: 1.1\n"));
+        UpdateService update = new UpdateService(modrinthOnly(modrinth("1.1")), store, plugins, root.resolve("update"),
+                CLOCK, FileSelector.none("no AI"));
+
+        update.update(false).join();
+
+        assertEquals("1.1", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
+    }
+
+    @Test
     void updateAsksTheAiOnceAndOnlyAboutOutdatedPackages(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ-Folia.jar", "x"));
