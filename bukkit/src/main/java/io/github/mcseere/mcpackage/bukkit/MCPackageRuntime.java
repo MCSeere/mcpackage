@@ -65,7 +65,7 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         RunReporter reporter = new RunReporter(plugin, platform);
         FileSelector selector = createSelector(plugin, platform, config, userAgent);
         return new MCPackageRuntime(config, registry, store, selector, new SearchService(registry),
-                new InstallService(registry, store, plugins, data.resolve("downloads"), clock),
+                new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
                 new UpdateService(registry, store, updateFolder, clock), reporter);
     }
 

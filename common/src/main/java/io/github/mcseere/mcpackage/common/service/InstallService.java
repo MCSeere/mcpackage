@@ -7,6 +7,7 @@ import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.Failures;
+import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
@@ -30,8 +31,13 @@ import java.util.function.Predicate;
  * <p>The jar is downloaded into a staging folder first and only moved into the
  * plugins folder when no file of that name is there, so an install never
  * overwrites a plugin the server is running. Nothing is loaded: the plugin
- * starts on the next restart. A project already recorded is refused, since
- * replacing it is what an update does.</p>
+ * starts on the next restart.</p>
+ *
+ * <p>The state record is read before anything else: a project already
+ * recorded is skipped, since replacing it is what an update does, and costs no
+ * platform request and no AI tokens. Only then is the release fetched and,
+ * when it has several jars and no file was named, the AI asked which one runs
+ * on this server.</p>
  */
 public final class InstallService {
 
@@ -61,6 +67,11 @@ public final class InstallService {
     private final Clock clock;
 
     /**
+     * Asks the AI which of a version's jars to take when no file is named.
+     */
+    private final FileSelector selector;
+
+    /**
      * Builds the service.
      *
      * @param registry         The providers in use.
@@ -71,25 +82,41 @@ public final class InstallService {
      */
     public InstallService(ProviderRegistry registry, PackageStates store, Path pluginsDirectory,
                           Path stagingDirectory, Clock clock) {
+        this(registry, store, pluginsDirectory, stagingDirectory, clock, FileSelector.none("no AI is set up"));
+    }
+
+    /**
+     * Builds the service with an AI to choose between a version's jars.
+     *
+     * @param registry         The providers in use.
+     * @param store            The state files.
+     * @param pluginsDirectory The server's plugins folder.
+     * @param stagingDirectory Where downloads wait before they are moved into place.
+     * @param clock            The clock install times are read from.
+     * @param selector         Asks the AI which of a version's jars to take when no file is named.
+     */
+    public InstallService(ProviderRegistry registry, PackageStates store, Path pluginsDirectory,
+                          Path stagingDirectory, Clock clock, FileSelector selector) {
         this.registry = registry;
         this.store = store;
         this.pluginsDirectory = pluginsDirectory;
         this.stagingDirectory = stagingDirectory;
         this.clock = clock;
+        this.selector = selector;
     }
 
     /**
      * Installs a package.
      *
      * <p>An agent names the file it chose in {@code targetFile}, and exactly
-     * that file is fetched. A caller with no agent to choose, such as
-     * {@code /package install}, passes null and gets the version's jar as
-     * {@link PackageVersion#jar()} picks it.</p>
+     * that file is fetched. A caller with no agent of its own, such as
+     * {@code /package install}, passes null: a single jar is taken as it is,
+     * and between several the configured AI chooses, see {@link InstallTarget}.</p>
      *
      * @param platform        The platform.
      * @param projectId       The project.
      * @param version         The version or tag; null or blank for the newest.
-     * @param targetFile      The version's file to fetch; null or blank for its jar.
+     * @param targetFile      The version's file to fetch; null or blank to choose its jar.
      * @param record          True to write the state file record too; false to leave it to the caller.
      * @param pluginInstalled Tells whether a plugin of a given name is on this server.
      * @return A future completing with the report; it never fails.
@@ -97,10 +124,7 @@ public final class InstallService {
     public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version,
                                                     String targetFile, boolean record,
                                                     Predicate<String> pluginInstalled) {
-        Optional<IPlatformProvider> provider = this.registry.get(platform);
-        if (provider.isEmpty()) {
-            return done(InstallReport.failed(platform, projectId, platform.displayName() + " is disabled in config.yml."));
-        }
+        // The record is read first, so an installed project costs no request and no AI tokens.
         Optional<InstalledPackage> existing;
         try {
             existing = this.store.find(platform, projectId);
@@ -108,13 +132,17 @@ public final class InstallService {
             return done(InstallReport.failed(platform, projectId, e.getMessage()));
         }
         if (existing.isPresent()) {
-            return done(InstallReport.failed(platform, projectId, "already installed as " + existing.get().fileName()
-                    + " (" + existing.get().version() + "); run /package update to replace it."));
+            return done(InstallReport.skipped(platform, projectId, "already installed as " + existing.get().fileName()
+                    + " (" + existing.get().version() + "); nothing to do. Run /package update to replace it."));
         }
-        return InstallTarget.choose(provider.get(), projectId, version, targetFile)
+        Optional<IPlatformProvider> provider = this.registry.get(platform);
+        if (provider.isEmpty()) {
+            return done(InstallReport.failed(platform, projectId, platform.displayName() + " is disabled in config.yml."));
+        }
+        return InstallTarget.choose(provider.get(), projectId, version, targetFile, this.selector)
                 .thenCompose(chosen -> provider.get().download(projectId, chosen.version(), chosen.file(),
-                        this.stagingDirectory, null))
-                .thenCompose(download -> place(provider.get(), download, record, pluginInstalled))
+                                this.stagingDirectory, null)
+                        .thenCompose(download -> place(provider.get(), download, chosen.note(), record, pluginInstalled)))
                 .exceptionally(failure -> InstallReport.failed(platform, projectId, Failures.message(failure)));
     }
 
@@ -124,12 +152,13 @@ public final class InstallService {
      *
      * @param provider        The provider it came from.
      * @param download        The staged download.
+     * @param choice          How the file was chosen; empty when the caller named it.
      * @param record          True to write the state file record.
      * @param pluginInstalled Tells whether a plugin of a given name is on this server.
      * @return A future completing with the report.
      */
-    private CompletableFuture<InstallReport> place(IPlatformProvider provider, DownloadResult download, boolean record,
-                                                   Predicate<String> pluginInstalled) {
+    private CompletableFuture<InstallReport> place(IPlatformProvider provider, DownloadResult download, String choice,
+                                                   boolean record, Predicate<String> pluginInstalled) {
         String fileName = download.file().getFileName().toString();
         Optional<String> refused = PluginsFolder.moveIn(download.file(), this.pluginsDirectory);
         if (refused.isPresent()) {
@@ -140,7 +169,8 @@ public final class InstallService {
         if (record) {
             this.store.record(installed);
         }
-        String message = "installed " + download.version() + " as " + fileName + "; it loads on the next restart"
+        String message = "installed " + download.version() + " as " + fileName
+                + (choice.isEmpty() ? "" : " (" + choice + ")") + "; it loads on the next restart"
                 + (record ? "." : ". It is not recorded yet, so /package update does not track it until it is.");
         return provider.dependencies(download.projectId(), download.versionId())
                 .thenApply(dependencies -> new InstallReport(download.platform(), download.projectId(), true, message,

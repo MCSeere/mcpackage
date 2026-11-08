@@ -48,8 +48,13 @@ agents:
 ```
 
 `token` is the OpenRouter API key; the other nine keys name the model for each modality.
-MCPackage runs no agent work of its own since 0.4.0 (the AI tools run on the caller's
-agent); the block is kept so every plugin's `config.yml` has the same shape.
+MCPackage uses only `text` and `token`: when a release ships more than one jar,
+`/package install` and `/package update` ask that model which one runs on this server (see
+[Commands](commands.md#how-a-run-behaves)). The request goes to MCAgents'
+`openrouter.url` when MCAgents is installed, otherwise to `https://openrouter.ai/api/v1`.
+With no key or model resolved, the commands take the first jar and say so. The AI tools
+run on the caller's agent and never use this block; the other modalities are kept so
+every plugin's `config.yml` has the same shape.
 
 `global` means "whatever MCAgents is configured with": MCPackage reads the same key from
 MCAgents at runtime — a `getAgents{Modality}()` getter when MCAgents has one, otherwise

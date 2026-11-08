@@ -63,7 +63,8 @@ public final class HandleInstall implements Subcommand {
         String version = (args.length >= 3) ? args[2] : null;
         MCPackageRuntime current = this.runtime.get();
         sender.sendMessage(ChatColor.GRAY + "[MCPackage] Installing " + args[1] + " from " + platform.get().displayName() + "...");
-        // No agent chooses or records here, so the install takes the version's jar and records it in one step.
+        // No agent names a file here: one jar is taken as it is, the AI chooses between several, and the
+        // install is recorded in the same step. An installed project is skipped before any request.
         current.install().install(platform.get(), args[1], version, null, true, ServerPlugins::isInstalled)
                 .thenAccept(report -> current.reporter().deliver(sender, report));
     }

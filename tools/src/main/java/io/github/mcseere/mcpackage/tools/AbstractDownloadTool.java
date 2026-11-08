@@ -76,7 +76,7 @@ public abstract class AbstractDownloadTool extends AbstractPlatformTool {
      * @return The answer.
      */
     private String format(InstallReport report) {
-        StringBuilder out = new StringBuilder(report.success() ? "" : "Error: ").append(report.summary());
+        StringBuilder out = new StringBuilder((report.success() || report.skipped()) ? "" : "Error: ").append(report.summary());
         for (String line : report.lines()) {
             out.append("\n- ").append(line);
         }

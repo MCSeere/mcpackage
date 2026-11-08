@@ -3,6 +3,9 @@ package io.github.mcseere.mcpackage.common;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
+import io.github.mcseere.mcpackage.common.ai.FileChoice;
+import io.github.mcseere.mcpackage.common.ai.FileSelection;
+import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import io.github.mcseere.mcpackage.common.service.InstallService;
@@ -19,9 +22,11 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -43,6 +48,37 @@ class ServiceTest {
                         + "\", \"files\": [{\"filename\": \"econ-" + version + ".jar\", \"url\": \"https://cdn/econ.jar\", \"primary\": true}]}]")
                 .text("/version/id-" + version, "{\"dependencies\": [{\"project_id\": \"\", \"file_name\": \"Vault\", \"dependency_type\": \"required\"}]}")
                 .bytes("https://cdn/econ.jar", FakeTransport.jar("name: Econ"));
+    }
+
+    private static FakeTransport modrinthBuilds(String version) {
+        return new FakeTransport()
+                .text("/project/econ/version", "[{\"id\": \"id-" + version + "\", \"version_number\": \"" + version
+                        + "\", \"files\": [{\"filename\": \"econ-spigot-" + version + ".jar\", \"url\": \"https://cdn/spigot.jar\", \"primary\": true},"
+                        + " {\"filename\": \"econ-folia-" + version + ".jar\", \"url\": \"https://cdn/folia.jar\"},"
+                        + " {\"filename\": \"econ-" + version + "-sources.zip\", \"url\": \"https://cdn/sources.zip\"}]}]")
+                .text("/version/id-" + version, "{\"dependencies\": []}")
+                .bytes("https://cdn/spigot.jar", FakeTransport.jar("name: Econ"))
+                .bytes("https://cdn/folia.jar", FakeTransport.jar("name: Econ"));
+    }
+
+    /**
+     * A selector that answers with a fixed file per call and remembers what it was asked.
+     */
+    private static final class ScriptedSelector implements FileSelector {
+
+        final List<List<FileChoice>> asked = new ArrayList<>();
+
+        private final java.util.function.Function<FileChoice, String> answer;
+
+        ScriptedSelector(java.util.function.Function<FileChoice, String> answer) {
+            this.answer = answer;
+        }
+
+        @Override
+        public CompletableFuture<FileSelection> select(List<FileChoice> choices) {
+            this.asked.add(choices);
+            return CompletableFuture.completedFuture(new FileSelection(choices.stream().map(this.answer).toList(), ""));
+        }
     }
 
     @Test
@@ -69,7 +105,65 @@ class ServiceTest {
 
         InstallReport again = install.install(PlatformType.MODRINTH, "econ", null, "econ-1.0.jar", true, name -> true).join();
         assertFalse(again.success());
+        assertTrue(again.skipped());
+        assertFalse(again.hasFailures());
         assertTrue(again.message().contains("already installed"));
+    }
+
+    @Test
+    void installSkipsAnInstalledProjectBeforeAnyRequest(@TempDir Path root) {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "econ-1.0.jar", "then"));
+        FakeTransport http = modrinthBuilds("2.0");
+        ScriptedSelector ai = new ScriptedSelector(choice -> choice.files().get(1));
+        InstallService install = new InstallService(modrinthOnly(http), store, root.resolve("plugins"),
+                root.resolve("staging"), CLOCK, ai);
+
+        InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
+
+        assertTrue(report.skipped(), report.message());
+        assertTrue(http.calls.isEmpty(), http.uris().toString());
+        assertTrue(ai.asked.isEmpty());
+    }
+
+    @Test
+    void installLetsTheAiChooseBetweenJars(@TempDir Path root) {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        ScriptedSelector ai = new ScriptedSelector(choice -> "econ-folia-2.0.jar");
+        InstallService install = new InstallService(modrinthOnly(modrinthBuilds("2.0")), store, root.resolve("plugins"),
+                root.resolve("staging"), CLOCK, ai);
+
+        InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
+
+        assertTrue(report.success(), report.message());
+        assertTrue(Files.exists(root.resolve("plugins/econ-folia-2.0.jar")));
+        assertEquals(1, ai.asked.size());
+        // Only the jars are offered: the sources zip is never sent.
+        assertEquals(List.of("econ-spigot-2.0.jar", "econ-folia-2.0.jar"), ai.asked.get(0).get(0).files());
+        assertTrue(report.message().contains("chosen by the AI"), report.message());
+    }
+
+    @Test
+    void installTakesTheFirstJarWhenTheAiCannotChoose(@TempDir Path root) {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        InstallService install = new InstallService(modrinthOnly(modrinthBuilds("2.0")), store, root.resolve("plugins"),
+                root.resolve("staging"), CLOCK, FileSelector.none("no key"));
+
+        InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
+
+        assertTrue(report.success(), report.message());
+        assertTrue(Files.exists(root.resolve("plugins/econ-spigot-2.0.jar")));
+        assertTrue(report.message().contains("no key"), report.message());
+    }
+
+    @Test
+    void installAsksNoAiForASingleJar(@TempDir Path root) {
+        ScriptedSelector ai = new ScriptedSelector(choice -> "");
+        InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), new PackageStateStore(root.resolve("state")),
+                root.resolve("plugins"), root.resolve("staging"), CLOCK, ai);
+
+        assertTrue(install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join().success());
+        assertTrue(ai.asked.isEmpty());
     }
 
     @Test
