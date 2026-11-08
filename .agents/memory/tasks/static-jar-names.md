@@ -5,7 +5,7 @@ description: Task record for static, version-free jar names, MCPackage's own upd
 
 # Static jar names and MCPackage's update folder
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -56,12 +56,12 @@ The owner was away and asked for the recommended option at every fork.
 
 | # | Title | Branch | Files / areas | PR |
 |---|---|---|---|---|
-| 1 | Plan and task record | `plan/static-jar-names` | `.agents/memory/` | |
-| 2 | Read name and version from a local jar | `feat/jar-version-reader` | `common/descriptor` | |
-| 3 | Static jar names | `feat/static-jar-names` | `JarFiles`, `AbstractHttpProvider`, `UpdateService`, wiki | |
-| 4 | MCPackage's own update folder and swap | `feat/update-folder` | `bukkit` (`UpdateFolderSwap`, plugin, runtime), wiki | |
-| 5 | Sync records with the jar's version | `feat/jar-version-sync` | `UpdateService`, `UpdateReport`, wiki | |
-| 6 | Release 0.8.0 | `release/0.8.0` | `gradle.properties`, `wiki/logs/0/8/0/` | |
+| 1 | Plan and task record | `plan/static-jar-names` | `.agents/memory/` | #34 |
+| 2 | Read name and version from a local jar | `feat/jar-version-reader` | `common/descriptor` | #35 |
+| 3 | Static jar names | `feat/static-jar-names` | `JarFiles`, `AbstractHttpProvider`, `UpdateService`, wiki | #36 |
+| 4 | MCPackage's own update folder and swap | `feat/update-folder` | `bukkit` (`UpdateFolderSwap`, plugin, runtime), wiki | #37 |
+| 5 | Sync records with the jar's version | `feat/jar-version-sync` | `UpdateService`, `UpdateReport`, wiki | #38 |
+| 6 | Release 0.8.0 | `release/0.8.0` | `gradle.properties`, `wiki/logs/0/8/0/` | #39 |
 
 ## Progress
 
@@ -105,3 +105,8 @@ the record with the jar's version as both `version` and `versionId`, and the ent
 message starts with the note. Skipped when the jar is missing/unreadable or an update is
 staged under that name. Runs in `check` mode too. `MCPackageRuntime` passes `plugins/`.
 Tests: hand-replaced jar synced, staged update left alone. Wiki: commands.
+
+### Task 6 — release/0.8.0
+
+`project-version` → 0.8.0, `wiki/logs/0/8/0/CHANGELOG.md`, and the PR column. Record
+closed.
