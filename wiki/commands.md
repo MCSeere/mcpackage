@@ -8,7 +8,7 @@ permission defaults to `op`. `/package` alone runs `help`.
 | `/package help` | `mcseere.mcpackage.help` | Lists the subcommands the sender may use. |
 | `/package search [platform] <query>` | `mcseere.mcpackage.search` | Searches every enabled platform, or one. |
 | `/package install <platform> <project> [version]` | `mcseere.mcpackage.install` | Installs a plugin into `plugins/`; it loads on the next restart. |
-| `/package update [check]` | `mcseere.mcpackage.update` | Downloads newer versions of every recorded plugin into the update folder; `check` only reports them. |
+| `/package update [check]` | `mcseere.mcpackage.update` | Downloads newer versions of every recorded plugin into the update folder, the AI choosing the jar where there are several; `check` only reports them. |
 | `/package reload` | `mcseere.mcpackage.reload` | Rereads `config.yml`. |
 
 `mcseere.mcpackage.*` grants all of them. The command itself declares
@@ -49,6 +49,11 @@ number.
   report says it did. Nothing but the jar names is sent. Without a key or model, or when
   the model answers nothing usable, the first jar is taken and the report says why. See
   [Configuration](configuration.md#the-agents-key-and-models).
+* **An update checks first and asks the AI once.** Every record is checked against its
+  platform's latest version; only the outdated ones go on, and `check` stops there with
+  no AI call. Of those, the ones whose new version has more than one jar are sent to the
+  model together in a single request, each with the file name it runs as now, and the
+  chosen jars are downloaded. Up-to-date plugins are never sent.
 * **It checks dependencies.** An install lists what the new plugin depends on and names
   any required plugin the server lacks.
 * **One failure does not stop the rest.** A platform that is rate limited or down is

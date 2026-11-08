@@ -98,3 +98,15 @@ download tool no longer prefixes a skipped report with "Error:". `MCPackageRunti
 passes the selector. Wiki: commands (install bullets) and configuration (what `text` and
 `token` are used for). Tests: skip-before-request, AI choice offers jars only, fallback,
 single jar asks nothing.
+
+### Task 4 — feat/update-ai-choice
+
+`UpdateService#update` is two-phase. Phase 1 (`check`) runs `latestVersion()` +
+`isNewer()` per record, sequentially, and returns a `Check` that is either a finished
+entry (up to date, skipped, failed) or outdated. `check` mode maps outdated to
+`AVAILABLE` and stops — no AI call. Phase 2 (`apply`) builds one `FileChoice` per
+outdated package whose new version has more than one jar (with its installed file name),
+calls the selector once, then downloads sequentially in record order: one jar as is, the
+AI's pick, or the first jar with the reason. `MCPackageRuntime` passes the selector.
+Wiki: commands (update row and bullet). Test: one AI call, only the outdated package,
+the chosen jar staged under the installed name.

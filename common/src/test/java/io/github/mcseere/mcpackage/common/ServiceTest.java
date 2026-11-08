@@ -185,6 +185,36 @@ class ServiceTest {
     }
 
     @Test
+    void updateAsksTheAiOnceAndOnlyAboutOutdatedPackages(@TempDir Path root) {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ-Folia.jar", "x"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "chat", "chat-2.0", "2.0", "Chat.jar", "x"));
+        FakeTransport http = modrinthBuilds("2.0")
+                .text("/project/chat/version", "[{\"id\": \"chat-2.0\", \"version_number\": \"2.0\", \"files\": ["
+                        + "{\"filename\": \"chat-spigot.jar\", \"url\": \"https://cdn/chat-spigot.jar\"},"
+                        + " {\"filename\": \"chat-paper.jar\", \"url\": \"https://cdn/chat-paper.jar\"}]}]");
+        ScriptedSelector ai = new ScriptedSelector(choice -> "econ-folia-2.0.jar");
+        UpdateService update = new UpdateService(modrinthOnly(http), store, root.resolve("update"), CLOCK, ai);
+
+        UpdateReport check = update.update(false).join();
+        assertEquals(1, check.count(UpdateReport.Status.AVAILABLE));
+        assertTrue(ai.asked.isEmpty(), "a check never asks the AI");
+
+        UpdateReport applied = update.update(true).join();
+        assertEquals(1, applied.count(UpdateReport.Status.UPDATED));
+        assertEquals(1, applied.count(UpdateReport.Status.UP_TO_DATE));
+        assertEquals(1, ai.asked.size());
+        List<FileChoice> asked = ai.asked.get(0);
+        assertEquals(1, asked.size(), "the up-to-date package is not sent");
+        assertEquals("Econ-Folia.jar", asked.get(0).installedFile());
+        assertEquals(List.of("econ-spigot-2.0.jar", "econ-folia-2.0.jar"), asked.get(0).files());
+        assertTrue(Files.exists(root.resolve("update/Econ-Folia.jar")));
+        assertTrue(http.uris().stream().anyMatch(u -> u.toString().equals("https://cdn/folia.jar")));
+        assertTrue(http.uris().stream().noneMatch(u -> u.toString().equals("https://cdn/spigot.jar")));
+        assertEquals("econ", applied.entries().get(0).installed().projectId(), "entries keep record order");
+    }
+
+    @Test
     void updateStagesNewerJarsUnderTheInstalledName(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ.jar", "x"));
