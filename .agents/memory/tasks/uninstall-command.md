@@ -1,0 +1,70 @@
+---
+name: uninstall-command
+description: Task record for /package uninstall (record removed now, jar removed on restart) and the cross-platform check that never installs a plugin a second time from another platform, through release 0.9.0.
+---
+
+# Uninstall command and the cross-platform install check
+
+**Status:** in progress
+
+## Goal
+
+An operator can remove a plugin MCPackage installed with `/package uninstall`, and MCPackage
+never installs a plugin that is already on the server, whichever platform (or hand) put it
+there.
+
+## Objective
+
+* Neither existed in 0.8.0: install only skipped a project recorded on the **same** platform,
+  and only refused a download whose file name was already in `plugins/`. There was no
+  uninstall and `PackageStates` had no way to remove a record.
+* **Cross-platform check.** After a download is staged, its descriptor `name:` is read. When a
+  jar in `plugins/` declares the same plugin name (any file name, case ignored), or the server
+  has a plugin of that name loaded, the install is refused: the report names the record that
+  owns it (platform, project, version) or says it was installed by hand, the staged download
+  is deleted and nothing is recorded. It covers `/package install` and the AI download tools,
+  which share `InstallService`. A jar with no descriptor keeps the file-name check.
+* **`/package uninstall <platform> <project>`**, permission `mcseere.mcpackage.uninstall`.
+  The project must be recorded on that platform. Its record is removed, any update staged
+  for it in `plugins/MCPackage/update/` is deleted, and a marker
+  `plugins/MCPackage/uninstall/{fileName}` is written. The jar itself is deleted by the same
+  passes that apply staged updates — the JVM shutdown hook after the server stops, and
+  `onLoad()` on the next start — because Bukkit holds every plugin jar open while it runs. A
+  locked file keeps its marker and is retried on the next pass.
+* `PackageStates.remove(platform, projectId)` in both stores; the central store calls a new
+  `DELETE /api/mcpackage/servers/{serverId}/packages?platform=&project_id=` on server-expressjs.
+* `common` stays free of Bukkit types. `./gradlew build` passes; Publish and Release green.
+
+## Decisions
+
+The owner was away and asked for the recommended option at every fork.
+
+* **Match on the plugin name, after the download.** Platforms name the same plugin
+  differently (`luckperms` on Modrinth, `LuckPerms/LuckPerms` on GitHub), so comparing
+  project ids would miss real duplicates and flag unrelated ones. The jar's own `name:` is
+  what Bukkit refuses to load twice, so that is what is compared; the price is one download
+  that is then thrown away.
+* **Uninstall takes effect on restart**, like install and update, rather than deleting a jar
+  the server has open (Windows refuses; Linux would leave the running plugin without its
+  file).
+* **The record goes first.** If removing it fails (central server unreachable), nothing else
+  changes and the report says why.
+* **No AI uninstall tool** — the request names a command only; the AI tools stay as they are.
+* **Tab completion** offers platforms, then the projects recorded there when records are kept
+  in files; with the central store it offers none, so typing never waits on the network.
+* Release as **0.9.0**; server-expressjs ships the DELETE route as **0.4.0** first.
+
+## Tasks
+
+| # | Title | Branch | Files / areas | PR |
+|---|---|---|---|---|
+| 1 | Plan and task record | `plan/uninstall-command` | `.agents/memory/` | |
+| 2 | Never install a plugin twice | `feat/cross-platform-check` | `InstallService`, `PluginsFolder`, tests, wiki | |
+| 3 | `/package uninstall` | `feat/uninstall-command` | `PackageStates`, `UninstallService`, `bukkit` command, swap, `plugin.yml`, wiki | |
+| 4 | Release 0.9.0 | `release/0.9.0` | `gradle.properties`, `wiki/logs/0/9/0/` | |
+
+## Progress
+
+### Task 1 — plan/uninstall-command
+
+Wrote this record.
