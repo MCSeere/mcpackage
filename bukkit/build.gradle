@@ -31,6 +31,8 @@ dependencies {
 
     // The declaration test reads the node names from api.
     testImplementation project(':api')
+    // The update swap test reads jar descriptors through common.
+    testImplementation project(':common')
     testImplementation 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'

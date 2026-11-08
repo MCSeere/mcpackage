@@ -84,3 +84,14 @@ digit or `v` + digit). `AbstractHttpProvider#download` uses it whenever no file 
 passed; the fallback is the project id without a version. `UpdateService` passes null and
 records the written (static) name, noting a rename. Tests: `JarFilesTest`, and
 `ProviderTest`/`ServiceTest` expect static names. Wiki: commands, configuration.
+
+### Task 4 — feat/update-folder
+
+`MCPackageRuntime` stages updates in `{data}/update` (`UPDATE_FOLDER`), not
+`Server#getUpdateFolderFile()`. New `bukkit.update.UpdateFolderSwap` (java.nio only, no
+lambdas; `preload()` loads its classes): per staged jar, delete other `plugins/` jars with
+the same descriptor `name:` (skip the move if one can't be deleted), then move in with
+REPLACE_EXISTING (atomic where possible); failures are logged and left staged.
+`AbstractMCPackagePlugin#onLoad` runs it and arms one JVM shutdown hook (guarded by the
+`mcseere.mcpackage.swapHook` system property). Bukkit tests now see `common`. Test:
+`UpdateFolderSwapTest`. Wiki: commands, configuration (folders table).

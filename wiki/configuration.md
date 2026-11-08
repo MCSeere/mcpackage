@@ -117,4 +117,4 @@ the command's answer.
 | Folder | Holds |
 |---|---|
 | `plugins/MCPackage/downloads/` | Installs waiting to be moved into `plugins/`; a jar is left here when its name is already taken. |
-| `plugins/update/` | The server's update folder, where `/package update` stages newer jars. |
+| `plugins/MCPackage/update/` | Where `/package update` stages newer jars (since 0.8.0; before, the server's `plugins/update/`). MCPackage moves them into `plugins/` itself — see [Commands](commands.md#how-a-run-behaves). |
