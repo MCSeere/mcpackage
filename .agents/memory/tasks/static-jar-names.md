@@ -68,3 +68,10 @@ The owner was away and asked for the recommended option at every fork.
 ### Task 1 — plan/static-jar-names
 
 Wrote this record.
+
+### Task 2 — feat/jar-version-reader
+
+`YamlLines.topLevelScalar`; `PluginDescriptorParser.name(text)` / `version(text)`;
+`JarDescriptorReader.read(Path)` (try-with-resources `ZipFile`, `paper-plugin.yml` then
+`plugin.yml`, empty on a missing, locked or broken file) plus `version(Path)` and
+`name(Path)`. Tests in `DescriptorParserTest`.

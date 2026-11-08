@@ -60,6 +60,25 @@ final class YamlLines {
      * @param key    The key.
      * @return The key's line index, or {@code -1}.
      */
+    /**
+     * Reads a top-level scalar such as {@code version: 1.2.3}.
+     *
+     * @param lines The descriptor's lines, comments stripped.
+     * @param key   The key.
+     * @return The unquoted value, or empty when the key is absent, blank or not a scalar.
+     */
+    static String topLevelScalar(List<String> lines, String key) {
+        for (String line : lines) {
+            if (indent(line) != 0 || !line.startsWith(key + ":")) {
+                continue;
+            }
+            String value = unquote(line.substring(key.length() + 1).strip());
+            return (value.startsWith("[") || value.startsWith("{") || value.startsWith("|") || value.startsWith(">"))
+                    ? "" : value;
+        }
+        return "";
+    }
+
     static int indexOfKey(List<String> lines, int from, int to, int indent, String key) {
         for (int i = from; i < to; i++) {
             String line = lines.get(i);
