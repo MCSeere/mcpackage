@@ -19,3 +19,4 @@ description: Index of memory — task records an agent reads to continue work in
 | [`../memory/tasks/central-state.md`](../memory/tasks/central-state.md) | Record of keeping installed package records on the central server (`database.type: central`), through release 0.5.0. |
 | [`../memory/tasks/plugin-refactor.md`](../memory/tasks/plugin-refactor.md) | Record of tightening command permissions and splitting the oversized classes, through release 0.6.0. |
 | [`../memory/tasks/gradle-plugin-adoption.md`](../memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 0.6.1. |
+| [`../memory/tasks/ai-file-choice.md`](../memory/tasks/ai-file-choice.md) | Record of letting the configured AI choose the file `/package install` and `/package update` download, through release 0.7.0. |
