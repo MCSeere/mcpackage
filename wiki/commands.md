@@ -37,10 +37,16 @@ number.
   off the server thread, so a slow platform never stalls the server.
 * **Anyone can start it.** A player, the console, or an agent dispatching the command in
   the background; the report goes back to whichever sender ran it.
+* **Jar names carry no version.** A jar is saved as its plugin's own name — the `name:`
+  in its `plugin.yml` or `paper-plugin.yml`, such as `MCAgents.jar` — or, when it declares
+  none, as the platform's file name with the version stripped (`Econ-2.0.1.jar` →
+  `Econ.jar`). Which version is installed is known only from the
+  [state files](configuration.md#state-files).
 * **It never touches a running plugin.** An install that would overwrite a file in
   `plugins/` is refused and the jar is left in `plugins/MCPackage/downloads/`. An update
-  is written to the server's update folder under the plugin's current file name, which
-  the server swaps in on its next restart.
+  is written to the update folder under the plugin's static name, and swapped in on the
+  next restart. A record still named after an older, versioned file is renamed by the
+  same update.
 * **An install checks what is installed first.** A project MCPackage already recorded is
   skipped before any platform request or AI call; replacing it is `/package update`'s job.
 * **The AI chooses between jars.** When the release has one `.jar`, that is the file.

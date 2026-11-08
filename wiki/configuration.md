@@ -70,7 +70,9 @@ keeps it as the `text` model.
 `papermc.json` (Hangar) record what MCPackage installed, and only that. A record is
 written by `/package install`, by `/package update` when it stages a newer version, and
 by the `mcpackage_{platform}_record` [AI tool](ai-tools.md) — never by the download tool.
-Each project has at most one record; writing it again replaces it.
+Each project has at most one record; writing it again replaces it. Since 0.8.0 the jar
+name has no version in it, so `version` here is the only place the installed version is
+kept.
 
 ```json
 {
@@ -79,7 +81,7 @@ Each project has at most one record; writing it again replaces it.
       "projectId": "luckperms",
       "versionId": "AbC123",
       "version": "5.4.140",
-      "fileName": "LuckPerms-Bukkit-5.4.140.jar",
+      "fileName": "LuckPerms.jar",
       "installedAt": "2026-10-25T12:30:00Z"
     }
   ]
