@@ -5,7 +5,7 @@ description: Task record for letting the configured AI choose which file /packag
 
 # AI file choice for install and update
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -63,11 +63,11 @@ The owner was away and asked for the recommended option at every fork.
 
 | # | Title | Branch | Files / areas | PR |
 |---|---|---|---|---|
-| 1 | Plan and task record | `plan/ai-file-choice` | `.agents/memory/` | |
-| 2 | AI file selector | `feat/ai-file-selector` | `common/ai`, `bukkit` wiring, `PlatformSupport` | |
-| 3 | AI choice in `/package install` | `feat/install-ai-choice` | `InstallService`, `InstallTarget`, `InstallReport`, wiki | |
-| 4 | Two-phase `/package update` | `feat/update-ai-choice` | `UpdateService`, wiki | |
-| 5 | Release 0.7.0 | `release/0.7.0` | `gradle.properties`, `wiki/logs/0/7/0/` | |
+| 1 | Plan and task record | `plan/ai-file-choice` | `.agents/memory/` | #29 |
+| 2 | AI file selector | `feat/ai-file-selector` | `common/ai`, `bukkit` wiring, `PlatformSupport` | #30 |
+| 3 | AI choice in `/package install` | `feat/install-ai-choice` | `InstallService`, `InstallTarget`, `InstallReport`, wiki | #31 |
+| 4 | Two-phase `/package update` | `feat/update-ai-choice` | `UpdateService`, wiki | #32 |
+| 5 | Release 0.7.0 | `release/0.7.0` | `gradle.properties`, `wiki/logs/0/7/0/` | #33 |
 
 ## Progress
 
@@ -110,3 +110,8 @@ calls the selector once, then downloads sequentially in record order: one jar as
 AI's pick, or the first jar with the reason. `MCPackageRuntime` passes the selector.
 Wiki: commands (update row and bullet). Test: one AI call, only the outdated package,
 the chosen jar staged under the installed name.
+
+### Task 5 — release/0.7.0
+
+`project-version` → 0.7.0, `wiki/logs/0/7/0/CHANGELOG.md`, and the PR column. Record
+closed.
