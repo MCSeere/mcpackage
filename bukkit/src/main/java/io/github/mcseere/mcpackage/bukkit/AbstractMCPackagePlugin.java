@@ -13,10 +13,12 @@ import io.github.mcseere.mcpackage.bukkit.command.sub.Subcommand;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
 import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
 import io.github.mcseere.mcpackage.bukkit.tools.BukkitPackageToolPort;
+import io.github.mcseere.mcpackage.bukkit.update.UpdateFolderSwap;
 import io.github.mcseere.mcpackage.tools.PackageTools;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -36,6 +38,11 @@ import java.util.logging.Logger;
  * same and no AI tools are registered.</p>
  */
 public abstract class AbstractMCPackagePlugin extends JavaPlugin {
+
+    /**
+     * The system property that records the shutdown hook is armed.
+     */
+    private static final String SWAP_HOOK_PROPERTY = "mcseere.mcpackage.swapHook";
 
     /**
      * The platform's scheduling support; null until enabled.
@@ -77,6 +84,51 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
             throw new IllegalStateException("MCPackage has not enabled.");
         }
         return current;
+    }
+
+    /**
+     * Applies the updates staged in {@code plugins/MCPackage/update/} and arms
+     * the shutdown hook that applies the ones staged while the server runs.
+     *
+     * <p>Bukkit no longer swaps MCPackage's updates, because they are not in its
+     * own {@code plugins/update/}; see {@link UpdateFolderSwap} for why the swap
+     * runs both here and when the JVM exits.</p>
+     */
+    @Override
+    public void onLoad() {
+        Path data = getDataFolder().toPath();
+        Path updateFolder = data.resolve(MCPackageRuntime.UPDATE_FOLDER);
+        Path plugins = data.getParent();
+        Logger logger = getLogger();
+        UpdateFolderSwap.preload();
+        UpdateFolderSwap.apply(updateFolder, plugins, logger);
+        // One hook per JVM, even across /reload, where this class is loaded again.
+        if (System.getProperty(SWAP_HOOK_PROPERTY) == null) {
+            System.setProperty(SWAP_HOOK_PROPERTY, "armed");
+            Runtime.getRuntime().addShutdownHook(new Thread(new SwapOnExit(updateFolder, plugins, logger),
+                    "MCPackage update swap"));
+        }
+    }
+
+    /**
+     * Applies the staged updates when the JVM exits, after the server has
+     * disabled its plugins and released their jars.
+     *
+     * @param updateFolder MCPackage's update folder.
+     * @param plugins      The server's plugins folder.
+     * @param logger       Where the swap is logged.
+     */
+    private record SwapOnExit(Path updateFolder, Path plugins, Logger logger) implements Runnable {
+
+        @Override
+        public void run() {
+            try {
+                UpdateFolderSwap.apply(this.updateFolder, this.plugins, this.logger);
+            } catch (Throwable t) {
+                // The JVM is exiting: report, never throw.
+                System.err.println("[MCPackage] Could not apply the staged updates: " + t);
+            }
+        }
     }
 
     /**

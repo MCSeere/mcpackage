@@ -44,9 +44,14 @@ number.
   [state files](configuration.md#state-files).
 * **It never touches a running plugin.** An install that would overwrite a file in
   `plugins/` is refused and the jar is left in `plugins/MCPackage/downloads/`. An update
-  is written to the update folder under the plugin's static name, and swapped in on the
-  next restart. A record still named after an older, versioned file is renamed by the
-  same update.
+  is written to `plugins/MCPackage/update/` under the plugin's static name. A record still
+  named after an older, versioned file is renamed by the same update.
+* **MCPackage swaps its own updates.** Bukkit only applies jars from `plugins/update/`, so
+  MCPackage moves each staged jar into `plugins/` itself, replacing the file of that name
+  and deleting any other jar that declares the same plugin (the old versioned file). It
+  does so when the server stops, after the plugins have released their jars, and again
+  when MCPackage loads, for anything a crash left behind. Either way the new version runs
+  from the next start. A locked file is logged and stays staged for the next try.
 * **An install checks what is installed first.** A project MCPackage already recorded is
   skipped before any platform request or AI call; replacing it is `/package update`'s job.
 * **The AI chooses between jars.** When the release has one `.jar`, that is the file.

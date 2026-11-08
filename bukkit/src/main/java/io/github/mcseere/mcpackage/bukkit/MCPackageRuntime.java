@@ -47,6 +47,11 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
                                RunReporter reporter) {
 
     /**
+     * The folder, inside MCPackage's data folder, that updates are staged in.
+     */
+    public static final String UPDATE_FOLDER = "update";
+
+    /**
      * Builds a runtime.
      *
      * @param plugin   The plugin.
@@ -59,7 +64,8 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         ProviderRegistry registry = ProviderRegistry.create(new JdkHttpTransport(config.timeout()), config.providers(), userAgent);
         Path data = plugin.getDataFolder().toPath();
         Path plugins = data.getParent();
-        Path updateFolder = plugin.getServer().getUpdateFolderFile().toPath();
+        // MCPackage's own update folder; AbstractMCPackagePlugin swaps it in, not Bukkit.
+        Path updateFolder = data.resolve(UPDATE_FOLDER);
         PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
         RunReporter reporter = new RunReporter(plugin, platform);
