@@ -32,6 +32,40 @@ public final class PluginDescriptorParser {
     }
 
     /**
+     * Reads the plugin's name, the scalar {@code name:} key.
+     *
+     * @param text The descriptor's text.
+     * @return The name, or empty when the descriptor declares none.
+     */
+    public static String name(String text) {
+        return scalar(text, "name");
+    }
+
+    /**
+     * Reads the plugin's version, the scalar {@code version:} key.
+     *
+     * @param text The descriptor's text.
+     * @return The version, or empty when the descriptor declares none.
+     */
+    public static String version(String text) {
+        return scalar(text, "version");
+    }
+
+    /**
+     * Reads one top-level scalar key.
+     *
+     * @param text The descriptor's text.
+     * @param key  The key.
+     * @return The value, or empty.
+     */
+    private static String scalar(String text, String key) {
+        if (text == null || text.isBlank()) {
+            return "";
+        }
+        return YamlLines.topLevelScalar(text.lines().map(YamlLines::stripComment).toList(), key);
+    }
+
+    /**
      * Parses a descriptor's text.
      *
      * @param text The {@code plugin.yml} or {@code paper-plugin.yml} contents.

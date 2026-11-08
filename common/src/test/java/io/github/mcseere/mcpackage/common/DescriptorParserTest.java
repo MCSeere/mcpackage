@@ -6,6 +6,11 @@ import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.descriptor.PluginDescriptorParser;
 import io.github.mcseere.mcpackage.common.descriptor.ReadmeDependencyParser;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import java.util.List;
 
@@ -77,5 +82,26 @@ class DescriptorParserTest {
         assertTrue(JarDescriptorReader.isJar(jar));
         assertEquals("name: X\ndepend: [Vault]\n", JarDescriptorReader.read(jar).orElseThrow());
         assertTrue(JarDescriptorReader.read("<html>".getBytes()).isEmpty());
+    }
+
+    @Test
+    void readsNameAndVersionScalars() {
+        String yml = "name: 'MCAgents'  # the plugin\nversion: \"6.8.1\"\nmain: x.Y\ncommands:\n  version: nope\n";
+        assertEquals("MCAgents", PluginDescriptorParser.name(yml));
+        assertEquals("6.8.1", PluginDescriptorParser.version(yml));
+        assertEquals("", PluginDescriptorParser.version("name: A\n"));
+        assertEquals("", PluginDescriptorParser.version(null));
+    }
+
+    @Test
+    void readsAJarOnDisk(@TempDir Path dir) throws IOException {
+        Path jar = dir.resolve("Econ.jar");
+        Files.write(jar, FakeTransport.jar("name: Econ\nversion: 2.0.1\n"));
+        assertEquals("2.0.1", JarDescriptorReader.version(jar).orElseThrow());
+        assertEquals("Econ", JarDescriptorReader.name(jar).orElseThrow());
+
+        Path broken = Files.writeString(dir.resolve("broken.jar"), "not a zip");
+        assertTrue(JarDescriptorReader.version(broken).isEmpty());
+        assertTrue(JarDescriptorReader.version(dir.resolve("missing.jar")).isEmpty());
     }
 }
