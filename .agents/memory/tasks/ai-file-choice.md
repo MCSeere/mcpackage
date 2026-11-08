@@ -1,0 +1,76 @@
+---
+name: ai-file-choice
+description: Task record for letting the configured AI choose which file /package install and /package update download, with the installed check first and only outdated packages sent to the AI.
+---
+
+# AI file choice for install and update
+
+**Status:** in progress
+
+## Goal
+
+`/package install` and `/package update` stop guessing a version's jar with
+`PackageVersion#jar()` (the first `.jar`) and ask the configured AI model which file fits
+this server — for example the Folia, Paper or Spigot build of a plugin that ships one per
+server type — while spending as few AI tokens and API calls as possible.
+
+## Objective
+
+* `/package install` reads the state record first. A project already recorded is
+  **skipped** (not failed) before any provider or AI call.
+* For a project not installed, the release is fetched once, and when it has more than
+  one `.jar` the AI picks the file from the list, given the server type.
+* `/package update` runs in two phases. Phase 1 checks every record with
+  `latestVersion()` and `isNewer()` and keeps only the outdated ones. Phase 2 sends the
+  outdated packages with more than one `.jar` to the AI in **one** request, and downloads
+  each chosen file into the update folder. Up-to-date packages never reach the AI.
+  `/package update check` makes no AI call.
+* The AI call goes through the existing `HttpTransport`; its answer is parsed with
+  `Json` / `JsonNode`. All of it lives in `common` with no platform import.
+* `./gradlew build` passes; Publish and Release green on the release.
+
+## Detail
+
+* **Config.** `config.yml` has no `agents.model`; the text model is `agents.text` (the
+  request's name) and the key is `agents.token`, both `global` by default and resolved
+  against MCAgents by `AgentsSettings` / `MCAgentsGlobal` as today. The endpoint is
+  MCAgents' `openrouter.url` when MCAgents is installed, otherwise
+  `https://openrouter.ai/api/v1`; no new config key.
+* **Server type.** `PlatformSupport` gains `serverType()` (`Folia`, `Paper`, `Spigot`),
+  sent with the Minecraft version from `Server#getBukkitVersion()`.
+* **Token savings.** Only `.jar` files are offered. A version with exactly one `.jar`
+  needs no choice, so it skips the AI. One request covers every package in an update.
+  The prompt is compact JSON; `temperature` 0 and a small `max_tokens`.
+* **Robust answers.** The reply may be fenced or wrapped in prose: the first `{` to the
+  last `}` is parsed. A choice naming a file not in the list is ignored.
+* **Degrading.** With no key or model resolved, or when the AI call fails or answers
+  nothing usable, the old `PackageVersion#jar()` pick is used and the report says the AI
+  was not used and why, so the commands keep working without MCAgents.
+* **Unchanged.** The AI download tools already name `target_file`; they never call the
+  selector. Providers still never guess.
+
+## Decisions
+
+The owner was away and asked for the recommended option at every fork.
+
+* Fall back to the first `.jar` (with a note) rather than failing when the AI is not
+  configured or unreachable — the commands worked without MCAgents before.
+* Skip the AI when a version has a single `.jar`.
+* An already-installed project is reported as skipped, not as a failure.
+* Release as **0.7.0** (new behaviour, no breaking change).
+
+## Tasks
+
+| # | Title | Branch | Files / areas | PR |
+|---|---|---|---|---|
+| 1 | Plan and task record | `plan/ai-file-choice` | `.agents/memory/` | |
+| 2 | AI file selector | `feat/ai-file-selector` | `common/ai`, `bukkit` wiring, `PlatformSupport` | |
+| 3 | AI choice in `/package install` | `feat/install-ai-choice` | `InstallService`, `InstallTarget`, `InstallReport`, wiki | |
+| 4 | Two-phase `/package update` | `feat/update-ai-choice` | `UpdateService`, wiki | |
+| 5 | Release 0.7.0 | `release/0.7.0` | `gradle.properties`, `wiki/logs/0/7/0/` | |
+
+## Progress
+
+### Task 1 — plan/ai-file-choice
+
+Wrote this record.
