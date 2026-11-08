@@ -22,10 +22,11 @@ import java.util.Optional;
  * @param note         Why dependencies could not be read; empty when they were.
  * @param installed    What a state file record of the jar holds; null when nothing was installed.
  * @param recorded     True when that record was written to the state file.
+ * @param skipped      True when nothing was done because the project is already installed.
  */
 public record InstallReport(PlatformType platform, String projectId, boolean success, String message,
                             List<PackageDependency> dependencies, List<String> missing, String note,
-                            InstalledPackage installed, boolean recorded) implements RunReport {
+                            InstalledPackage installed, boolean recorded, boolean skipped) implements RunReport {
 
     /**
      * Copies the lists so the report cannot change.
@@ -34,6 +35,25 @@ public record InstallReport(PlatformType platform, String projectId, boolean suc
         dependencies = List.copyOf(dependencies);
         missing = List.copyOf(missing);
         note = (note == null) ? "" : note;
+    }
+
+    /**
+     * Builds a report of an install that ran.
+     *
+     * @param platform     The platform it came from.
+     * @param projectId    The project.
+     * @param success      True when the jar is in the plugins folder.
+     * @param message      What happened, in one sentence.
+     * @param dependencies What the installed version depends on.
+     * @param missing      Required dependencies not installed on this server.
+     * @param note         Why dependencies could not be read; empty when they were.
+     * @param installed    What a state file record of the jar holds; null when nothing was installed.
+     * @param recorded     True when that record was written to the state file.
+     */
+    public InstallReport(PlatformType platform, String projectId, boolean success, String message,
+                         List<PackageDependency> dependencies, List<String> missing, String note,
+                         InstalledPackage installed, boolean recorded) {
+        this(platform, projectId, success, message, dependencies, missing, note, installed, recorded, false);
     }
 
     /**
@@ -55,6 +75,19 @@ public record InstallReport(PlatformType platform, String projectId, boolean suc
      */
     public static InstallReport failed(PlatformType platform, String projectId, String message) {
         return new InstallReport(platform, projectId, false, message, List.of(), List.of(), "", null, false);
+    }
+
+    /**
+     * Builds the report of an install skipped because the project is already
+     * installed. It is not a failure: there is nothing to do.
+     *
+     * @param platform  The platform.
+     * @param projectId The project.
+     * @param message   What is installed.
+     * @return The report.
+     */
+    public static InstallReport skipped(PlatformType platform, String projectId, String message) {
+        return new InstallReport(platform, projectId, false, message, List.of(), List.of(), "", null, false, true);
     }
 
     @Override
@@ -87,6 +120,6 @@ public record InstallReport(PlatformType platform, String projectId, boolean suc
 
     @Override
     public boolean hasFailures() {
-        return !this.success;
+        return !this.success && !this.skipped;
     }
 }

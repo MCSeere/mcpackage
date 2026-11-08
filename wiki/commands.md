@@ -41,6 +41,14 @@ number.
   `plugins/` is refused and the jar is left in `plugins/MCPackage/downloads/`. An update
   is written to the server's update folder under the plugin's current file name, which
   the server swaps in on its next restart.
+* **An install checks what is installed first.** A project MCPackage already recorded is
+  skipped before any platform request or AI call; replacing it is `/package update`'s job.
+* **The AI chooses between jars.** When the release has one `.jar`, that is the file.
+  When it has several — a Folia, a Paper and a Spigot build, say — the `agents.text` model
+  is told the server type and Minecraft version and the jar names, and picks one; the
+  report says it did. Nothing but the jar names is sent. Without a key or model, or when
+  the model answers nothing usable, the first jar is taken and the report says why. See
+  [Configuration](configuration.md#the-agents-key-and-models).
 * **It checks dependencies.** An install lists what the new plugin depends on and names
   any required plugin the server lacks.
 * **One failure does not stop the rest.** A platform that is rate limited or down is

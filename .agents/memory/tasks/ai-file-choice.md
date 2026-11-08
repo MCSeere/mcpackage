@@ -86,3 +86,15 @@ dropped, never fails). `PlatformSupport#serverType()` (Folia/Paper/Spigot),
 `AgentsSettings.Global#url()` and `MCAgentsGlobal#url()` (MCAgents `openrouter.url`).
 `MCPackageRuntime` builds the selector (model/key resolved per request, at least a 60 s
 timeout) and carries it; the services take it in tasks 3 and 4.
+
+### Task 3 — feat/install-ai-choice
+
+`InstallService#install` reads `PackageStates#find()` before the provider lookup; an
+installed project returns `InstallReport.skipped(...)` (new `skipped` component, 9-arg
+constructor kept; `hasFailures()` false) with no HTTP or AI call. `InstallTarget.choose`
+takes the `FileSelector`: named file as before, else one jar as is, else the AI's pick,
+else the first jar with the AI's note; the note rides in the report message. The AI
+download tool no longer prefixes a skipped report with "Error:". `MCPackageRuntime`
+passes the selector. Wiki: commands (install bullets) and configuration (what `text` and
+`token` are used for). Tests: skip-before-request, AI choice offers jars only, fallback,
+single jar asks nothing.
