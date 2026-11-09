@@ -5,7 +5,7 @@ description: Task record for /package uninstall (record removed now, jar removed
 
 # Uninstall command and the cross-platform install check
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -59,10 +59,10 @@ The owner was away and asked for the recommended option at every fork.
 
 | # | Title | Branch | Files / areas | PR |
 |---|---|---|---|---|
-| 1 | Plan and task record | `plan/uninstall-command` | `.agents/memory/` | |
-| 2 | Never install a plugin twice | `feat/cross-platform-check` | `InstallService`, `PluginsFolder`, tests, wiki | |
-| 3 | `/package uninstall` | `feat/uninstall-command` | `PackageStates`, `UninstallService`, `bukkit` command, swap, `plugin.yml`, wiki | |
-| 4 | Release 0.9.0 | `release/0.9.0` | `gradle.properties`, `wiki/logs/0/9/0/` | |
+| 1 | Plan and task record | `plan/uninstall-command` | `.agents/memory/` | #40 |
+| 2 | Never install a plugin twice | `feat/cross-platform-check` | `InstallService`, `PluginsFolder`, tests, wiki | #41 |
+| 3 | `/package uninstall` | `feat/uninstall-command` | `PackageStates`, `UninstallService`, `bukkit` command, swap, `plugin.yml`, wiki | #42 |
+| 4 | Release 0.9.0 | `release/0.9.0` | `gradle.properties`, `wiki/logs/0/9/0/` | #43 |
 
 ## Progress
 
@@ -93,3 +93,8 @@ and `UNINSTALL_FOLDER`, `UpdateFolderSwap.removeUninstalled` run before `apply` 
 and in the shutdown hook. The duplicate-install note now says a jar with no record may be
 waiting for a restart. Tests: `UninstallServiceTest`, `UpdateFolderSwapTest`,
 `CentralPackageStatesTest`. Wiki: commands, configuration.
+
+### Task 4 — release/0.9.0
+
+`project-version` → 0.9.0, `wiki/logs/0/9/0/CHANGELOG.md`, and the PR column. Record
+closed.
