@@ -6,6 +6,7 @@ import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import io.github.mcseere.mcpackage.common.ai.FileChoice;
 import io.github.mcseere.mcpackage.common.ai.FileSelection;
 import io.github.mcseere.mcpackage.common.ai.FileSelector;
+import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import io.github.mcseere.mcpackage.common.service.InstallService;
@@ -124,6 +125,42 @@ class ServiceTest {
         assertTrue(report.skipped(), report.message());
         assertTrue(http.calls.isEmpty(), http.uris().toString());
         assertTrue(ai.asked.isEmpty());
+    }
+
+    @Test
+    void installNeverTakesAPluginAnotherPlatformInstalled(@TempDir Path root) throws Exception {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        Path plugins = Files.createDirectories(root.resolve("plugins"));
+        Files.write(plugins.resolve("Econ.jar"), FakeTransport.jar("name: Econ\nversion: 0.9\n"));
+        store.record(new InstalledPackage(PlatformType.GITHUB, "Owner/econ", "v0.9", "0.9", "Econ.jar", "then"));
+        InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, plugins,
+                root.resolve("staging"), CLOCK);
+
+        InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
+
+        assertTrue(report.skipped(), report.message());
+        assertFalse(report.hasFailures());
+        assertTrue(report.message().contains("from GitHub (Owner/econ 0.9)"), report.message());
+        assertTrue(store.find(PlatformType.MODRINTH, "econ").isEmpty());
+        assertEquals("0.9", JarDescriptorReader.version(plugins.resolve("Econ.jar")).orElseThrow());
+        try (var staged = Files.list(root.resolve("staging"))) {
+            assertEquals(0, staged.count());
+        }
+    }
+
+    @Test
+    void installNeverTakesAPluginPutThereByHand(@TempDir Path root) throws Exception {
+        Path plugins = Files.createDirectories(root.resolve("plugins"));
+        Files.write(plugins.resolve("econ-old.jar"), FakeTransport.jar("name: ECON\n"));
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, plugins,
+                root.resolve("staging"), CLOCK);
+
+        InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
+
+        assertTrue(report.skipped(), report.message());
+        assertTrue(report.message().contains("by hand") && report.message().contains("econ-old.jar"), report.message());
+        assertFalse(Files.exists(plugins.resolve("Econ.jar")));
     }
 
     @Test

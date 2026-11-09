@@ -54,6 +54,12 @@ number.
   from the next start. A locked file is logged and stays staged for the next try.
 * **An install checks what is installed first.** A project MCPackage already recorded is
   skipped before any platform request or AI call; replacing it is `/package update`'s job.
+* **A plugin is never installed twice, from any platform.** Platforms name one plugin
+  differently, so once the download is staged MCPackage reads the `name:` its jar
+  declares and compares it, case ignored, with every jar in `plugins/`. When one matches —
+  installed from another platform, or put there by hand — the install is skipped, the
+  report names where the plugin came from, the download is deleted and nothing is
+  recorded. To switch platforms, `/package uninstall` the old one first.
 * **The AI chooses between jars.** When the release has one `.jar`, that is the file.
   When it has several — a Folia, a Paper and a Spigot build, say — the `agents.text` model
   is told the server type and Minecraft version and the jar names, and picks one; the

@@ -40,7 +40,8 @@ the lowercase id. Each platform's classes live in its own package,
   dependency marks each dependency installed or not on this server.
 * Download fetches exactly the `target_file` the agent chose — never a guessed jar — and
   places it as `/package install` does: into `plugins/`, loaded on the next restart,
-  never over an existing file. A name the version does not list is answered with the
+  never over an existing file, and never when a jar in `plugins/` already declares the
+  same plugin name, whichever platform it came from. A name the version does not list is answered with the
   files it has. It does **not** write the state file; its answer ends with the values to
   pass to the record tool.
 * Record writes the jar into the platform's state file so `/package update` keeps it
