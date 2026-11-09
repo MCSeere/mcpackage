@@ -56,6 +56,16 @@ class CentralPackageStatesTest {
             String body = "";
             if (forced != 0) {
                 status = forced;
+            } else if ("DELETE".equals(exchange.getRequestMethod())) {
+                Map<String, String> query = new LinkedHashMap<>();
+                for (String pair : exchange.getRequestURI().getQuery().split("&")) {
+                    String[] kv = pair.split("=", 2);
+                    query.put(kv[0], java.net.URLDecoder.decode(kv[1], StandardCharsets.UTF_8));
+                }
+                synchronized (rows) {
+                    rows.removeIf(r -> r.get("platform").equals(query.get("platform")) && r.get("project_id").equals(query.get("project_id")));
+                }
+                status = 204;
             } else if ("PUT".equals(exchange.getRequestMethod())) {
                 JsonNode sent = Json.parse(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
                 Map<String, Object> row = new LinkedHashMap<>();
@@ -114,6 +124,19 @@ class CentralPackageStatesTest {
         assertEquals("2.0", store().find(first, "luckperms").orElseThrow().version());
         assertEquals(1, store().load(second).size());
         assertEquals("?platform=" + second.id(), lastTarget.substring(lastTarget.indexOf('?')));
+    }
+
+    @Test
+    @DisplayName("Removes one record by its recorded project id, slashes included")
+    void removes() {
+        store().record(new InstalledPackage(PlatformType.GITHUB, "MCPaimon/MCAgents", "v1", "1.0", "MCAgents.jar", ""));
+        store().record(new InstalledPackage(PlatformType.MODRINTH, "vault", "", "1.7", "Vault.jar", ""));
+
+        store().remove(PlatformType.GITHUB, "mcpaimon/mcagents");
+
+        assertTrue(store().find(PlatformType.GITHUB, "MCPaimon/MCAgents").isEmpty());
+        assertEquals(1, store().all().size());
+        store().remove(PlatformType.GITHUB, "mcpaimon/mcagents");
     }
 
     @Test

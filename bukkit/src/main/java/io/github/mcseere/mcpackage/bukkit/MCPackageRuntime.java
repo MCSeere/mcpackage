@@ -14,6 +14,7 @@ import io.github.mcseere.mcpackage.common.http.JdkHttpTransport;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallService;
 import io.github.mcseere.mcpackage.common.service.SearchService;
+import io.github.mcseere.mcpackage.common.service.UninstallService;
 import io.github.mcseere.mcpackage.common.service.UpdateService;
 import io.github.mcseere.mcpackage.common.state.PackageStateStore;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
@@ -38,18 +39,26 @@ import java.util.UUID;
  * @param selector Asks the configured AI which file of a release to download.
  * @param search   Searches across platforms.
  * @param install  Installs one package.
+ * @param uninstall Uninstalls one recorded package.
  * @param update   Updates the recorded packages.
  * @param reporter Sends reports to their senders.
  */
 public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, PackageStates store,
                                FileSelector selector,
-                               SearchService search, InstallService install, UpdateService update,
+                               SearchService search, InstallService install, UninstallService uninstall,
+                               UpdateService update,
                                RunReporter reporter) {
 
     /**
      * The folder, inside MCPackage's data folder, that updates are staged in.
      */
     public static final String UPDATE_FOLDER = "update";
+
+    /**
+     * The folder, inside MCPackage's data folder, that {@code /package uninstall}
+     * marks the jars to delete in.
+     */
+    public static final String UNINSTALL_FOLDER = "uninstall";
 
     /**
      * Builds a runtime.
@@ -72,6 +81,7 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         FileSelector selector = createSelector(plugin, platform, config, userAgent);
         return new MCPackageRuntime(config, registry, store, selector, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
+                new UninstallService(store, plugins, updateFolder, data.resolve(UNINSTALL_FOLDER)),
                 new UpdateService(registry, store, plugins, updateFolder, clock, selector), reporter);
     }
 

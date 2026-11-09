@@ -116,6 +116,31 @@ public final class PackageStateStore implements PackageStates {
         List<InstalledPackage> records = new ArrayList<>(load(record.platform()));
         records.removeIf(p -> p.projectId().equalsIgnoreCase(record.projectId()));
         records.add(record);
+        save(record.platform(), records);
+    }
+
+    /**
+     * Removes the record of one project, rewriting its platform's file only when one was there.
+     *
+     * @param platform  The platform.
+     * @param projectId The project, compared ignoring case.
+     * @throws UncheckedIOException When the file cannot be written.
+     */
+    @Override
+    public synchronized void remove(PlatformType platform, String projectId) {
+        List<InstalledPackage> records = new ArrayList<>(load(platform));
+        if (records.removeIf(p -> p.projectId().equalsIgnoreCase(projectId))) {
+            save(platform, records);
+        }
+    }
+
+    /**
+     * Writes one platform's records in full.
+     *
+     * @param platform The platform.
+     * @param records  Its records.
+     */
+    private void save(PlatformType platform, List<InstalledPackage> records) {
         List<Map<String, Object>> entries = new ArrayList<>();
         for (InstalledPackage p : records) {
             Map<String, Object> entry = new LinkedHashMap<>();
@@ -126,7 +151,7 @@ public final class PackageStateStore implements PackageStates {
             entry.put("installedAt", p.installedAt());
             entries.add(entry);
         }
-        write(record.platform(), Json.writePretty(Map.of(PACKAGES, entries)));
+        write(platform, Json.writePretty(Map.of(PACKAGES, entries)));
     }
 
     /**

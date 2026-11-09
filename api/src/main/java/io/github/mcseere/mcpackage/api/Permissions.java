@@ -49,6 +49,11 @@ public final class Permissions {
     public static final String UPDATE = PREFIX + "update";
 
     /**
+     * Grants {@code /package uninstall}.
+     */
+    public static final String UNINSTALL = PREFIX + "uninstall";
+
+    /**
      * Grants {@code /package reload}.
      */
     public static final String RELOAD = PREFIX + "reload";

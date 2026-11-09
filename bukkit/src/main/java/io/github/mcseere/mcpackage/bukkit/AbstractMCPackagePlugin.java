@@ -6,6 +6,7 @@ import io.github.mcseere.mcpackage.bukkit.command.PackageCommand;
 import io.github.mcseere.mcpackage.bukkit.command.PackageTabCompleter;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleHelp;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleInstall;
+import io.github.mcseere.mcpackage.bukkit.command.sub.HandleUninstall;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleReload;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleSearch;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleUpdate;
@@ -87,8 +88,10 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
     }
 
     /**
-     * Applies the updates staged in {@code plugins/MCPackage/update/} and arms
-     * the shutdown hook that applies the ones staged while the server runs.
+     * Deletes the jars marked in {@code plugins/MCPackage/uninstall/}, applies
+     * the updates staged in {@code plugins/MCPackage/update/}, and arms the
+     * shutdown hook that does both for what is marked or staged while the
+     * server runs.
      *
      * <p>Bukkit no longer swaps MCPackage's updates, because they are not in its
      * own {@code plugins/update/}; see {@link UpdateFolderSwap} for why the swap
@@ -98,14 +101,16 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
     public void onLoad() {
         Path data = getDataFolder().toPath();
         Path updateFolder = data.resolve(MCPackageRuntime.UPDATE_FOLDER);
+        Path uninstallFolder = data.resolve(MCPackageRuntime.UNINSTALL_FOLDER);
         Path plugins = data.getParent();
         Logger logger = getLogger();
         UpdateFolderSwap.preload();
+        UpdateFolderSwap.removeUninstalled(uninstallFolder, plugins, logger);
         UpdateFolderSwap.apply(updateFolder, plugins, logger);
         // One hook per JVM, even across /reload, where this class is loaded again.
         if (System.getProperty(SWAP_HOOK_PROPERTY) == null) {
             System.setProperty(SWAP_HOOK_PROPERTY, "armed");
-            Runtime.getRuntime().addShutdownHook(new Thread(new SwapOnExit(updateFolder, plugins, logger),
+            Runtime.getRuntime().addShutdownHook(new Thread(new SwapOnExit(updateFolder, uninstallFolder, plugins, logger),
                     "MCPackage update swap"));
         }
     }
@@ -114,19 +119,21 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
      * Applies the staged updates when the JVM exits, after the server has
      * disabled its plugins and released their jars.
      *
-     * @param updateFolder MCPackage's update folder.
-     * @param plugins      The server's plugins folder.
-     * @param logger       Where the swap is logged.
+     * @param updateFolder    MCPackage's update folder.
+     * @param uninstallFolder MCPackage's folder of jars to delete.
+     * @param plugins         The server's plugins folder.
+     * @param logger          Where the swap is logged.
      */
-    private record SwapOnExit(Path updateFolder, Path plugins, Logger logger) implements Runnable {
+    private record SwapOnExit(Path updateFolder, Path uninstallFolder, Path plugins, Logger logger) implements Runnable {
 
         @Override
         public void run() {
             try {
+                UpdateFolderSwap.removeUninstalled(this.uninstallFolder, this.plugins, this.logger);
                 UpdateFolderSwap.apply(this.updateFolder, this.plugins, this.logger);
             } catch (Throwable t) {
                 // The JVM is exiting: report, never throw.
-                System.err.println("[MCPackage] Could not apply the staged updates: " + t);
+                System.err.println("[MCPackage] Could not apply the staged updates and uninstalls: " + t);
             }
         }
     }
@@ -183,6 +190,7 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
         subcommands.add(new HandleHelp(() -> subcommands));
         subcommands.add(new HandleSearch(this::runtime));
         subcommands.add(new HandleInstall(this::runtime));
+        subcommands.add(new HandleUninstall(this::runtime));
         subcommands.add(new HandleUpdate(this::runtime));
         subcommands.add(new HandleReload(this::reloadRuntime));
         PackageCommand command = new PackageCommand(subcommands);

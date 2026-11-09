@@ -78,3 +78,18 @@ record whose `fileName` matches ("from GitHub (Owner/econ 0.9)") or "by hand". `
 #place` runs it before `PluginsFolder.moveIn`; a match deletes the staged file and returns a
 skipped report (not a failure; the AI tool answer is not `Error:`). Tests: a GitHub-recorded jar
 blocks a Modrinth install, a hand-placed jar blocks too. Wiki: commands, ai-tools.
+
+### Task 3 — feat/uninstall-command
+
+`PackageStates.remove(platform, projectId)`: the file store rewrites the platform file only
+when a record matched (shared `save` helper); the central store sends
+`DELETE ...packages?platform=&project_id=` with the recorded spelling (server-expressjs 0.4.0).
+New `UninstallService` (async; record removed first, staged update discarded, marker
+`{data}/uninstall/{fileName}` written only when the jar is in `plugins/`, odd file names left
+for the operator; an unrecorded project names the platform that does record it) and
+`UninstallReport`. Bukkit: `Permissions.UNINSTALL`, the node in all four `plugin.yml`,
+`HandleUninstall` (completes recorded ids from file records only), `MCPackageRuntime.uninstall`
+and `UNINSTALL_FOLDER`, `UpdateFolderSwap.removeUninstalled` run before `apply` on `onLoad()`
+and in the shutdown hook. The duplicate-install note now says a jar with no record may be
+waiting for a restart. Tests: `UninstallServiceTest`, `UpdateFolderSwapTest`,
+`CentralPackageStatesTest`. Wiki: commands, configuration.
