@@ -11,8 +11,8 @@ softdepend: [MCAgents]
 
 commands:
   mcpackage:
-    description: Search, install and update plugins from GitHub, GitLab, Modrinth, Hangar and SpigotMC.
-    usage: /mcpackage <help|search|install|update|reload>
+    description: Search, install, uninstall and update plugins from GitHub, GitLab, Modrinth, Hangar and SpigotMC.
+    usage: /mcpackage <help|search|install|uninstall|update|reload>
     aliases: [package]
     permission: mcseere.mcpackage.command
 
@@ -29,6 +29,7 @@ permissions:
       mcseere.mcpackage.help: true
       mcseere.mcpackage.search: true
       mcseere.mcpackage.install: true
+      mcseere.mcpackage.uninstall: true
       mcseere.mcpackage.update: true
       mcseere.mcpackage.reload: true
   mcseere.mcpackage.command:
@@ -46,6 +47,11 @@ permissions:
       mcseere.mcpackage.command: true
   mcseere.mcpackage.install:
     description: Install a plugin with /package install, and use the AI download tools.
+    default: op
+    children:
+      mcseere.mcpackage.command: true
+  mcseere.mcpackage.uninstall:
+    description: Uninstall a plugin MCPackage recorded with /package uninstall; its jar is deleted when the server stops.
     default: op
     children:
       mcseere.mcpackage.command: true

@@ -64,4 +64,24 @@ class UpdateFolderSwapTest {
         assertTrue(UpdateFolderSwap.apply(root.resolve("missing"), root, LOGGER).isEmpty());
         UpdateFolderSwap.preload();
     }
+
+    @Test
+    void deletesTheMarkedJarsAndTheirMarkers(@TempDir Path root) throws IOException {
+        Path plugins = Files.createDirectories(root.resolve("plugins"));
+        Path uninstall = Files.createDirectories(plugins.resolve("MCPackage/uninstall"));
+        Files.write(plugins.resolve("Econ.jar"), jar("name: Econ\n"));
+        Files.write(plugins.resolve("Keep.jar"), jar("name: Keep\n"));
+        Files.writeString(uninstall.resolve("Econ.jar"), "Econ.jar");
+        Files.writeString(uninstall.resolve("Gone.jar"), "Gone.jar");
+
+        List<String> removed = UpdateFolderSwap.removeUninstalled(uninstall, plugins, LOGGER);
+
+        assertEquals(List.of("Econ.jar"), removed);
+        assertFalse(Files.exists(plugins.resolve("Econ.jar")));
+        assertTrue(Files.exists(plugins.resolve("Keep.jar")));
+        try (var left = Files.list(uninstall)) {
+            assertEquals(0, left.count());
+        }
+        assertTrue(UpdateFolderSwap.removeUninstalled(root.resolve("missing"), plugins, LOGGER).isEmpty());
+    }
 }

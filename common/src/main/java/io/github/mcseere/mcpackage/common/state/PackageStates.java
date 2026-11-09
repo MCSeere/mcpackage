@@ -51,4 +51,13 @@ public interface PackageStates {
      * @throws RuntimeException When the record cannot be written.
      */
     void record(InstalledPackage record);
+
+    /**
+     * Removes the record of one project; removing one that is not there does nothing.
+     *
+     * @param platform  The platform.
+     * @param projectId The project, compared ignoring case.
+     * @throws RuntimeException When the record cannot be removed.
+     */
+    void remove(PlatformType platform, String projectId);
 }

@@ -79,7 +79,7 @@ final class InstalledPlugins {
      *
      * @param fileName The jar's file name.
      * @param store    The records.
-     * @return "from {Platform} ({project} {version})", or "by hand" when no record names it.
+     * @return "from {Platform} ({project} {version})", or a note that no record names it.
      */
     private static String origin(String fileName, PackageStates store) {
         List<InstalledPackage> records;
@@ -92,6 +92,6 @@ final class InstalledPlugins {
                 .filter(r -> r.fileName().equalsIgnoreCase(fileName))
                 .findFirst()
                 .map(r -> "from " + r.platform().displayName() + " (" + r.projectId() + " " + r.version() + ")")
-                .orElse("by hand, not by MCPackage,");
+                .orElse("with no MCPackage record (put there by hand, or uninstalled and waiting for a restart)");
     }
 }

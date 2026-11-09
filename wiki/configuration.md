@@ -89,7 +89,8 @@ kept.
 ```
 
 `/package update` checks every record. A file that cannot be read is reported and left
-alone, never overwritten. Delete a record to stop MCPackage tracking that plugin.
+alone, never overwritten. `/package uninstall` removes a record together with its jar;
+deleting a record by hand only stops MCPackage tracking that plugin.
 
 ### On the central server (`database.type: central`)
 
@@ -117,4 +118,5 @@ the command's answer.
 | Folder | Holds |
 |---|---|
 | `plugins/MCPackage/downloads/` | Installs waiting to be moved into `plugins/`; a jar is left here when its name is already taken. |
+| `plugins/MCPackage/uninstall/` | One marker per jar `/package uninstall` removed from the records, named after the jar (since 0.9.0). MCPackage deletes `plugins/{name}` and the marker when the server stops and when it next loads; a locked jar keeps its marker for the next pass. |
 | `plugins/MCPackage/update/` | Where `/package update` stages newer jars (since 0.8.0; before, the server's `plugins/update/`). MCPackage moves them into `plugins/` itself — see [Commands](commands.md#how-a-run-behaves). |

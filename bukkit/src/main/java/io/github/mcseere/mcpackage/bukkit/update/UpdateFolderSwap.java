@@ -35,6 +35,9 @@ import java.util.logging.Logger;
  * no lambdas, so the shutdown hook needs no class the plugin's class loader
  * would have to load after it was closed; {@link #preload()} loads the rest
  * up front.</p>
+ *
+ * <p>The same passes delete the jars {@code /package uninstall} marked in
+ * {@code plugins/MCPackage/uninstall/}, see {@link #removeUninstalled}.</p>
  */
 public final class UpdateFolderSwap {
 
@@ -52,6 +55,7 @@ public final class UpdateFolderSwap {
         JarDescriptorReader.name(Path.of("mcpackage-preload-missing.jar"));
         JarDescriptorReader.version(Path.of("mcpackage-preload-missing.jar"));
         isJar(Path.of("x.jar"));
+        removeUninstalled(Path.of("mcpackage-preload-missing"), Path.of("mcpackage-preload-missing"), null);
     }
 
     /**
@@ -84,6 +88,41 @@ public final class UpdateFolderSwap {
             }
         }
         return moved;
+    }
+
+    /**
+     * Deletes the jars {@code /package uninstall} marked, then the markers.
+     *
+     * <p>Each marker in the uninstall folder is named after the jar to delete
+     * from the plugins folder. A jar that cannot be deleted keeps its marker,
+     * so the next pass retries it; a marker whose jar is already gone is just
+     * removed. Run it before {@link #apply}, whose staged updates the
+     * uninstall already discarded.</p>
+     *
+     * @param uninstallDirectory MCPackage's uninstall folder.
+     * @param pluginsDirectory   The server's plugins folder.
+     * @param logger             Where each deletion and each failure is logged.
+     * @return The file names deleted from the plugins folder.
+     */
+    public static List<String> removeUninstalled(Path uninstallDirectory, Path pluginsDirectory, Logger logger) {
+        List<String> removed = new ArrayList<>();
+        if (!Files.isDirectory(uninstallDirectory)) {
+            return removed;
+        }
+        for (Path marker : jars(uninstallDirectory, logger)) {
+            String fileName = marker.getFileName().toString();
+            try {
+                if (Files.deleteIfExists(pluginsDirectory.resolve(fileName))) {
+                    removed.add(fileName);
+                    logger.info("Uninstalled " + fileName + " from the plugins folder.");
+                }
+                Files.delete(marker);
+            } catch (IOException | SecurityException e) {
+                logger.log(Level.WARNING, "Could not uninstall " + fileName + " (" + e.getMessage()
+                        + "); it is retried on the next start.");
+            }
+        }
+        return removed;
     }
 
     /**

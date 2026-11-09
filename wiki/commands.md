@@ -8,6 +8,7 @@ permission defaults to `op`. `/package` alone runs `help`.
 | `/package help` | `mcseere.mcpackage.help` | Lists the subcommands the sender may use. |
 | `/package search [platform] <query>` | `mcseere.mcpackage.search` | Searches every enabled platform, or one. |
 | `/package install <platform> <project> [version]` | `mcseere.mcpackage.install` | Installs a plugin into `plugins/`; it loads on the next restart. |
+| `/package uninstall <platform> <project>` | `mcseere.mcpackage.uninstall` | Uninstalls a plugin MCPackage recorded: its record goes now, its jar when the server stops. |
 | `/package update [check]` | `mcseere.mcpackage.update` | Downloads newer versions of every recorded plugin into the update folder, the AI choosing the jar where there are several; `check` only reports them. |
 | `/package reload` | `mcseere.mcpackage.reload` | Rereads `config.yml`. |
 
@@ -23,6 +24,7 @@ same nodes for the calling player.
 | `mcseere.mcpackage.help` | `op` | Lists the plugin's admin surface. |
 | `mcseere.mcpackage.search` | `op` | Spends the server's platform tokens and rate limits. |
 | `mcseere.mcpackage.install` | `op` | Writes a jar the server will run. |
+| `mcseere.mcpackage.uninstall` | `op` | Removes a plugin from the next restart. |
 | `mcseere.mcpackage.update` | `op` | Replaces running plugins on the next restart. |
 | `mcseere.mcpackage.reload` | `op` | Rereads the server's configuration. |
 
@@ -60,6 +62,15 @@ number.
   installed from another platform, or put there by hand — the install is skipped, the
   report names where the plugin came from, the download is deleted and nothing is
   recorded. To switch platforms, `/package uninstall` the old one first.
+* **An uninstall takes effect on the next start.** `/package uninstall` only accepts a
+  project recorded on the platform named (it says which platform records it when another
+  one does). The record is removed first — if that fails, nothing else changes — then any
+  update staged for the jar is discarded and a marker is written to
+  `plugins/MCPackage/uninstall/`. The server holds every plugin jar open while it runs, so
+  the jar is deleted by the same passes that apply updates: when the server stops, and
+  again when MCPackage loads. The plugin keeps running until then. Tab completion offers
+  the recorded projects when records are kept in files. A plugin installed by hand is not
+  MCPackage's to uninstall.
 * **The AI chooses between jars.** When the release has one `.jar`, that is the file.
   When it has several — a Folia, a Paper and a Spigot build, say — the `agents.text` model
   is told the server type and Minecraft version and the jar names, and picks one; the

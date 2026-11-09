@@ -107,6 +107,17 @@ public final class CentralPackageStates implements PackageStates {
         expectSuccess(response, "write");
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public void remove(PlatformType platform, String projectId) {
+        // The server matches the project id exactly, so the recorded spelling is sent when there is one.
+        String exact = find(platform, projectId).map(InstalledPackage::projectId).orElse(projectId);
+        String query = "?platform=" + URLEncoder.encode(platform.id(), StandardCharsets.UTF_8)
+                + "&project_id=" + URLEncoder.encode(exact, StandardCharsets.UTF_8);
+        HttpResponse<String> response = send(HttpRequest.newBuilder(URI.create(this.packagesUrl + query)).DELETE(), "remove");
+        expectSuccess(response, "remove");
+    }
+
     /**
      * Lists records.
      *
