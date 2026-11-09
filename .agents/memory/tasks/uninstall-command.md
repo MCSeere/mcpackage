@@ -19,10 +19,11 @@ there.
   and only refused a download whose file name was already in `plugins/`. There was no
   uninstall and `PackageStates` had no way to remove a record.
 * **Cross-platform check.** After a download is staged, its descriptor `name:` is read. When a
-  jar in `plugins/` declares the same plugin name (any file name, case ignored), or the server
-  has a plugin of that name loaded, the install is refused: the report names the record that
+  jar in `plugins/` declares the same plugin name (any file name, case ignored), the install is
+  skipped: the report names the record that
   owns it (platform, project, version) or says it was installed by hand, the staged download
-  is deleted and nothing is recorded. It covers `/package install` and the AI download tools,
+  is deleted and nothing is recorded. (Loaded plugins are not asked about: every loaded
+  plugin's jar is in `plugins/`, and the existing predicate means "dependency present".) It covers `/package install` and the AI download tools,
   which share `InstallService`. A jar with no descriptor keeps the file-name check.
 * **`/package uninstall <platform> <project>`**, permission `mcseere.mcpackage.uninstall`.
   The project must be recorded on that platform. Its record is removed, any update staged
@@ -68,3 +69,12 @@ The owner was away and asked for the recommended option at every fork.
 ### Task 1 — plan/uninstall-command
 
 Wrote this record.
+
+### Task 2 — feat/cross-platform-check
+
+New `service.InstalledPlugins.duplicateOf(staged, plugins, store)`: reads the staged jar's
+`name:`, scans `plugins/*.jar` for the same name (case ignored), and names the owner — the
+record whose `fileName` matches ("from GitHub (Owner/econ 0.9)") or "by hand". `InstallService
+#place` runs it before `PluginsFolder.moveIn`; a match deletes the staged file and returns a
+skipped report (not a failure; the AI tool answer is not `Error:`). Tests: a GitHub-recorded jar
+blocks a Modrinth install, a hand-placed jar blocks too. Wiki: commands, ai-tools.

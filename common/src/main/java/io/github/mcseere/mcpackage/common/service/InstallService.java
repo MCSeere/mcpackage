@@ -11,6 +11,8 @@ import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -38,6 +40,11 @@ import java.util.function.Predicate;
  * platform request and no AI tokens. Only then is the release fetched and,
  * when it has several jars and no file was named, the AI asked which one runs
  * on this server.</p>
+ *
+ * <p>A project id is only unique on its own platform, so once the download is
+ * staged its plugin name is compared with every jar in the plugins folder: a
+ * plugin already there — from another platform, or put there by hand — is
+ * never installed a second time, see {@link InstalledPlugins}.</p>
  */
 public final class InstallService {
 
@@ -159,6 +166,13 @@ public final class InstallService {
      */
     private CompletableFuture<InstallReport> place(IPlatformProvider provider, DownloadResult download, String choice,
                                                    boolean record, Predicate<String> pluginInstalled) {
+        Optional<String> duplicate = InstalledPlugins.duplicateOf(download.file(), this.pluginsDirectory, this.store);
+        if (duplicate.isPresent()) {
+            deleteQuietly(download.file());
+            return done(InstallReport.skipped(download.platform(), download.projectId(), duplicate.get()
+                    + "; MCPackage never installs a plugin twice, so the download was discarded and nothing was recorded."
+                    + " To take it from " + download.platform().displayName() + " instead, run /package uninstall first."));
+        }
         String fileName = download.file().getFileName().toString();
         Optional<String> refused = PluginsFolder.moveIn(download.file(), this.pluginsDirectory);
         if (refused.isPresent()) {
@@ -200,6 +214,19 @@ public final class InstallService {
                 .filter(d -> d.kind() == DependencyKind.REQUIRED && !pluginInstalled.test(d.name()))
                 .map(PackageDependency::name)
                 .toList();
+    }
+
+    /**
+     * Deletes a discarded download, leaving it when it cannot be deleted.
+     *
+     * @param file The download.
+     */
+    private static void deleteQuietly(Path file) {
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException | SecurityException e) {
+            // Left in the staging folder; the next download of that name replaces it.
+        }
     }
 
     /**
