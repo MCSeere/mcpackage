@@ -54,3 +54,11 @@ again when a tool runs; this plugin names the node of each of its tools.
 ### Task 1 — plan/tool-permissions
 
 Record opened. Nothing built yet.
+
+### Task 2 — feat/tool-permissions
+
+* `PluginTool#getPermission()` defaults to `mcseere.mcpackage.tool.<tool_name>`; the MCAgents adapter
+  answers `getPermission` with it.
+* Every tool returns the node it already required (`mcseere.mcpackage.search` or `mcseere.mcpackage.install`), through `AbstractPlatformTool#getPermission`.
+* The nodes were already declared in all four `plugin.yml`; nothing new to declare.
+* `wiki/ai-tools.md` documents the nodes.

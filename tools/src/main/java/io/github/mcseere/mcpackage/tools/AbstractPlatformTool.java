@@ -80,6 +80,17 @@ public abstract class AbstractPlatformTool implements PluginTool {
         return List.of(PackageTools.CATEGORY_ID);
     }
 
+    /**
+     * Gates the tool on the node its own action already requires, so a player
+     * without it is never offered the tool.
+     *
+     * @return the node.
+     */
+    @Override
+    public final String getPermission() {
+        return permission();
+    }
+
     @Override
     public final CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return ToolAccess.run(this.port, caller, permission(), () -> run(arguments, caller));
