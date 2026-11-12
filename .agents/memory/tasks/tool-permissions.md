@@ -5,9 +5,9 @@ description: Task record for giving every MCPackage AI tool a permission node th
 
 # Tool permissions
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 0.9.0.*
+*Opened on project version 0.9.0; closed on 0.10.0.*
 
 ## Goal
 
@@ -45,9 +45,9 @@ again when a tool runs; this plugin names the node of each of its tools.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/tool-permissions` | |
-| 2 | Name a permission node for every tool | `feat/tool-permissions` | |
-| 3 | Release 0.10.0 | `release/0.10.0` | |
+| 1 | Record the plan | `plan/tool-permissions` | #44 |
+| 2 | Name a permission node for every tool | `feat/tool-permissions` | #45 |
+| 3 | Release 0.10.0 | `release/0.10.0` | #46 |
 
 ## Progress
 
@@ -62,3 +62,7 @@ Record opened. Nothing built yet.
 * Every tool returns the node it already required (`mcseere.mcpackage.search` or `mcseere.mcpackage.install`), through `AbstractPlatformTool#getPermission`.
 * The nodes were already declared in all four `plugin.yml`; nothing new to declare.
 * `wiki/ai-tools.md` documents the nodes.
+
+### Task 3 — release/0.10.0
+
+`project-version` 0.10.0, `wiki/logs/0/10/0/CHANGELOG.md`, record closed.
