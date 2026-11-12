@@ -60,6 +60,11 @@ final class ToolInvocationHandler implements InvocationHandler {
                     return tool.getParametersJsonSchema();
                 }
                 break;
+            case "getPermission":
+                if (arity == 0) {
+                    return tool.getPermission();
+                }
+                break;
             case "getCategories":
                 if (arity == 0) {
                     return tool.getCategories();

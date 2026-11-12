@@ -54,3 +54,18 @@ the lowercase id. Each platform's classes live in its own package,
 A typical install is check version → choose a file → download with `target_file` →
 record. `/package install` has no agent, so it picks the version's jar and records it in
 one step.
+
+## Permissions
+
+Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
+use, and they check the node again when the tool runs. The server caller is never
+restricted. Older MCAgents versions ignore the nodes.
+
+| Tool | Node | Default |
+|---|---|---|
+| `mcpackage_<platform>_discovery` | `mcseere.mcpackage.search` | `op` |
+| `mcpackage_<platform>_check_version` | `mcseere.mcpackage.search` | `op` |
+| `mcpackage_<platform>_dependency` | `mcseere.mcpackage.search` | `op` |
+| `mcpackage_<platform>_download` | `mcseere.mcpackage.install` | `op` |
+| `mcpackage_<platform>_record` | `mcseere.mcpackage.install` | `op` |
