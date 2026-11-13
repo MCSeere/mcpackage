@@ -5,9 +5,9 @@ description: Task record for making MCPackage take only the newest Modrinth vers
 
 # Modrinth stable releases
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 0.10.0.*
+*Opened on project version 0.10.0; closed on 0.11.0.*
 
 ## Goal
 
@@ -42,9 +42,9 @@ its type, so a beta or alpha published after the last release was installed as t
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/modrinth-stable-releases` | |
-| 2 | Take only Modrinth release versions as latest | `fix/modrinth-stable-releases` | |
-| 3 | Release 0.11.0 | `release/0.11.0` | |
+| 1 | Record the plan | `plan/modrinth-stable-releases` | #47 |
+| 2 | Take only Modrinth release versions as latest | `fix/modrinth-stable-releases` | #48 |
+| 3 | Release 0.11.0 | `release/0.11.0` | #49 |
 
 ## Progress
 
@@ -60,3 +60,7 @@ Record opened. Nothing built yet.
 * `ModrinthProvider#version` (an exact version) is unchanged and still finds betas.
 * Tests: newest release chosen over a newer beta and alpha; a beta-only project refused.
 * `wiki/platforms.md` documents the stable-only rule.
+
+### Task 3 — release/0.11.0
+
+`project-version` 0.11.0, `wiki/logs/0/11/0/CHANGELOG.md`, record closed.

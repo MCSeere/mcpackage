@@ -23,4 +23,4 @@ description: Index of memory — task records an agent reads to continue work in
 | [`../memory/tasks/ai-file-choice.md`](../memory/tasks/ai-file-choice.md) | Record of letting the configured AI choose the file `/package install` and `/package update` download, through release 0.7.0. |
 | [`../memory/tasks/static-jar-names.md`](../memory/tasks/static-jar-names.md) | Record of static jar names, MCPackage's own update folder with its swap, and syncing records with each jar's version, through release 0.8.0. |
 | [`../memory/tasks/uninstall-command.md`](../memory/tasks/uninstall-command.md) | Record of `/package uninstall` and the check that never installs a plugin twice from another platform, through release 0.9.0. |
-| [`../memory/tasks/modrinth-stable-releases.md`](../memory/tasks/modrinth-stable-releases.md) | Record of taking only Modrinth `release` versions as the latest, never beta or alpha; closes with release 0.11.0. |
+| [`../memory/tasks/modrinth-stable-releases.md`](../memory/tasks/modrinth-stable-releases.md) | Record of taking only Modrinth `release` versions as the latest, never beta or alpha, through release 0.11.0. |
