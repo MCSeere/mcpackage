@@ -51,3 +51,12 @@ its type, so a beta or alpha published after the last release was installed as t
 ### Task 1 — plan/modrinth-stable-releases
 
 Record opened. Nothing built yet.
+
+### Task 2 — fix/modrinth-stable-releases
+
+* `ModrinthProvider#latestVersion` takes the first listed version whose `version_type` is
+  `release`; with none it fails `NOT_FOUND`, naming the newest beta or alpha. Downloads
+  with no version go through the same lookup.
+* `ModrinthProvider#version` (an exact version) is unchanged and still finds betas.
+* Tests: newest release chosen over a newer beta and alpha; a beta-only project refused.
+* `wiki/platforms.md` documents the stable-only rule.

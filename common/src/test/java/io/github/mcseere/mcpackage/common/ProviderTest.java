@@ -97,6 +97,39 @@ class ProviderTest {
     }
 
     @Test
+    void modrinthLatestIsTheNewestReleaseNeverBetaOrAlpha() {
+        FakeTransport http = new FakeTransport()
+                .text("/project/econ/version", """
+                        [{"id": "A3", "version_number": "4.0-alpha.1", "version_type": "alpha",
+                          "files": [{"filename": "econ-alpha.jar", "url": "u3", "primary": true}]},
+                         {"id": "B2", "version_number": "3.2-beta.2", "version_type": "beta",
+                          "files": [{"filename": "econ-beta.jar", "url": "u2", "primary": true}]},
+                         {"id": "R1", "version_number": "3.1", "version_type": "release",
+                          "files": [{"filename": "econ.jar", "url": "u1", "primary": true}]}]""");
+        ModrinthProvider modrinth = new ModrinthProvider(http, settings(PlatformType.MODRINTH, ""), UA);
+
+        PackageVersion latest = modrinth.latestVersion("econ").join();
+        assertEquals("3.1", latest.version());
+        assertEquals("R1", latest.versionId());
+        // A version named exactly is still found, whatever its type.
+        assertEquals("B2", modrinth.version("econ", "3.2-beta.2").join().versionId());
+    }
+
+    @Test
+    void modrinthWithoutAReleaseRefusesRatherThanTakingABeta() {
+        FakeTransport http = new FakeTransport()
+                .text("/project/econ/version", """
+                        [{"id": "B1", "version_number": "1.0-beta", "version_type": "beta",
+                          "files": [{"filename": "econ.jar", "url": "u1", "primary": true}]}]""");
+        ModrinthProvider modrinth = new ModrinthProvider(http, settings(PlatformType.MODRINTH, ""), UA);
+
+        ProviderException none = failure(modrinth.latestVersion("econ"));
+        assertEquals(Reason.NOT_FOUND, none.reason());
+        assertTrue(none.getMessage().contains("no release version"), none.getMessage());
+        assertTrue(none.getMessage().contains("1.0-beta"), none.getMessage());
+    }
+
+    @Test
     void githubRejectsBadIdsAndReportsRateLimits() {
         FakeTransport http = new FakeTransport()
                 .answer("/releases/latest", 403, Map.of("x-ratelimit-remaining", List.of("0")), new byte[0]);
