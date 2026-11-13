@@ -3,8 +3,10 @@
 # Platform tokens are read from here only. Each is sent to its own platform and
 # nothing else: it is never logged, shown in chat, or handed to an AI.
 
-# Set to false to keep the plugin installed but switched off.
-enable: true
+# Off until you turn it on. Set up database and central_server below first,
+# then set this to true and restart. While false the plugin stays installed but
+# switched off.
+enable: false
 
 http:
   # How long one request to a platform may take, in seconds (at least 5).
