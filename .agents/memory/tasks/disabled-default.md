@@ -5,9 +5,9 @@ description: Task record for shipping MCPackage switched off (enable false) by d
 
 # Disabled by default
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 0.11.0.*
+*Opened on project version 0.11.0; closed on 0.11.1.*
 
 ## Goal
 
@@ -37,9 +37,9 @@ chose. Every MCPlugins plugin follows the same rule.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/disabled-default` | |
-| 2 | Ship the plugin disabled | `fix/disabled-default` | |
-| 3 | Release 0.11.1 | `release/0.11.1` | |
+| 1 | Record the plan | `plan/disabled-default` | #50 |
+| 2 | Ship the plugin disabled | `fix/disabled-default` | #51 |
+| 3 | Release 0.11.1 | `release/0.11.1` | #52 |
 
 ## Progress
 
@@ -53,3 +53,7 @@ Record opened. Nothing built yet.
   and `central_server` first.
 * `AbstractMCPackagePlugin#onEnable` reads a missing `enable` key as `false`.
 * `wiki/configuration.md` shows `false` as the default.
+
+### Task 3 — release/0.11.1
+
+`project-version` 0.11.1, `wiki/logs/0/11/1/CHANGELOG.md`, record closed.
