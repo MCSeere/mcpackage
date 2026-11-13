@@ -32,9 +32,11 @@ import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
  * Modrinth ({@code https://api.modrinth.com/v2}).
  *
  * <p>A project is its slug or id. Discovery is limited to the {@code plugin}
- * project type and versions to the Bukkit-family loaders. The newest version is
- * the first one Modrinth lists; its files are listed primary first, and its
- * dependencies come from the version's own {@code dependencies} array.</p>
+ * project type and versions to the Bukkit-family loaders. The latest version is
+ * the first one Modrinth lists whose {@code version_type} is {@code release}, so a
+ * beta or alpha is never installed or offered as an update; an exact version is
+ * still found whatever its type. Files are listed primary first, and dependencies
+ * come from the version's own {@code dependencies} array.</p>
  */
 public final class ModrinthProvider extends AbstractHttpProvider {
 
@@ -42,6 +44,11 @@ public final class ModrinthProvider extends AbstractHttpProvider {
      * The loaders a Bukkit-family server can run, as a URL-encoded JSON array.
      */
     private static final String LOADERS = encode("[\"bukkit\",\"spigot\",\"paper\",\"purpur\",\"folia\"]");
+
+    /**
+     * The {@code version_type} of a stable version; the others are {@code beta} and {@code alpha}.
+     */
+    private static final String RELEASE = "release";
 
     /**
      * Builds the provider.
@@ -82,11 +89,21 @@ public final class ModrinthProvider extends AbstractHttpProvider {
 
     @Override
     public CompletableFuture<PackageVersion> latestVersion(String projectId) {
-        return versions(projectId).thenApply(list -> {
-            if (list.isEmpty()) {
-                throw new ProviderException(Reason.NOT_FOUND, "Modrinth project " + projectId + " has no plugin versions.");
-            }
-            return list.get(0);
+        return guarded(() -> {
+            String project = require(projectId, "The project");
+            return http().getJson(versionsPath(project), "the versions of " + project).thenApply(json -> {
+                List<JsonNode> all = json.elements();
+                if (all.isEmpty()) {
+                    throw new ProviderException(Reason.NOT_FOUND, "Modrinth project " + project + " has no plugin versions.");
+                }
+                return all.stream()
+                        .filter(ModrinthProvider::isRelease)
+                        .findFirst()
+                        .map(v -> toVersion(project, v))
+                        .orElseThrow(() -> new ProviderException(Reason.NOT_FOUND, "Modrinth project " + project
+                                + " has no release version, only " + all.get(0).get("version_type").text() + " builds such as "
+                                + all.get(0).get("version_number").text() + "; name that version to install it."));
+            });
         });
     }
 
@@ -137,9 +154,31 @@ public final class ModrinthProvider extends AbstractHttpProvider {
     private CompletableFuture<List<PackageVersion>> versions(String projectId) {
         return guarded(() -> {
             String project = require(projectId, "The project");
-            return http().getJson("/project/" + encode(project) + "/version?loaders=" + LOADERS, "the versions of " + project)
+            return http().getJson(versionsPath(project), "the versions of " + project)
                     .thenApply(json -> json.elements().stream().map(v -> toVersion(project, v)).toList());
         });
+    }
+
+    /**
+     * The path listing a project's versions for the Bukkit-family loaders.
+     *
+     * @param project The slug or id.
+     * @return The path, relative to the API base.
+     */
+    private static String versionsPath(String project) {
+        return "/project/" + encode(project) + "/version?loaders=" + LOADERS;
+    }
+
+    /**
+     * Whether a version document is a stable release.
+     *
+     * @param json The version.
+     * @return {@code true} for {@code version_type} {@code release}; a missing type,
+     *         which Modrinth never sends, also counts as one.
+     */
+    private static boolean isRelease(JsonNode json) {
+        String type = json.get("version_type").text();
+        return type.isEmpty() || RELEASE.equalsIgnoreCase(type);
     }
 
     /**
