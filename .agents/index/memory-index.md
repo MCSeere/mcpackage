@@ -25,3 +25,4 @@ description: Index of memory — task records an agent reads to continue work in
 | [`../memory/tasks/uninstall-command.md`](../memory/tasks/uninstall-command.md) | Record of `/package uninstall` and the check that never installs a plugin twice from another platform, through release 0.9.0. |
 | [`../memory/tasks/modrinth-stable-releases.md`](../memory/tasks/modrinth-stable-releases.md) | Record of taking only Modrinth `release` versions as the latest, never beta or alpha, through release 0.11.0. |
 | [`../memory/tasks/disabled-default.md`](../memory/tasks/disabled-default.md) | Record of shipping the plugin with `enable: false` by default; closes with release 0.11.1. |
+| [`../memory/tasks/softdepend-universe.md`](../memory/tasks/softdepend-universe.md) | Record of listing MCMultiverse and MCRealm under `softdepend` in every `plugin.yml`; closes with release 0.11.2. |
