@@ -7,7 +7,7 @@ description: An AI-powered plugin package manager for SpigotMC
 
 # MCAgents is optional: when present it receives the twenty-five AI tools, so
 # it loads first.
-softdepend: [MCAgents]
+softdepend: [MCAgents, MCMultiverse, MCRealm]
 
 commands:
   mcpackage:
