@@ -1,5 +1,5 @@
 ---
-name: ai-file-choice
+name: AI File Choice
 description: Task record for letting the configured AI choose which file /package install and /package update download, with the installed check first and only outdated packages sent to the AI.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: softdepend-universe
+name: Soft Depend On MCMultiverse And MCRealm
 description: Task record for listing MCMultiverse and MCRealm under softdepend in every MCPackage plugin.yml, so they enable first when installed; closes with release 0.11.2.
 ---
 

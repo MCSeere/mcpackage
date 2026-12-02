@@ -1,5 +1,5 @@
 ---
-name: modrinth-stable-releases
+name: Modrinth Stable Releases
 description: Task record for making MCPackage take only the newest Modrinth version of type release (never beta or alpha) when it installs, updates or checks a plugin, through release 0.11.0.
 ---
 

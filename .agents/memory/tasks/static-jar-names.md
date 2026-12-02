@@ -1,5 +1,5 @@
 ---
-name: static-jar-names
+name: Static Jar Names
 description: Task record for static, version-free jar names, MCPackage's own update folder with a swap on load and shutdown, and syncing records with the version read from each jar, through release 0.8.0.
 ---
 

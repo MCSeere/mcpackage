@@ -1,6 +1,6 @@
 ---
-name: project-wiki-index
-description: Index of the human wiki — the pages a contributor or operator reads to install, configure and use MCPackage.
+name: Project Wiki Index
+description: Index of the human wiki pages a contributor or operator reads to install, configure and use MCPackage.
 ---
 
 # Project Wiki Index

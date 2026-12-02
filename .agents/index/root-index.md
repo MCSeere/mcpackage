@@ -1,6 +1,6 @@
 ---
-name: root-index
-description: Router for this repository's agent set — lists every index and nothing else.
+name: Root Index
+description: Router for MCPackage's agent files that lists every index and nothing else.
 ---
 
 # Root Index
