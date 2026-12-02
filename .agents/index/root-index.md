@@ -8,9 +8,8 @@ description: Router for MCPackage's agent files that lists every index and nothi
 **Scope:** `.agents/`
 **Parent:** [`AGENTS.md`](../../AGENTS.md)
 
-## Child Indexes
-
 | Index | Scope | Load when |
 |---|---|---|
+| [`repository-index.md`](repository-index.md) | `.agents/wiki/`, `.agents/architecture/`, `.agents/rules/` | Any work on the code, build or behaviour. |
 | [`memory-index.md`](memory-index.md) | `.agents/memory/` | Every session, to continue recorded work. |
 | [`project-wiki-index.md`](project-wiki-index.md) | `wiki/` | Writing or checking human documentation. |
