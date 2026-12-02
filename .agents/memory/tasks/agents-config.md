@@ -1,5 +1,5 @@
 ---
-name: agents-config
+name: Agents Config
 description: Task record for the agents block (model and token, global by default) that resolves against MCAgents' own agents.model and agents.token.
 ---
 

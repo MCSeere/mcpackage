@@ -1,5 +1,5 @@
 ---
-name: central-state
+name: Central State
 description: Task record for keeping MCPackage's installed package records on the central server (database.type central, the shared central_server block), through release 0.5.0.
 ---
 

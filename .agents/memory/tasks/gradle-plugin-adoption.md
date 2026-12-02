@@ -1,5 +1,5 @@
 ---
-name: gradle-plugin-adoption
+name: Gradle Plugin Adoption
 description: Task record for moving mcpackage's root build.gradle onto the shared io.github.mcengine.build-logic convention plugin, released as 0.6.1.
 ---
 

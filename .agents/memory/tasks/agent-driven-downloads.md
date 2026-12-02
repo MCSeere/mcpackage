@@ -1,5 +1,5 @@
 ---
-name: agent-driven-downloads
+name: Agent Driven Downloads
 description: Task record for moving the tools into platform packages, letting the agent pick the downloaded file, and adding explicit record tools.
 ---
 

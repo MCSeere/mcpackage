@@ -1,6 +1,6 @@
 ---
-name: memory-index
-description: Index of memory — task records an agent reads to continue work instead of restarting it.
+name: Memory Index
+description: Index of MCPackage's task records, which an agent reads to continue work instead of restarting it.
 ---
 
 # Memory Index

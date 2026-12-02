@@ -1,6 +1,6 @@
 ---
-name: mcpackage-bootstrap
-description: Task record for the initial MCPackage build — the agreed plan and one entry per task, through the first release.
+name: MCPackage Bootstrap
+description: Task record for the initial MCPackage build, the agreed plan and one entry per task, through the first release.
 ---
 
 # MCPackage bootstrap

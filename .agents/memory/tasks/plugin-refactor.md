@@ -1,5 +1,5 @@
 ---
-name: plugin-refactor
+name: Plugin Refactor
 description: Task record for tightening MCPackage's command permissions and splitting its oversized classes, through release 0.6.0.
 ---
 

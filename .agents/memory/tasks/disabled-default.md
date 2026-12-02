@@ -1,5 +1,5 @@
 ---
-name: disabled-default
+name: Disabled By Default
 description: Task record for shipping MCPackage switched off (enable false) by default, so a server owner configures storage before it first runs, through release 0.11.1.
 ---
 

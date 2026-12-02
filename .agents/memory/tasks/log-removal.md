@@ -1,5 +1,5 @@
 ---
-name: log-removal
+name: Log Removal
 description: Task record for removing MCPackage's run log, now owned by MCLog, and shipping the nine-modality agents block.
 ---
 
