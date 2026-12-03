@@ -30,6 +30,7 @@ MCAgents as an AI tool.
 | Layout, modules, commands, version | [Repository Map](.agents/wiki/context/repository-map.md) |
 | What each module may reference | [Module Boundaries](.agents/architecture/module-boundaries.md) |
 | Command and AI tool permissions | [Permission Nodes](.agents/rules/permission-nodes.md) |
+| Step-by-step repository tasks | [Skills Index](.agents/index/skills-index.md) |
 | Prior task records | [Memory Index](.agents/index/memory-index.md) |
 | Human documentation | [Project Wiki Index](.agents/index/project-wiki-index.md) |
 
