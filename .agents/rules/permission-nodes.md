@@ -17,6 +17,5 @@ description: How every MCPackage command and AI tool is gated by a permission no
   tools need `mcseere.mcpackage.search`; download tools need `mcseere.mcpackage.install`.
 * A tool that names no node gets `mcseere.mcpackage.tool.{tool name}` from
   `PluginTool.getPermission()`. MCAgents 6.9.0 and later filter a player's tools by it.
-* A new subcommand or tool adds its node to `Permissions`, to the engine `plugin.yml`
-  (with `default: op` and the `command` child), and to `wiki/commands.md` or
-  `wiki/ai-tools.md`.
+* Adding a node is a step of [Add a Subcommand](../skills/commands/add-subcommand.md) and
+  [Add a Tool Operation](../skills/tools/add-tool-operation.md).
