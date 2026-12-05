@@ -1,9 +1,13 @@
 ---
-name: AI File Choice
+name: 2026-11-08 AI File Choice
 description: Task record for letting the configured AI choose which file /package install and /package update download, with the installed check first and only outdated packages sent to the AI.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-11-08
 ---
 
-# AI file choice for install and update
+# 2026-11-08 AI File Choice
 
 **Status:** done
 

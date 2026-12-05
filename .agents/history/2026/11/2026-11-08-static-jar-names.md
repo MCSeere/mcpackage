@@ -1,9 +1,13 @@
 ---
-name: Static Jar Names
+name: 2026-11-08 Static Jar Names
 description: Task record for static, version-free jar names, MCPackage's own update folder with a swap on load and shutdown, and syncing records with the version read from each jar, through release 0.8.0.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-11-08
 ---
 
-# Static jar names and MCPackage's update folder
+# 2026-11-08 Static Jar Names
 
 **Status:** done
 

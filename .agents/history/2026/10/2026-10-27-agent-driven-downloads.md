@@ -1,9 +1,13 @@
 ---
-name: Agent Driven Downloads
+name: 2026-10-27 Agent Driven Downloads
 description: Task record for moving the tools into platform packages, letting the agent pick the downloaded file, and adding explicit record tools.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-10-27
 ---
 
-# Agent-driven downloads
+# 2026-10-27 Agent Driven Downloads
 
 **Status:** done — merged through release 0.2.0
 

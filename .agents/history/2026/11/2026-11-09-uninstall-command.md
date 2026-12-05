@@ -1,9 +1,13 @@
 ---
-name: Uninstall Command
+name: 2026-11-09 Uninstall Command
 description: Task record for /package uninstall (record removed now, jar removed on restart) and the cross-platform check that never installs a plugin a second time from another platform, through release 0.9.0.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-11-09
 ---
 
-# Uninstall command and the cross-platform install check
+# 2026-11-09 Uninstall Command
 
 **Status:** done
 

@@ -1,9 +1,13 @@
 ---
-name: MCPackage Bootstrap
+name: 2026-10-27 MCPackage Bootstrap
 description: Task record for the initial MCPackage build, the agreed plan and one entry per task, through the first release.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-10-27
 ---
 
-# MCPackage bootstrap
+# 2026-10-27 MCPackage Bootstrap
 
 **Status:** done — merged through release 0.1.0
 

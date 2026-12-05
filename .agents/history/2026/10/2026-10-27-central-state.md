@@ -1,9 +1,13 @@
 ---
-name: Central State
+name: 2026-10-27 Central State
 description: Task record for keeping MCPackage's installed package records on the central server (database.type central, the shared central_server block), through release 0.5.0.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-10-27
 ---
 
-# Central state
+# 2026-10-27 Central State
 
 **Status:** done — merged through release 0.5.0
 

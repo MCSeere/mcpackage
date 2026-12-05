@@ -1,9 +1,13 @@
 ---
-name: Plugin Refactor
+name: 2026-10-30 Plugin Refactor
 description: Task record for tightening MCPackage's command permissions and splitting its oversized classes, through release 0.6.0.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-10-30
 ---
 
-# Plugin refactor
+# 2026-10-30 Plugin Refactor
 
 **Status:** done — merged through release 0.6.0
 

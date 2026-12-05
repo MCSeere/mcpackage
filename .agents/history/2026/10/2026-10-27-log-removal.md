@@ -1,9 +1,13 @@
 ---
-name: Log Removal
+name: 2026-10-27 Log Removal
 description: Task record for removing MCPackage's run log, now owned by MCLog, and shipping the nine-modality agents block.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-10-27
 ---
 
-# Log removal
+# 2026-10-27 Log Removal
 
 **Status:** done — merged through release 0.4.0
 

@@ -1,9 +1,13 @@
 ---
-name: Modrinth Stable Releases
+name: 2026-11-13 Modrinth Stable Releases
 description: Task record for making MCPackage take only the newest Modrinth version of type release (never beta or alpha) when it installs, updates or checks a plugin, through release 0.11.0.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-11-13
 ---
 
-# Modrinth stable releases
+# 2026-11-13 Modrinth Stable Releases
 
 **Status:** done
 
