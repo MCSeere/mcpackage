@@ -1,9 +1,22 @@
 ---
 name: Add a Tool Operation
 description: Steps for adding a new kind of MCAgents tool that every package platform offers, such as a sixth operation next to download and record.
+tags:
+  - agents/skill
+  - area/tools
+related:
+  - "[[permission-nodes]]"
+  - "[[module-boundaries]]"
+updated: 2026-12-05
 ---
 
 # Add a Tool Operation
+
+Adds a kind of MCAgents tool that every package platform offers, such as a sixth operation next to download and record.
+
+## When to Use
+
+- Every platform needs a new tool operation.
 
 ## Steps
 
@@ -13,12 +26,12 @@ description: Steps for adding a new kind of MCAgents tool that every package pla
    with `ToolArguments`; the base class checks the node through `ToolAccess`.
 2. **Pick the node.** Reuse `Permissions.SEARCH` for read-only work or `Permissions.INSTALL`
    for work that changes the server. A new node follows step 1 and 2 of
-   [Add a Subcommand](../commands/add-subcommand.md). Node rules:
-   [Permission Nodes](../../rules/permission-nodes.md).
+   [[add-subcommand|Add a Subcommand]]. Node rules:
+   [[permission-nodes|Permission Nodes]].
 3. **Reach the server through the port.** When the work needs something the server holds,
    add a method to `PackageToolPort` and implement it in `bukkit/tools/BukkitPackageToolPort`.
    Never import a Bukkit type in `tools`
-   ([Module Boundaries](../../architecture/module-boundaries.md)).
+   ([[module-boundaries|Module Boundaries]]).
 4. **Add one tool per platform.** Create `{Prefix}{Work}Tool` in each of `tools/github`,
    `gitlab`, `modrinth`, `hangar` and `spigotmc`, passing the platform and its project hint
    like the existing tools, and add them to `PackageTools.all`.
@@ -26,3 +39,15 @@ description: Steps for adding a new kind of MCAgents tool that every package pla
    refusals there with the fake port and provider.
 6. **Document it.** Add the tool to the tables in `wiki/ai-tools.md`, update its tool count,
    and update the count in the `softdepend` comment of the four `plugin.yml` files.
+
+## Verification
+
+```bash
+./gradlew :tools:test
+```
+
+`PackageToolsTest` checks the tool count and `ToolPermissionTest` the permission nodes.
+
+## Related
+
+- [[add-package-platform|Add a Package Platform]]

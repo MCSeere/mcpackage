@@ -1,9 +1,21 @@
 ---
 name: Add a Config Key
 description: Steps for adding a new config.yml setting to MCPackage and reading it into PackageConfig.
+tags:
+  - agents/skill
+  - area/config
+related:
+  - "[[repository-map]]"
+updated: 2026-12-05
 ---
 
 # Add a Config Key
+
+Adds a `config.yml` setting and reads it into `PackageConfig`.
+
+## When to Use
+
+- A new setting must be configurable by the server owner.
 
 ## Steps
 
@@ -18,3 +30,15 @@ description: Steps for adding a new config.yml setting to MCPackage and reading 
    runtime through `reloadRuntime`, so the key needs no reload code of its own. A token is
    never logged or shown.
 4. **Document it.** Add the key to `wiki/configuration.md`.
+
+## Verification
+
+```bash
+./gradlew :bukkit:test
+```
+
+`AgentsSettingsTest` covers agent keys; add a test beside `PackageConfig` for other keys.
+
+## Related
+
+- [[add-subcommand|Add a Subcommand]]
