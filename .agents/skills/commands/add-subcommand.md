@@ -1,14 +1,26 @@
 ---
 name: Add a Subcommand
 description: Steps for adding a new /mcpackage subcommand with its own permission node, registration and documentation.
+tags:
+  - agents/skill
+  - area/commands
+related:
+  - "[[permission-nodes]]"
+updated: 2026-12-05
 ---
 
 # Add a Subcommand
 
+Adds a `/mcpackage` subcommand that is gated by its own permission node and listed in help and tab completion.
+
+## When to Use
+
+- A new `/mcpackage` (alias `/package`) subcommand is needed.
+
 ## Steps
 
 1. **Name the node.** Add a constant to `api/Permissions`, built from `PREFIX`. Node rules:
-   [Permission Nodes](../../rules/permission-nodes.md).
+   [[permission-nodes|Permission Nodes]].
 2. **Declare the node.** In all four `platforms/{engine,spigotmc,papermc,foliamc}/src/main/resources/plugin.yml`,
    add the node under `permissions` with a description, `default: op` and the
    `mcseere.mcpackage.command` child, list it under `mcseere.mcpackage.*`, and add the name to
@@ -24,3 +36,15 @@ description: Steps for adding a new /mcpackage subcommand with its own permissio
 5. **Register it.** Add it to the `subcommands` list in `AbstractMCPackagePlugin`, after
    `HandleHelp`, which must stay first. Help and tab completion pick it up from there.
 6. **Document it.** Add rows to both tables in `wiki/commands.md`.
+
+## Verification
+
+```bash
+./gradlew :bukkit:test
+```
+
+`PermissionDeclarationsTest` passes only when every `plugin.yml` declares the node.
+
+## Related
+
+- [[add-config-key|Add a Config Key]]

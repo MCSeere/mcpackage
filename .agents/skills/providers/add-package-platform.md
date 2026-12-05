@@ -1,9 +1,22 @@
 ---
 name: Add a Package Platform
 description: Steps for adding a new plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from provider to AI tools.
+tags:
+  - agents/skill
+  - area/providers
+related:
+  - "[[package-platforms]]"
+  - "[[module-boundaries]]"
+updated: 2026-12-05
 ---
 
 # Add a Package Platform
+
+Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from provider to AI tools.
+
+## When to Use
+
+- A new plugin source must be searchable and downloadable.
 
 ## Steps
 
@@ -16,7 +29,7 @@ description: Steps for adding a new plugin source next to GitHub, GitLab, Modrin
    `fetchFile`, override `authenticate` when the platform takes a token header, and raise
    `ProviderException` with a `Reason` on failure. The base class owns file choice and
    writing the jar.
-   Module limits: [Module Boundaries](../../architecture/module-boundaries.md).
+   Module limits: [[module-boundaries|Module Boundaries]].
 3. **Register the provider.** Add a `case` for the new constant to the switch in
    `ProviderRegistry.create`; the switch is exhaustive, so the build fails until it is there.
 4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`, `token`) to all four
@@ -32,3 +45,15 @@ description: Steps for adding a new plugin source next to GitHub, GitLab, Modrin
    `{platform}` list in `wiki/commands.md`, the platform lists and tool counts in
    `PackageTools`, in the `commands.mcpackage` description and `softdepend` comment of the four
    `plugin.yml` files, and in `README.md`.
+
+## Verification
+
+```bash
+./gradlew :common:test
+```
+
+`ProviderTest` covers the provider and `PackageToolsTest` the tool count.
+
+## Related
+
+- [[add-tool-operation|Add a Tool Operation]]

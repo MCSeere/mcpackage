@@ -1,0 +1,15 @@
+---
+name: Decisions Index
+description: Numbered index of the significant technical decisions recorded for mcpackage, with their status.
+tags:
+  - agents/decision
+updated: 2026-12-05
+---
+
+# Decisions Index
+
+- 0001: [[0001-bind-mcagents-by-reflection|Bind MCAgents by Reflection]] (accepted)
+- 0002: [[0002-gate-every-command-and-tool-by-a-permission-node|Gate Every Command and Tool by a Permission Node]] (accepted)
+- 0003: [[0003-ship-disabled-by-default|Ship Disabled by Default]] (accepted)
+- 0004: [[0004-adopt-the-shared-gradle-convention-plugin|Adopt the Shared Gradle Convention Plugin]] (accepted)
+- 0005: [[0005-take-only-modrinth-release-versions|Take Only Modrinth Release Versions]] (accepted)

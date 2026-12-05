@@ -41,3 +41,5 @@ Thumbs.db
 # --- [ Agents ] ---
 # Working plans are local scratch and never committed.
 .agents/plans/
+# Keep agent docs folders named build
+!.agents/**/build/

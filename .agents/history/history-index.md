@@ -1,0 +1,27 @@
+---
+name: History Index
+description: Reverse-chronological index of all change records for the mcpackage repository.
+tags:
+  - agents/history
+updated: 2026-12-05
+---
+
+# History Index
+
+## 2026
+
+- 2026-12-05: [[2026-12-05-update-agent-docs|Update Agent Docs]]
+- 2026-11-14: [[2026-11-14-softdepend-universe|Soft Depend on MCMultiverse and MCRealm]]
+- 2026-11-13: [[2026-11-13-disabled-default|Disabled By Default]]
+- 2026-11-13: [[2026-11-13-modrinth-stable-releases|Modrinth Stable Releases]]
+- 2026-11-12: [[2026-11-12-tool-permissions|Tool Permissions]]
+- 2026-11-09: [[2026-11-09-uninstall-command|Uninstall Command]]
+- 2026-11-08: [[2026-11-08-static-jar-names|Static Jar Names]]
+- 2026-11-08: [[2026-11-08-ai-file-choice|AI File Choice]]
+- 2026-11-08: [[2026-11-08-gradle-plugin-adoption|Gradle Plugin Adoption]]
+- 2026-10-30: [[2026-10-30-plugin-refactor|Plugin Refactor]]
+- 2026-10-27: [[2026-10-27-central-state|Central State]]
+- 2026-10-27: [[2026-10-27-log-removal|Log Removal]]
+- 2026-10-27: [[2026-10-27-agents-config|Agents Config]]
+- 2026-10-27: [[2026-10-27-agent-driven-downloads|Agent-Driven Downloads]]
+- 2026-10-27: [[2026-10-27-mcpackage-bootstrap|MCPackage Bootstrap]]

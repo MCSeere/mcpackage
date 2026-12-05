@@ -1,6 +1,18 @@
 ---
 name: Module Boundaries
 description: Which types each MCPackage module may reference and how the modules depend on each other.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[permission-nodes]]"
+source-paths:
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+updated: 2026-12-05
 ---
 
 # Module Boundaries
