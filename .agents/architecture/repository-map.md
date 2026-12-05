@@ -1,14 +1,22 @@
 ---
 name: Repository Map
 description: Layout, modules, packages, build commands and version carrier of the MCPackage repository.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[module-boundaries]]"
+  - "[[build-and-test]]"
+source-paths:
+  - settings.gradle
+  - platforms/
+  - gradle.properties
+updated: 2026-12-05
 ---
 
 # Repository Map
 
-MCPackage (`MCSeere/mcpackage`) is a plugin package manager for SpigotMC, PaperMC and
-FoliaMC. It searches, version-checks, resolves dependencies for and downloads plugin jars
-from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents
-as an AI tool.
+Modules, packages and key files of the MCPackage plugin package manager. Human pages live in `wiki/`: `commands.md`, `configuration.md`, `ai-tools.md`, `platforms.md`, `installation.md` and `logs/`.
 
 ## Modules
 
@@ -23,7 +31,7 @@ All Java code lives under `io.github.mcseere.mcpackage.{module}`.
 | `platforms:spigotmc`, `platforms:papermc`, `platforms:foliamc` | Per-platform bootstrap and `PlatformSupport`. | No |
 | `platforms:engine` | `MCPackageEnginePlugin`, which detects the server and installs the matching `PlatformSupport`. Its shadow jar is the one universal jar. | No |
 
-Module rules: [Module Boundaries](../../architecture/module-boundaries.md).
+Module rules: [[module-boundaries|Module Boundaries]].
 
 ## Key files
 
@@ -32,23 +40,11 @@ Module rules: [Module Boundaries](../../architecture/module-boundaries.md).
   group, version, Maven Central, the Java 25 toolchain, publishing and Shadow.
 * `platforms/engine/src/main/resources/plugin.yml` and `config.yml` are the descriptors
   shipped in the universal jar. The shadow jar drops the copies from the platform jars.
-* `wiki/` holds the human pages, routed by
-  [Project Wiki Index](../../index/project-wiki-index.md).
 * `.github/workflows/publish.yml` and `release.yml` publish the libraries and the jar.
 
-## Commands
-
-* `./gradlew build` compiles, runs every JUnit 5 test and builds the shadow jar. The
-  engine's `exportJar` runs after it and copies the jar to the root `build/` folder.
-* Set `ENGINE_PLUGIN_JAR_PATH` to a server's `plugins` folder to have `exportJar` also
-  replace the MCPackage jar there.
-* Resolving the convention plugin needs `GITHUB_ACTOR` and `GITHUB_TOKEN`.
+Build and test commands are in [[build-and-test]]; build wiring is in [[gradle-build-rules]].
 
 ## Version
 
 `project-version` in `gradle.properties` is the single version for every module.
 Release notes live under `wiki/logs/{Major}/{Minor}/{Patch}/`.
-
-## Local scratch
-
-`.agents/plans/` is ignored by git. Working plans stay there and are never committed.
