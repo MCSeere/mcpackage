@@ -7,7 +7,7 @@ tags:
 date: 2026-11-13
 status: accepted
 related:
-  - "[[add-config-key]]"
+  - "[Add a Config Key](../skills/add-config-key/SKILL.md)"
   - "[[2026-11-13-disabled-default]]"
 ---
 
@@ -24,7 +24,7 @@ The engine, spigotmc, papermc and foliamc `config.yml` files ship `enable: false
 ## Consequences
 
 - "Nothing happened" is a valid first run until an operator sets `enable: true`.
-- The four `config.yml` copies stay identical ([[add-config-key]]).
+- The four `config.yml` copies stay identical ([Add a Config Key](../skills/add-config-key/SKILL.md)).
 
 ## Evidence
 

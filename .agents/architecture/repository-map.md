@@ -6,7 +6,7 @@ tags:
   - area/architecture
 related:
   - "[[module-boundaries]]"
-  - "[[build-and-test]]"
+  - "[Build and Test MCPackage](../skills/build-and-test/SKILL.md)"
 source-paths:
   - settings.gradle
   - platforms/
@@ -42,7 +42,7 @@ Module rules: [[module-boundaries|Module Boundaries]].
   shipped in the universal jar. The shadow jar drops the copies from the platform jars.
 * `.github/workflows/publish.yml` and `release.yml` publish the libraries and the jar.
 
-Build and test commands are in [[build-and-test]]; build wiring is in [[gradle-build-rules]].
+Build and test commands are in [Build and Test MCPackage](../skills/build-and-test/SKILL.md); build wiring is in [[gradle-build-rules]].
 
 ## Version
 

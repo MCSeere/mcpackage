@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/ci
 related:
-  - "[[publish-release]]"
+  - "[Publish a Release](../skills/publish-release/SKILL.md)"
   - "[[gradle-build-rules]]"
 source-paths:
   - .github/workflows/publish.yml

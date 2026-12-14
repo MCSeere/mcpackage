@@ -5,8 +5,8 @@ tags:
   - agents/domain
   - area/permissions
 related:
-  - "[[add-subcommand]]"
-  - "[[add-tool-operation]]"
+  - "[Add a Subcommand](../skills/add-subcommand/SKILL.md)"
+  - "[Add a Tool Operation](../skills/add-tool-operation/SKILL.md)"
 source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/Permissions.java
   - bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/Permissions.java
@@ -27,5 +27,5 @@ updated: 2026-12-05
   tools need `mcseere.mcpackage.search`; download tools need `mcseere.mcpackage.install`.
 * A tool that names no node gets `mcseere.mcpackage.tool.{tool name}` from
   `PluginTool.getPermission()`. MCAgents 6.9.0 and later filter a player's tools by it.
-* Adding a node is a step of [[add-subcommand|Add a Subcommand]] and
-  [[add-tool-operation|Add a Tool Operation]].
+* Adding a node is a step of [Add a Subcommand](../skills/add-subcommand/SKILL.md) and
+  [Add a Tool Operation](../skills/add-tool-operation/SKILL.md).

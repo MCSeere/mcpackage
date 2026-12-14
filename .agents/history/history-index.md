@@ -3,13 +3,14 @@ name: History Index
 description: Reverse-chronological index of all change records for the mcpackage repository.
 tags:
   - agents/history
-updated: 2026-12-05
+updated: 2026-12-14
 ---
 
 # History Index
 
 ## 2026
 
+- 2026-12-14: [[2026-12-14-convert-skills-to-skill-md|Convert Skills To SKILL.md]]
 - 2026-12-05: [[2026-12-05-update-agent-docs|Update Agent Docs]]
 - 2026-11-14: [[2026-11-14-softdepend-universe|Soft Depend on MCMultiverse and MCRealm]]
 - 2026-11-13: [[2026-11-13-disabled-default|Disabled By Default]]

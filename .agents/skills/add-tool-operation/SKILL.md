@@ -1,13 +1,10 @@
 ---
-name: Add a Tool Operation
+name: add-tool-operation
 description: Steps for adding a new kind of MCAgents tool that every package platform offers, such as a sixth operation next to download and record.
-tags:
-  - agents/skill
-  - area/tools
-related:
-  - "[[permission-nodes]]"
-  - "[[module-boundaries]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/tools
+  related: "permission-nodes module-boundaries"
+  updated: "2026-12-14"
 ---
 
 # Add a Tool Operation
@@ -26,7 +23,7 @@ Adds a kind of MCAgents tool that every package platform offers, such as a sixth
    with `ToolArguments`; the base class checks the node through `ToolAccess`.
 2. **Pick the node.** Reuse `Permissions.SEARCH` for read-only work or `Permissions.INSTALL`
    for work that changes the server. A new node follows step 1 and 2 of
-   [[add-subcommand|Add a Subcommand]]. Node rules:
+   [Add a Subcommand](../add-subcommand/SKILL.md). Node rules:
    [[permission-nodes|Permission Nodes]].
 3. **Reach the server through the port.** When the work needs something the server holds,
    add a method to `PackageToolPort` and implement it in `bukkit/tools/BukkitPackageToolPort`.
@@ -50,4 +47,4 @@ Adds a kind of MCAgents tool that every package platform offers, such as a sixth
 
 ## Related
 
-- [[add-package-platform|Add a Package Platform]]
+- [Add a Package Platform](../add-package-platform/SKILL.md)

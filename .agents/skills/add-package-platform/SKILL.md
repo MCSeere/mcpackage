@@ -1,13 +1,10 @@
 ---
-name: Add a Package Platform
+name: add-package-platform
 description: Steps for adding a new plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from provider to AI tools.
-tags:
-  - agents/skill
-  - area/providers
-related:
-  - "[[package-platforms]]"
-  - "[[module-boundaries]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/providers
+  related: "package-platforms module-boundaries"
+  updated: "2026-12-14"
 ---
 
 # Add a Package Platform
@@ -56,4 +53,4 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
 
 ## Related
 
-- [[add-tool-operation|Add a Tool Operation]]
+- [Add a Tool Operation](../add-tool-operation/SKILL.md)

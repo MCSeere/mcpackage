@@ -55,13 +55,13 @@ updated: 2026-12-05
 
 ## Skills
 
-- [Build and Test MCPackage](.agents/skills/build/build-and-test.md): build, test, jar
-- [Add a Subcommand](.agents/skills/commands/add-subcommand.md): new `/mcpackage` subcommand
-- [Add a Config Key](.agents/skills/config/add-config-key.md): new `config.yml` setting
-- [Add a Package Platform](.agents/skills/providers/add-package-platform.md): new plugin source
-- [Add a Tool Operation](.agents/skills/tools/add-tool-operation.md): new AI tool kind
-- [Publish a Release](.agents/skills/release/publish-release.md): release branch and publishing
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+- [Build and Test MCPackage](.agents/skills/build-and-test/SKILL.md): build, test, jar
+- [Add a Subcommand](.agents/skills/add-subcommand/SKILL.md): new `/mcpackage` subcommand
+- [Add a Config Key](.agents/skills/add-config-key/SKILL.md): new `config.yml` setting
+- [Add a Package Platform](.agents/skills/add-package-platform/SKILL.md): new plugin source
+- [Add a Tool Operation](.agents/skills/add-tool-operation/SKILL.md): new AI tool kind
+- [Publish a Release](.agents/skills/publish-release/SKILL.md): release branch and publishing
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 
 ## State and History
 
@@ -74,4 +74,4 @@ updated: 2026-12-05
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).
