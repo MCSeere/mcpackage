@@ -12,5 +12,5 @@ updated: 2026-12-05
 
 - **Where:** `.github/workflows/`
 - **Symptom:** Only `publish.yml` and `release.yml` exist, so nothing builds or tests a pull request.
-- **Workaround:** Run `./gradlew build` locally ([[build-and-test]]).
+- **Workaround:** Run `./gradlew build` locally ([Build and Test MCPackage](../skills/build-and-test/SKILL.md)).
 - **Evidence:** [[release-workflows]]

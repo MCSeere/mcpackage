@@ -30,7 +30,7 @@ The root build applies the MCEngine convention plugin and the engine module prod
 
 ## Rules and Invariants
 
-- `project-version` is the only version carrier; change it only with the owner's approval ([[publish-release]]).
+- `project-version` is the only version carrier; change it only with the owner's approval ([Publish a Release](../skills/publish-release/SKILL.md)).
 - `bukkit` and the platform modules take their sibling modules `compileOnly`; only `platforms:engine` bundles them with `implementation` ([[module-boundaries]]).
 - `api`, `common` and `bukkit` publish as `mcpackage-api`, `mcpackage-common` and `mcpackage-bukkit`. `tools` and the platform modules never publish.
 - Resolving the convention plugin needs `GITHUB_ACTOR` and `GITHUB_TOKEN` in the environment. Never write their values into a file.

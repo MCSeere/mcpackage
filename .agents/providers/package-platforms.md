@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/providers
 related:
-  - "[[add-package-platform]]"
+  - "[Add a Package Platform](../skills/add-package-platform/SKILL.md)"
   - "[[module-boundaries]]"
 source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/model/PlatformType.java
@@ -39,4 +39,4 @@ MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` c
 
 - Modrinth's latest version is taken from `release` versions only, never beta or alpha ([[0005-take-only-modrinth-release-versions]]).
 - A token is never logged or shown.
-- Adding a platform follows [[add-package-platform]].
+- Adding a platform follows [Add a Package Platform](../skills/add-package-platform/SKILL.md).
