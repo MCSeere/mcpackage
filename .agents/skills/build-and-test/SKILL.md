@@ -1,13 +1,10 @@
 ---
-name: Build and Test MCPackage
+name: build-and-test
 description: Build every module, run the JUnit tests and build the universal jar with the committed Gradle wrapper. Use before reporting any code change complete.
-tags:
-  - agents/skill
-  - area/build
-related:
-  - "[[gradle-build-rules]]"
-  - "[[repository-map]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/build
+  related: "gradle-build-rules repository-map"
+  updated: "2026-12-14"
 ---
 
 # Build and Test MCPackage

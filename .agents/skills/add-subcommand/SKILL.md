@@ -1,12 +1,10 @@
 ---
-name: Add a Subcommand
+name: add-subcommand
 description: Steps for adding a new /mcpackage subcommand with its own permission node, registration and documentation.
-tags:
-  - agents/skill
-  - area/commands
-related:
-  - "[[permission-nodes]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/commands
+  related: "permission-nodes"
+  updated: "2026-12-14"
 ---
 
 # Add a Subcommand
@@ -47,4 +45,4 @@ Adds a `/mcpackage` subcommand that is gated by its own permission node and list
 
 ## Related
 
-- [[add-config-key|Add a Config Key]]
+- [Add a Config Key](../add-config-key/SKILL.md)

@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the agent docs of mcpackage are organized and how to keep them current after every task. Use at the start and end of any task that changes this repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[project-status]]"
-  - "[[open-work]]"
-  - "[[history-index]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "project-status open-work history-index"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs

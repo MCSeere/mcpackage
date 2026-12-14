@@ -1,12 +1,10 @@
 ---
-name: Add a Config Key
+name: add-config-key
 description: Steps for adding a new config.yml setting to MCPackage and reading it into PackageConfig.
-tags:
-  - agents/skill
-  - area/config
-related:
-  - "[[repository-map]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/config
+  related: "repository-map"
+  updated: "2026-12-14"
 ---
 
 # Add a Config Key
@@ -41,4 +39,4 @@ Adds a `config.yml` setting and reads it into `PackageConfig`.
 
 ## Related
 
-- [[add-subcommand|Add a Subcommand]]
+- [Add a Subcommand](../add-subcommand/SKILL.md)

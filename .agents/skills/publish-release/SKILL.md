@@ -1,13 +1,10 @@
 ---
-name: Publish a Release
+name: publish-release
 description: Publish the api, common and bukkit modules and create the GitHub release through a release branch. Use only when the owner approves a release.
-tags:
-  - agents/skill
-  - area/release
-related:
-  - "[[release-workflows]]"
-  - "[[gradle-build-rules]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/release
+  related: "release-workflows gradle-build-rules"
+  updated: "2026-12-14"
 ---
 
 # Publish a Release
@@ -21,7 +18,7 @@ Publishes the library modules and tags the version when a `release/{version}` pu
 ## Prerequisites
 
 - Owner approval for the version change.
-- A green `./gradlew build` ([[build-and-test]]).
+- A green `./gradlew build` ([Build and Test MCPackage](../build-and-test/SKILL.md)).
 
 ## Steps
 
