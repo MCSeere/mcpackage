@@ -29,7 +29,7 @@ Keeps `AGENTS.md` and `.agents/**` accurate whenever this repository changes.
 | `.agents/permissions/` | Permission node rules. |
 | `.agents/providers/` | The package platforms and their providers. |
 | `.agents/build/`, `.agents/ci/` | Gradle build rules and the release workflows. |
-| `.agents/skills/` | Procedures: `agent-docs/`, `build/`, `commands/`, `config/`, `providers/`, `release/`, `tools/`. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |
