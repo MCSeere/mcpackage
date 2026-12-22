@@ -82,7 +82,7 @@ public final class MCPackagePlugin extends JavaPlugin {
         Path uninstallFolder = data.resolve(MCPackageRuntime.UNINSTALL_FOLDER);
         Path plugins = data.getParent();
         Logger logger = getLogger();
-        UpdateFolderSwap.preload();
+        UpdateFolderSwap.preload(getFile().toPath());
         UpdateFolderSwap.removeUninstalled(uninstallFolder, plugins, logger);
         UpdateFolderSwap.apply(updateFolder, plugins, logger);
         // One hook per JVM, even across /reload, where this class is loaded again.
