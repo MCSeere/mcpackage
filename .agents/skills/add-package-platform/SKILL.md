@@ -4,7 +4,7 @@ description: Steps for adding a new plugin source next to GitHub, GitLab, Modrin
 metadata:
   tags: agents/skill area/providers
   related: "package-platforms module-boundaries"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Package Platform
@@ -29,8 +29,8 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
    Module limits: [[module-boundaries|Module Boundaries]].
 3. **Register the provider.** Add a `case` for the new constant to the switch in
    `ProviderRegistry.create`; the switch is exhaustive, so the build fails until it is there.
-4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`, `token`) to all four
-   `platforms/*/src/main/resources/config.yml` copies, which are identical.
+4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`, `token`) to
+   `platforms/engine/src/main/resources/config.yml`.
 5. **Add the tools.** Create `tools/{id}/` with `{Prefix}DiscoveryTool`, `CheckVersionTool`,
    `DependencyTool`, `DownloadTool` and `RecordTool`, each extending the matching
    `Abstract*Tool` and passing the platform and its project hint, plus a `package-info.java`.
@@ -40,8 +40,8 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
 7. **Document it.** Add the platform to `wiki/platforms.md`, its tokens to
    `wiki/configuration.md`, the new tool count and names to `wiki/ai-tools.md`, the
    `{platform}` list in `wiki/commands.md`, the platform lists and tool counts in
-   `PackageTools`, in the `commands.mcpackage` description and `softdepend` comment of the four
-   `plugin.yml` files, and in `README.md`.
+   `PackageTools`, in the `commands.mcpackage` description and `softdepend` comment of
+   `plugin.yml`, and in `README.md`.
 
 ## Verification
 

@@ -23,10 +23,10 @@ The root `build.gradle` applies only `io.github.mcengine.build-logic`, which sup
 
 ## Consequences
 
-- Builds need `GITHUB_ACTOR` and `GITHUB_TOKEN` to resolve the plugin.
+- The plugin comes from the Gradle Plugin Portal since 0.3.0.
 - Published coordinates did not change.
 
 ## Evidence
 
 - `build.gradle`, `settings.gradle`
-- [[2026-11-08-gradle-plugin-adoption]]
+- [[2026-11-08-gradle-plugin-adoption]], [[2026-12-22-optimize-plugin]]

@@ -28,8 +28,7 @@ updated: 2026-12-05
 | `common/` | Platform providers, HTTP, JSON, descriptors, services, state stores. Published. |
 | `tools/` | AI tools per platform and the reflective MCAgents adapter. Bundled, not published. |
 | `bukkit/` | Shared server core: commands, config, MCAgents bridge, reports, update swap. Published. |
-| `platforms/spigotmc/`, `platforms/papermc/`, `platforms/foliamc/` | Per-platform bootstrap. |
-| `platforms/engine/` | Universal entry point and the shipped jar. |
+| `platforms/engine/` | Universal entry point, `plugin.yml`, `config.yml` and the shipped jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/` | Human documentation and release logs. |
 

@@ -26,9 +26,7 @@ to Spigot.
 ./gradlew build
 ```
 
-The universal jar is `platforms/engine/build/libs/MCPackage-{version}.jar`; it is also
-copied to `build/`. Set `ENGINE_PLUGIN_JAR_PATH` to a test server's `plugins` folder and
-the build replaces the jar there too.
+The universal jar is `platforms/engine/build/libs/MCPackage-{version}.jar`.
 
 | Module | Holds |
 |---|---|
@@ -36,5 +34,4 @@ the build replaces the jar there too.
 | `common` | The five providers, HTTP and JSON, the state files, the search, install and update services. |
 | `tools` | The twenty-five MCAgents tools and the reflective adapter. |
 | `bukkit` | The shared plugin bootstrap, `/package`, the MCAgents bridge. |
-| `platforms/{spigotmc,papermc,foliamc}` | Each server's scheduling support and entry point. |
-| `platforms/engine` | The universal entry point; shades every module into one jar. |
+| `platforms/engine` | The universal entry point, `plugin.yml` and `config.yml`; shades every module into one jar. |

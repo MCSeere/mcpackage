@@ -1,33 +1,4 @@
-plugins {
-    id 'java-library'
-}
-
-repositories {
-    mavenCentral()
-}
-
-// Pure Java: the AI tools MCPackage registers with MCAgents, written against a
-// local mirror of MCAgents' AITool contract and exposed to it through a
-// reflective proxy. No Bukkit, Paper, Spigot, Folia or MCAgents type may appear
-// here; the server side supplies what the tools need through PackageToolPort.
+// Pure Java: no server or MCAgents type may appear here.
 dependencies {
-    compileOnly project(':api')
     compileOnly project(':common')
-
-    testImplementation project(':api')
-    testImplementation project(':common')
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
-
-test {
-    useJUnitPlatform()
-}
-
-base {
-    archivesName = 'mcpackage-tools'
-}
-
-// This module is NOT published: it is bundled into the universal jar, so it
-// carries no maven-publish plugin and no publication.

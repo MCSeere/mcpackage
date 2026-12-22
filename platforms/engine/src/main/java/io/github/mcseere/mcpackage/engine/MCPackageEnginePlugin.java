@@ -1,10 +1,8 @@
 package io.github.mcseere.mcpackage.engine;
 
 import io.github.mcseere.mcpackage.bukkit.AbstractMCPackagePlugin;
+import io.github.mcseere.mcpackage.bukkit.platform.BukkitPlatformSupport;
 import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
-import io.github.mcseere.mcpackage.foliamc.FoliaPlatformSupport;
-import io.github.mcseere.mcpackage.papermc.PaperPlatformSupport;
-import io.github.mcseere.mcpackage.spigotmc.SpigotPlatformSupport;
 
 /**
  * Universal entry point.
@@ -14,10 +12,6 @@ import io.github.mcseere.mcpackage.spigotmc.SpigotPlatformSupport;
  * installed, so one artifact behaves correctly everywhere and an operator no
  * longer has to match a download to their server. Everything else is inherited
  * from {@link AbstractMCPackagePlugin}.</p>
- *
- * <p>This module carries no platform logic of its own. It bundles the three
- * platform modules and picks between them, which is why adding it costs one
- * class rather than a fourth copy of the bootstrap.</p>
  */
 public class MCPackageEnginePlugin extends AbstractMCPackagePlugin {
 
@@ -54,11 +48,11 @@ public class MCPackageEnginePlugin extends AbstractMCPackagePlugin {
             }
             case PAPER -> {
                 getLogger().info("Detected Paper server. Installing the Paper support.");
-                yield new PaperPlatformSupport();
+                yield new BukkitPlatformSupport("Paper");
             }
             case SPIGOT -> {
                 getLogger().info("Detected Spigot server. Installing the Spigot support.");
-                yield new SpigotPlatformSupport();
+                yield new BukkitPlatformSupport("Spigot");
             }
         };
     }

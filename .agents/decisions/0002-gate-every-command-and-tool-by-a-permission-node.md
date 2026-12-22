@@ -23,7 +23,7 @@ Every node starts with `mcseere.mcpackage.`, is named once in `api/Permissions` 
 
 ## Consequences
 
-- A new subcommand or tool declares its node in all four `plugin.yml` files; `PermissionDeclarationsTest` fails otherwise.
+- A new subcommand or tool declares its node in `plugin.yml`; `PermissionDeclarationsTest` fails otherwise.
 
 ## Evidence
 
