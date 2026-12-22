@@ -97,7 +97,7 @@ class ServiceTest {
     void installPlacesRecordsAndChecksDependencies(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK);
+                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
         assertTrue(report.success(), report.message());
         assertTrue(Files.exists(root.resolve("plugins/Econ.jar")));
@@ -134,7 +134,7 @@ class ServiceTest {
         Files.write(plugins.resolve("Econ.jar"), FakeTransport.jar("name: Econ\nversion: 0.9\n"));
         store.record(new InstalledPackage(PlatformType.GITHUB, "Owner/econ", "v0.9", "0.9", "Econ.jar", "then"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, plugins,
-                root.resolve("staging"), CLOCK);
+                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
 
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
 
@@ -154,7 +154,7 @@ class ServiceTest {
         Files.write(plugins.resolve("econ-old.jar"), FakeTransport.jar("name: ECON\n"));
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, plugins,
-                root.resolve("staging"), CLOCK);
+                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
 
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
 
@@ -207,7 +207,7 @@ class ServiceTest {
     void installFetchesTheNamedFileOrSaysWhichExist(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK);
+                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
         InstallReport wrong = install.install(PlatformType.MODRINTH, "econ", "1.0", "missing.jar", false, name -> false).join();
         assertFalse(wrong.success());
         assertTrue(wrong.message().contains("econ-1.0.jar"), wrong.message());
@@ -263,7 +263,8 @@ class ServiceTest {
                         + "{\"filename\": \"chat-spigot.jar\", \"url\": \"https://cdn/chat-spigot.jar\"},"
                         + " {\"filename\": \"chat-paper.jar\", \"url\": \"https://cdn/chat-paper.jar\"}]}]");
         ScriptedSelector ai = new ScriptedSelector(choice -> "econ-folia-2.0.jar");
-        UpdateService update = new UpdateService(modrinthOnly(http), store, root.resolve("update"), CLOCK, ai);
+        UpdateService update = new UpdateService(modrinthOnly(http), store, root.resolve("plugins"),
+                root.resolve("update"), CLOCK, ai);
 
         UpdateReport check = update.update(false).join();
         assertEquals(1, check.count(UpdateReport.Status.AVAILABLE));
@@ -290,7 +291,8 @@ class ServiceTest {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ.jar", "x"));
         store.record(new InstalledPackage(PlatformType.GITHUB, "acme/x", "v1", "v1", "X.jar", "x"));
-        UpdateService update = new UpdateService(modrinthOnly(modrinth("1.1")), store, root.resolve("update"), CLOCK);
+        UpdateService update = new UpdateService(modrinthOnly(modrinth("1.1")), store, root.resolve("plugins"),
+                root.resolve("update"), CLOCK, FileSelector.none("no AI"));
 
         UpdateReport check = update.update(false).join();
         assertEquals(1, check.count(UpdateReport.Status.AVAILABLE));
