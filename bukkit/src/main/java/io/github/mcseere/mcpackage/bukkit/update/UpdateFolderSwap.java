@@ -33,7 +33,7 @@ import java.util.logging.Logger;
  * by the time any {@code onLoad()} runs, so either way a swapped jar runs from
  * the next start. Only {@code java.nio} and the descriptor reader are used, and
  * no lambdas, so the shutdown hook needs no class the plugin's class loader
- * would have to load after it was closed; {@link #preload()} loads the rest
+ * would have to load after it was closed; {@link #preload} loads the rest
  * up front.</p>
  *
  * <p>The same passes delete the jars {@code /package uninstall} marked in
@@ -50,10 +50,12 @@ public final class UpdateFolderSwap {
     /**
      * Loads every class a later swap needs, so a swap run from a shutdown
      * hook after the plugin's class loader was closed still works.
+     *
+     * @param pluginJar MCPackage's own jar. A jar with a descriptor has to be read, or the
+     *                  classes that parse one stay unloaded.
      */
-    public static void preload() {
-        JarDescriptorReader.name(Path.of("mcpackage-preload-missing.jar"));
-        JarDescriptorReader.version(Path.of("mcpackage-preload-missing.jar"));
+    public static void preload(Path pluginJar) {
+        JarDescriptorReader.name(pluginJar);
         isJar(Path.of("x.jar"));
         removeUninstalled(Path.of("mcpackage-preload-missing"), Path.of("mcpackage-preload-missing"), null);
     }

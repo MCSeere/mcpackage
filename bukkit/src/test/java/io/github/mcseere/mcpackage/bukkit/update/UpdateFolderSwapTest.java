@@ -6,6 +6,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,7 +64,6 @@ class UpdateFolderSwapTest {
     @Test
     void doesNothingWithoutAnUpdateFolder(@TempDir Path root) {
         assertTrue(UpdateFolderSwap.apply(root.resolve("missing"), root, LOGGER).isEmpty());
-        UpdateFolderSwap.preload();
     }
 
     @Test
@@ -83,5 +84,26 @@ class UpdateFolderSwapTest {
             assertEquals(0, left.count());
         }
         assertTrue(UpdateFolderSwap.removeUninstalled(root.resolve("missing"), plugins, LOGGER).isEmpty());
+    }
+
+    @Test
+    void appliesUpdatesAfterThePluginsClassLoaderIsClosed(@TempDir Path root) throws Exception {
+        Path plugins = Files.createDirectories(root.resolve("plugins"));
+        Path update = Files.createDirectories(plugins.resolve("MCPackage/update"));
+        Path own = Files.write(plugins.resolve("MCPackage-1.0.jar"), jar("name: MCPackage\nversion: 1.0\n"));
+
+        URL[] classes = {UpdateFolderSwap.class.getProtectionDomain().getCodeSource().getLocation(),
+                JarDescriptorReader.class.getProtectionDomain().getCodeSource().getLocation()};
+        Class<?> swap;
+        try (URLClassLoader loader = new URLClassLoader(classes, ClassLoader.getPlatformClassLoader())) {
+            swap = loader.loadClass(UpdateFolderSwap.class.getName());
+            swap.getMethod("preload", Path.class).invoke(null, own);
+        }
+        Files.write(update.resolve("MCPackage.jar"), jar("name: MCPackage\nversion: 2.0\n"));
+
+        swap.getMethod("apply", Path.class, Path.class, Logger.class).invoke(null, update, plugins, LOGGER);
+
+        assertFalse(Files.exists(own), "the running version's jar is removed");
+        assertEquals("2.0", JarDescriptorReader.version(plugins.resolve("MCPackage.jar")).orElseThrow());
     }
 }
