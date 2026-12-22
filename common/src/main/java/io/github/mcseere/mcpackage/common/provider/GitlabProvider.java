@@ -1,14 +1,11 @@
 package io.github.mcseere.mcpackage.common.provider;
 
-import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
 import io.github.mcseere.mcpackage.api.model.PackageFile;
 import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
-import io.github.mcseere.mcpackage.common.descriptor.PluginDescriptorParser;
-import io.github.mcseere.mcpackage.common.descriptor.ReadmeDependencyParser;
 import io.github.mcseere.mcpackage.common.http.HttpCall;
 import io.github.mcseere.mcpackage.common.http.HttpTransport;
 import io.github.mcseere.mcpackage.common.json.JsonNode;
@@ -19,11 +16,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.encode;
-import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.firstPresent;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
 
@@ -37,12 +32,6 @@ import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
  * {@code /releases/{tag}/downloads/{asset_path}} when the link has one.</p>
  */
 public final class GitlabProvider extends AbstractHttpProvider {
-
-    /**
-     * Where a repository's descriptor is looked for, in order.
-     */
-    private static final List<String> DESCRIPTOR_PATHS = List.of(
-            "src/main/resources/paper-plugin.yml", "src/main/resources/plugin.yml", "paper-plugin.yml", "plugin.yml");
 
     /**
      * The marker before an asset path in a release link's direct URL.
@@ -111,17 +100,8 @@ public final class GitlabProvider extends AbstractHttpProvider {
         return resolve(projectId, version).thenCompose(resolved -> {
             String base = "/projects/" + encode(resolved.projectId()) + "/repository/files/";
             String ref = "?ref=" + encode(resolved.versionId());
-            List<Supplier<CompletableFuture<Optional<List<PackageDependency>>>>> lookups = new ArrayList<>();
-            for (String path : DESCRIPTOR_PATHS) {
-                lookups.add(() -> raw(base + encode(path) + "/raw" + ref, path)
-                        .thenApply(text -> text.map(PluginDescriptorParser::parse)));
-            }
-            if (resolved.jar().isPresent()) {
-                lookups.add(() -> dependenciesFromJar(resolved).thenApply(Optional::of));
-            }
-            lookups.add(() -> raw(base + encode("README.md") + "/raw" + ref, "a README")
-                    .thenApply(text -> text.map(ReadmeDependencyParser::parse)));
-            return firstPresent(lookups).thenApply(found -> found.orElse(List.of()));
+            return repositoryDependencies(resolved, path -> raw(base + encode(path) + "/raw" + ref, path),
+                    () -> raw(base + encode("README.md") + "/raw" + ref, "a README"));
         });
     }
 

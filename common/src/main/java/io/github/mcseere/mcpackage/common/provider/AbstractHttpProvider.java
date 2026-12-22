@@ -10,13 +10,17 @@ import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.descriptor.PluginDescriptorParser;
+import io.github.mcseere.mcpackage.common.descriptor.ReadmeDependencyParser;
 import io.github.mcseere.mcpackage.common.http.HttpTransport;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * What every HTTP-backed provider shares: the settings, the download flow and
@@ -30,6 +34,12 @@ import java.util.concurrent.CompletableFuture;
  * {@link java.util.concurrent.CompletionException}), never a raw I/O error.</p>
  */
 public abstract class AbstractHttpProvider implements IPlatformProvider {
+
+    /**
+     * Where a repository's descriptor is looked for, in order.
+     */
+    private static final List<String> DESCRIPTOR_PATHS = List.of(
+            "src/main/resources/paper-plugin.yml", "src/main/resources/plugin.yml", "paper-plugin.yml", "plugin.yml");
 
     /**
      * The platform served.
@@ -148,6 +158,28 @@ public abstract class AbstractHttpProvider implements IPlatformProvider {
             return new DownloadResult(this.platform, resolved.projectId(), resolved.versionId(), resolved.version(),
                     written, jar.bytes().length);
         }));
+    }
+
+    /**
+     * Reads dependencies from a source repository: its descriptor at the
+     * version's tag, then the version's own jar, then the README.
+     *
+     * @param version The version.
+     * @param file    Reads one repository file at that tag; empty when it does not exist.
+     * @param readme  Reads the README at that tag; empty when there is none.
+     * @return A future completing with what the first of them found declares.
+     */
+    protected final CompletableFuture<List<PackageDependency>> repositoryDependencies(PackageVersion version,
+            Function<String, CompletableFuture<Optional<String>>> file, Supplier<CompletableFuture<Optional<String>>> readme) {
+        List<Supplier<CompletableFuture<Optional<List<PackageDependency>>>>> lookups = new ArrayList<>();
+        for (String path : DESCRIPTOR_PATHS) {
+            lookups.add(() -> file.apply(path).thenApply(text -> text.map(PluginDescriptorParser::parse)));
+        }
+        if (version.jar().isPresent()) {
+            lookups.add(() -> dependenciesFromJar(version).thenApply(Optional::of));
+        }
+        lookups.add(() -> readme.get().thenApply(text -> text.map(ReadmeDependencyParser::parse)));
+        return ProviderCalls.firstPresent(lookups).thenApply(found -> found.orElse(List.of()));
     }
 
     /**
