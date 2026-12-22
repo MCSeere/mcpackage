@@ -20,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
  * recorded is replaced rather than added again, so recording twice never
  * duplicates an entry. The jar must already be in the plugins folder.</p>
  */
-public abstract class AbstractRecordTool extends AbstractPlatformTool {
+final class RecordTool extends PlatformTool {
 
     /**
      * Builds the tool.
@@ -29,17 +29,17 @@ public abstract class AbstractRecordTool extends AbstractPlatformTool {
      * @param platform    The platform whose state file is written.
      * @param projectHint How the platform addresses a project.
      */
-    protected AbstractRecordTool(PackageToolPort port, PlatformType platform, String projectHint) {
+    RecordTool(PackageToolPort port, PlatformType platform, String projectHint) {
         super(port, platform, projectHint);
     }
 
     @Override
-    protected final String operation() {
+    protected String operation() {
         return "record";
     }
 
     @Override
-    protected final String permission() {
+    protected String permission() {
         return Permissions.INSTALL;
     }
 
@@ -62,7 +62,7 @@ public abstract class AbstractRecordTool extends AbstractPlatformTool {
     }
 
     @Override
-    protected final CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
+    protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String project = ToolArguments.required(arguments, "project");
         String version = ToolArguments.required(arguments, "version");
         String fileName = ToolArguments.required(arguments, "file_name");

@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
  * Discovery: searches one platform for plugins. Read-only, and needs
  * {@value Permissions#SEARCH}.
  */
-public abstract class AbstractDiscoveryTool extends AbstractPlatformTool {
+final class DiscoveryTool extends PlatformTool {
 
     /**
      * The most results one call returns.
@@ -32,18 +32,18 @@ public abstract class AbstractDiscoveryTool extends AbstractPlatformTool {
      * @param projectHint How the platform addresses a project.
      * @param queryHint   What the query means on this platform.
      */
-    protected AbstractDiscoveryTool(PackageToolPort port, PlatformType platform, String projectHint, String queryHint) {
+    DiscoveryTool(PackageToolPort port, PlatformType platform, String projectHint, String queryHint) {
         super(port, platform, projectHint);
         this.queryHint = queryHint;
     }
 
     @Override
-    protected final String operation() {
+    protected String operation() {
         return "discovery";
     }
 
     @Override
-    protected final String permission() {
+    protected String permission() {
         return Permissions.SEARCH;
     }
 
@@ -63,7 +63,7 @@ public abstract class AbstractDiscoveryTool extends AbstractPlatformTool {
     }
 
     @Override
-    protected final CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
+    protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String query = ToolArguments.required(arguments, "query");
         int limit = ToolArguments.count(arguments, "limit", 10, MAX_RESULTS);
         return provider().search(query, limit).thenApply(found -> format(query, found));

@@ -7,16 +7,14 @@ is registered and the commands keep working.
 
 | Class | Tool name | Permission |
 |---|---|---|
-| `{Prefix}DiscoveryTool` | `mcpackage_{platform}_discovery` | `mcseere.mcpackage.search` |
-| `{Prefix}CheckVersionTool` | `mcpackage_{platform}_check_version` | `mcseere.mcpackage.search` |
-| `{Prefix}DependencyTool` | `mcpackage_{platform}_dependency` | `mcseere.mcpackage.search` |
-| `{Prefix}DownloadTool` | `mcpackage_{platform}_download` | `mcseere.mcpackage.install` |
-| `{Prefix}RecordTool` | `mcpackage_{platform}_record` | `mcseere.mcpackage.install` |
+| `DiscoveryTool` | `mcpackage_{platform}_discovery` | `mcseere.mcpackage.search` |
+| `CheckVersionTool` | `mcpackage_{platform}_check_version` | `mcseere.mcpackage.search` |
+| `DependencyTool` | `mcpackage_{platform}_dependency` | `mcseere.mcpackage.search` |
+| `DownloadTool` | `mcpackage_{platform}_download` | `mcseere.mcpackage.install` |
+| `RecordTool` | `mcpackage_{platform}_record` | `mcseere.mcpackage.install` |
 
-`{Prefix}` is `Github`, `Gitlab`, `Modrinth`, `Hangar` or `SpigotMC`; `{platform}` is
-the lowercase id. Each platform's classes live in its own package,
-`io.github.mcseere.mcpackage.tools.{platform}`; the shared bases and helpers stay in
-`io.github.mcseere.mcpackage.tools`. Arguments:
+`{platform}` is `github`, `gitlab`, `modrinth`, `hangar` or `spigotmc`. The classes live in
+`io.github.mcseere.mcpackage.tools`, one per operation, and are built once per platform. Arguments:
 
 | Operation | Arguments |
 |---|---|

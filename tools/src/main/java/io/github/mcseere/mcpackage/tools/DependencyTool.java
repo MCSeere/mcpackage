@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
  * platform depends on, and which of them this server lacks. Read-only, and
  * needs {@value Permissions#SEARCH}.
  */
-public abstract class AbstractDependencyTool extends AbstractPlatformTool {
+final class DependencyTool extends PlatformTool {
 
     /**
      * Where the platform's dependencies come from, for the AI.
@@ -30,18 +30,18 @@ public abstract class AbstractDependencyTool extends AbstractPlatformTool {
      * @param projectHint How the platform addresses a project.
      * @param source      Where the platform's dependencies come from.
      */
-    protected AbstractDependencyTool(PackageToolPort port, PlatformType platform, String projectHint, String source) {
+    DependencyTool(PackageToolPort port, PlatformType platform, String projectHint, String source) {
         super(port, platform, projectHint);
         this.source = source;
     }
 
     @Override
-    protected final String operation() {
+    protected String operation() {
         return "dependency";
     }
 
     @Override
-    protected final String permission() {
+    protected String permission() {
         return Permissions.SEARCH;
     }
 
@@ -58,7 +58,7 @@ public abstract class AbstractDependencyTool extends AbstractPlatformTool {
     }
 
     @Override
-    protected final CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
+    protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String project = ToolArguments.required(arguments, "project");
         String version = ToolArguments.optional(arguments, "version");
         return provider().dependencies(project, version).thenApply(found -> format(project, found));

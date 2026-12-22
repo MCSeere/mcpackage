@@ -10,7 +10,7 @@ related:
 source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/Permissions.java
   - bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/Permissions.java
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Permission Nodes
@@ -18,7 +18,7 @@ updated: 2026-12-05
 * Every node starts with `mcseere.mcpackage.` and is named once in
   `io.github.mcseere.mcpackage.api.Permissions`. `mcseere.mcpackage.*` grants them all.
 * Subcommands check their node first through `bukkit.Permissions.check`. Tools check it
-  through `ToolAccess` in `AbstractPlatformTool`.
+  through `ToolAccess` in `PlatformTool`.
 * Every `/mcpackage` subcommand (alias `/package`) needs its own node. Each subcommand node
   grants `mcseere.mcpackage.command` as a child, so a sender holding none never sees the
   command.

@@ -13,11 +13,10 @@ import java.util.concurrent.CompletableFuture;
  * What every MCPackage tool shares: the port, the platform it serves, its
  * name, its category, and the guarded execution.
  *
- * <p>The four operation bases below it each own one kind of work; a concrete
- * {@code {Prefix}{Work}Tool} only names its platform and how that platform
- * addresses a project.</p>
+ * <p>Each subclass owns one kind of work and serves whichever platform it is
+ * built for.</p>
  */
-public abstract class AbstractPlatformTool implements PluginTool {
+abstract class PlatformTool implements PluginTool {
 
     /**
      * The server side the tool reads from.
@@ -41,7 +40,7 @@ public abstract class AbstractPlatformTool implements PluginTool {
      * @param platform    The platform the tool serves.
      * @param projectHint How the platform addresses a project, for the AI.
      */
-    protected AbstractPlatformTool(PackageToolPort port, PlatformType platform, String projectHint) {
+    PlatformTool(PackageToolPort port, PlatformType platform, String projectHint) {
         this.port = port;
         this.platform = platform;
         this.projectHint = projectHint;

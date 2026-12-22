@@ -13,14 +13,14 @@ import java.util.concurrent.CompletableFuture;
  * It changes the server, so it needs {@value Permissions#INSTALL}.
  *
  * <p>It does not write the state file: the answer names the values to pass to
- * the platform's record tool ({@link AbstractRecordTool}), which does, so the
+ * the platform's record tool ({@link RecordTool}), which does, so the
  * two tools never record one install twice.</p>
  *
  * <p>The jar is never loaded: it starts on the next restart. A project already
  * installed by MCPackage, or a jar whose file name is already taken, is refused,
  * so the tool cannot overwrite a running plugin.</p>
  */
-public abstract class AbstractDownloadTool extends AbstractPlatformTool {
+final class DownloadTool extends PlatformTool {
 
     /**
      * Builds the tool.
@@ -29,17 +29,17 @@ public abstract class AbstractDownloadTool extends AbstractPlatformTool {
      * @param platform    The platform downloaded from.
      * @param projectHint How the platform addresses a project.
      */
-    protected AbstractDownloadTool(PackageToolPort port, PlatformType platform, String projectHint) {
+    DownloadTool(PackageToolPort port, PlatformType platform, String projectHint) {
         super(port, platform, projectHint);
     }
 
     @Override
-    protected final String operation() {
+    protected String operation() {
         return "download";
     }
 
     @Override
-    protected final String permission() {
+    protected String permission() {
         return Permissions.INSTALL;
     }
 
@@ -60,7 +60,7 @@ public abstract class AbstractDownloadTool extends AbstractPlatformTool {
     }
 
     @Override
-    protected final CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
+    protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String project = ToolArguments.required(arguments, "project");
         String version = ToolArguments.optional(arguments, "version");
         String targetFile = ToolArguments.required(arguments, "target_file");

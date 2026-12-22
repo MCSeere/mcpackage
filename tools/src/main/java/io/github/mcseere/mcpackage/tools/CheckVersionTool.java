@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
  * {@code target_file} to download, and compares it with what MCPackage
  * installed. Read-only, and needs {@value Permissions#SEARCH}.
  */
-public abstract class AbstractCheckVersionTool extends AbstractPlatformTool {
+final class CheckVersionTool extends PlatformTool {
 
     /**
      * Builds the tool.
@@ -26,17 +26,17 @@ public abstract class AbstractCheckVersionTool extends AbstractPlatformTool {
      * @param platform    The platform checked.
      * @param projectHint How the platform addresses a project.
      */
-    protected AbstractCheckVersionTool(PackageToolPort port, PlatformType platform, String projectHint) {
+    CheckVersionTool(PackageToolPort port, PlatformType platform, String projectHint) {
         super(port, platform, projectHint);
     }
 
     @Override
-    protected final String operation() {
+    protected String operation() {
         return "check_version";
     }
 
     @Override
-    protected final String permission() {
+    protected String permission() {
         return Permissions.SEARCH;
     }
 
@@ -54,7 +54,7 @@ public abstract class AbstractCheckVersionTool extends AbstractPlatformTool {
     }
 
     @Override
-    protected final CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
+    protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String project = ToolArguments.required(arguments, "project");
         String version = ToolArguments.optional(arguments, "version");
         CompletableFuture<PackageVersion> lookup = version.isEmpty()

@@ -134,11 +134,8 @@ class PackageToolsTest {
         assertEquals(25, tools.stream().map(PluginTool::getName).distinct().count());
         for (PluginTool t : tools) {
             assertTrue(t.getName().matches("mcpackage_(github|gitlab|modrinth|hangar|spigotmc)_(discovery|check_version|dependency|download|record)"), t.getName());
-            String platform = t.getName().split("_")[1];
-            assertTrue(t.getClass().getPackageName().endsWith(".tools." + platform), t.getClass().getName());
             assertEquals(List.of(PackageTools.CATEGORY_ID), t.getCategories());
             assertTrue(t.getParametersJsonSchema().startsWith("{\"type\": \"object\""));
-            assertTrue(t.getClass().getSimpleName().endsWith("Tool"));
             assertEquals(t.getName().endsWith("_download"), t.getParametersJsonSchema().contains("\"required\": [\"project\", \"target_file\"]"));
         }
     }

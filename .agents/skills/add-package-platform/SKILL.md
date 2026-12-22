@@ -31,12 +31,12 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
    `ProviderRegistry.create`; the switch is exhaustive, so the build fails until it is there.
 4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`, `token`) to
    `platforms/engine/src/main/resources/config.yml`.
-5. **Add the tools.** Create `tools/{id}/` with `{Prefix}DiscoveryTool`, `CheckVersionTool`,
-   `DependencyTool`, `DownloadTool` and `RecordTool`, each extending the matching
-   `Abstract*Tool` and passing the platform and its project hint, plus a `package-info.java`.
-   Add all five to `PackageTools.all`.
+5. **Add the tools.** Add a `Hints` row to `PackageTools.PLATFORMS`: how the platform
+   addresses a project, what a search query means and where dependencies come from. The five
+   tools follow from it.
 6. **Test.** Add the provider's cases to `common` `ProviderTest` against a fake
-   `HttpTransport` (`FakeTransport`), and raise the tool count in `PackageToolsTest`.
+   `HttpTransport` (`FakeTransport`), raise the tool count in `PackageToolsTest`, and
+   add the new tools to `tools/src/test/resources/tool-contract.txt`.
 7. **Document it.** Add the platform to `wiki/platforms.md`, its tokens to
    `wiki/configuration.md`, the new tool count and names to `wiki/ai-tools.md`, the
    `{platform}` list in `wiki/commands.md`, the platform lists and tool counts in
