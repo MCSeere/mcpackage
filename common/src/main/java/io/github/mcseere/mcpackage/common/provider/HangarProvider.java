@@ -30,9 +30,7 @@ import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
  *
  * <p>A project is {@code author/slug}. The newest version is the first Hangar
  * lists, its jar is the {@code PAPER} download, and its dependencies are the
- * version's {@code pluginDependencies.PAPER} entries. Hangar reads anonymously;
- * a configured API key is exchanged for a short-lived JWT, which is cached until
- * shortly before it expires.</p>
+ * version's {@code pluginDependencies.PAPER} entries.</p>
  */
 public final class HangarProvider extends AbstractHttpProvider {
 
@@ -47,19 +45,9 @@ public final class HangarProvider extends AbstractHttpProvider {
     private static final String PAPER = "PAPER";
 
     /**
-     * Sends the authentication request, which goes through the same transport.
+     * Turns the API key into the token requests carry.
      */
-    private final HttpTransport transport;
-
-    /**
-     * The cached JWT; null until one is fetched.
-     */
-    private volatile String jwt;
-
-    /**
-     * When the cached JWT stops being used, in epoch milliseconds.
-     */
-    private volatile long jwtExpiresAt;
+    private final HangarAuth auth;
 
     /**
      * Builds the provider.
@@ -70,22 +58,19 @@ public final class HangarProvider extends AbstractHttpProvider {
      */
     public HangarProvider(HttpTransport transport, ProviderSettings settings, String userAgent) {
         super(PlatformType.HANGAR, transport, settings, userAgent);
-        this.transport = transport;
+        this.auth = new HangarAuth(http(), settings().token());
     }
 
     @Override
     protected void authenticate(Map<String, String> headers) {
-        String token = this.jwt;
-        if (token != null && System.currentTimeMillis() < this.jwtExpiresAt) {
-            headers.put("Authorization", "HangarAuth " + token);
-        }
+        this.auth.addTo(headers);
     }
 
     @Override
     public CompletableFuture<List<PackageInfo>> search(String query, int limit) {
         return guarded(() -> {
             String q = encode(require(query, "The search query"));
-            return authenticated(() -> http().getJson("/projects?q=" + q + "&limit=" + clamp(limit, 25), "a search for '" + query + "'"))
+            return this.auth.with(() -> http().getJson("/projects?q=" + q + "&limit=" + clamp(limit, 25), "a search for '" + query + "'"))
                     .thenApply(json -> {
                         List<PackageInfo> found = new ArrayList<>();
                         for (JsonNode project : json.get("result").elements()) {
@@ -104,7 +89,7 @@ public final class HangarProvider extends AbstractHttpProvider {
     public CompletableFuture<PackageVersion> latestVersion(String projectId) {
         return guarded(() -> {
             String project = project(projectId);
-            return authenticated(() -> http().getJson("/projects/" + project + "/versions?limit=1&offset=0&platform=" + PAPER,
+            return this.auth.with(() -> http().getJson("/projects/" + project + "/versions?limit=1&offset=0&platform=" + PAPER,
                     "the versions of " + project)).thenApply(json -> {
                         JsonNode first = json.get("result").at(0);
                         if (first.isMissing()) {
@@ -120,7 +105,7 @@ public final class HangarProvider extends AbstractHttpProvider {
         return guarded(() -> {
             String project = project(projectId);
             String name = require(version, "The version");
-            return authenticated(() -> http().getJson("/projects/" + project + "/versions/" + encode(name),
+            return this.auth.with(() -> http().getJson("/projects/" + project + "/versions/" + encode(name),
                     "version " + name + " of " + project)).thenApply(json -> toVersion(project, json));
         });
     }
@@ -130,7 +115,7 @@ public final class HangarProvider extends AbstractHttpProvider {
         return guarded(() -> {
             String project = project(projectId);
             return resolve(project, version)
-                    .thenCompose(resolved -> authenticated(() -> http().getJson("/projects/" + project + "/versions/"
+                    .thenCompose(resolved -> this.auth.with(() -> http().getJson("/projects/" + project + "/versions/"
                             + encode(resolved.versionId()), "version " + resolved.version() + " of " + project)))
                     .thenApply(json -> {
                         List<PackageDependency> found = new ArrayList<>();
@@ -148,31 +133,8 @@ public final class HangarProvider extends AbstractHttpProvider {
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
         // A version carries one Paper file, served by the download endpoint, which locate() already matched by name.
         URI uri = http().api("/projects/" + version.projectId() + "/versions/" + encode(version.versionId()) + "/" + PAPER + "/download");
-        return authenticated(() -> http().fetch(HttpCall.get(uri, http().headers(null)), file.name()))
+        return this.auth.with(() -> http().fetch(HttpCall.get(uri, http().headers(null)), file.name()))
                 .thenApply(result -> new JarPayload(result.body(), file.name()));
-    }
-
-    /**
-     * Runs a call after making sure a configured API key has a fresh JWT.
-     *
-     * @param call The call.
-     * @param <T>  The result type.
-     * @return The call's future.
-     */
-    private <T> CompletableFuture<T> authenticated(java.util.function.Supplier<CompletableFuture<T>> call) {
-        if (!settings().hasToken() || (this.jwt != null && System.currentTimeMillis() < this.jwtExpiresAt)) {
-            return call.get();
-        }
-        URI uri = http().api("/authenticate?apiKey=" + encode(settings().token()));
-        return http().fetch(HttpCall.post(uri, Map.of("User-Agent", http().headers(null).get("User-Agent"))), "an API token")
-                .thenCompose(result -> {
-                    JsonNode json = http().parseJson(result, "an API token");
-                    this.jwt = json.get("token").text();
-                    // Renew a minute early so a request never carries an expired token.
-                    long lifetime = Math.max(0, json.get("expiresIn").asLong(0) - 60_000);
-                    this.jwtExpiresAt = System.currentTimeMillis() + lifetime;
-                    return call.get();
-                });
     }
 
     /**
