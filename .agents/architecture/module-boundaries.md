@@ -24,6 +24,8 @@ updated: 2026-12-22
   proxy. The server side supplies what a tool needs through `PackageToolPort`.
 * `bukkit` compiles against `spigot-api` only. It registers the tools with MCAgents through
   `bukkit/bridge/mcagents`, and only when MCAgents is present (`softdepend`).
+* `common` reads JSON with Gson, `compileOnly` because every server ships it. Nothing is
+  shaded.
 * The convention plugin gives `bukkit` the `api` and `common` modules, and bundles every
   module into `platforms:engine`.
 * `tools` and `platforms:engine` are never published. Publishing `tools` would leak an

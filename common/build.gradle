@@ -1,4 +1,6 @@
-// Pure Java: no server or MCAgents type may appear here.
+// Pure Java: no server or MCAgents type may appear here. Every server ships Gson, so
+// it is not shaded.
 dependencies {
     api project(':api')
+    compileOnly 'com.google.code.gson:gson:2.14.0'
 }

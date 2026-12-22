@@ -1,18 +1,33 @@
 package io.github.mcseere.mcpackage.common.json;
 
-import java.util.LinkedHashMap;
-import java.util.List;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.Strictness;
+import com.google.gson.ToNumberPolicy;
 
 /**
- * Reads and writes JSON as plain Java values: the entry point that
- * {@link JsonReader} and {@link JsonWriter} sit behind.
+ * Reads and writes JSON as plain Java values.
  *
- * <p>An object reads as a {@link LinkedHashMap}, an array as a {@link List}, a
- * string as a {@link String}, a number as a {@link Long} when it is integral and
- * a {@link Double} otherwise, {@code true}/{@code false} as a {@link Boolean} and
- * {@code null} as null. {@link JsonNode} wraps the result for safe navigation.</p>
+ * <p>An object reads as a {@link java.util.Map} in document order, an array as a
+ * {@link java.util.List}, a string as a {@link String}, a number as a {@link Long}
+ * when it is integral and a {@link Double} otherwise, {@code true}/{@code false} as
+ * a {@link Boolean} and {@code null} as null. {@link JsonNode} wraps the result for
+ * safe navigation.</p>
  */
 public final class Json {
+
+    /**
+     * Compact output. The legacy strictness still reads raw line breaks inside a
+     * string, which AI answers contain.
+     */
+    private static final Gson COMPACT = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE)
+            .setStrictness(Strictness.LEGACY_STRICT).serializeNulls().disableHtmlEscaping().create();
+
+    /**
+     * Indented output.
+     */
+    private static final Gson PRETTY = COMPACT.newBuilder().setPrettyPrinting().create();
 
     /**
      * Prevents instantiation: this class is a holder of static entry points.
@@ -28,23 +43,24 @@ public final class Json {
      * @throws IllegalArgumentException When the text is not valid JSON.
      */
     public static JsonNode parse(String text) {
-        if (text == null) {
-            throw new IllegalArgumentException("JSON text is null");
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("JSON text is empty");
         }
-        return JsonNode.of(JsonReader.read(text));
+        try {
+            return JsonNode.of(COMPACT.fromJson(text, Object.class));
+        } catch (JsonParseException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
     }
 
     /**
-     * Writes a value as compact JSON.
-     *
-     * <p>Maps, collections, strings, numbers, booleans and null are written as
-     * themselves; any other value is written as its {@code toString()}.</p>
+     * Writes maps, collections, strings, numbers, booleans and null as compact JSON.
      *
      * @param value The value.
      * @return The JSON text.
      */
     public static String write(Object value) {
-        return JsonWriter.write(value, -1);
+        return COMPACT.toJson(value);
     }
 
     /**
@@ -54,6 +70,6 @@ public final class Json {
      * @return The JSON text, indented by two spaces.
      */
     public static String writePretty(Object value) {
-        return JsonWriter.write(value, 2) + '\n';
+        return PRETTY.toJson(value) + '\n';
     }
 }
