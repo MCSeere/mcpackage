@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done, merged through release 0.12.0
 
 ## Goal
 
@@ -47,3 +47,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `InstallService.install` and `UpdateService.update` read the records on the calling thread, which blocked the game thread on the central server. Both now start on a pool thread, as uninstalling already did, and `ToolAccess` runs every tool body there.
 - Current Paper no longer has `com.destroystokyo.paper.PaperConfig`, so the AI was told a Paper server is Spigot. `ServerType` looks for a class of Paper's public API instead.
 - `UpdateFolderSwap.preload` read a jar that does not exist, so the descriptor parser was never loaded and the swap at shutdown failed with `NoClassDefFoundError`: updates needed a second restart. It now reads MCPackage's own jar; a test closes the class loader and then swaps.
+
+### Task 4: release/0.12.0
+
+- `project-version` is 0.12.0, with `wiki/logs/0/12/0/CHANGELOG.md`. A minor version while the major is 0: the plugin needs MCLibs, and library classes are gone.
+- `./gradlew build` passes. Not run on a live server.
