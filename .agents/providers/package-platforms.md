@@ -32,7 +32,7 @@ MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` c
 
 - `AbstractHttpProvider` owns file choice and writing the jar. `ProviderRegistry.create` switches over `PlatformType` exhaustively, so a new constant fails the build until it is registered.
 - A provider raises `ProviderException` with a `Reason` on failure.
-- Installed package records are kept per platform in the state files above. With `database.type: central` they go to the central server through `CentralPackageStates`; the default is `file`.
+- Installed package records are kept per platform in the state files above. With `database.type: central` they go to the central server through `CentralPackageStates`; the default is `file`. `PackageStates` blocks, so `InstallService`, `UpdateService`, `UninstallService` and `ToolAccess` leave the calling thread before anything reads it.
 - Each platform has a `platforms.{id}` block (`enabled`, `base_url`, `token`) in `config.yml`.
 
 ## Rules and Invariants

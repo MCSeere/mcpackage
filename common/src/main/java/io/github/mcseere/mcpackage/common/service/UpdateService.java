@@ -1,6 +1,7 @@
 package io.github.mcseere.mcpackage.common.service;
 
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
+import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Entry;
@@ -12,6 +13,7 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /**
  * Checks every recorded package for a newer version and, when asked, downloads
@@ -80,18 +82,26 @@ public final class UpdateService {
     }
 
     /**
-     * Checks every recorded package.
+     * Checks every recorded package, away from the calling thread, since the
+     * records may be kept on the central server.
      *
      * @param apply True to download newer versions, false to only report them.
      * @return A future completing with the report; it never fails.
      */
     public CompletableFuture<UpdateReport> update(boolean apply) {
-        List<InstalledPackage> records;
-        try {
-            records = this.store.all();
-        } catch (IllegalStateException e) {
-            return CompletableFuture.completedFuture(new UpdateReport(apply, List.of(), e.getMessage()));
-        }
+        return CompletableFuture.supplyAsync(() -> start(apply))
+                .thenCompose(Function.identity())
+                .exceptionally(failure -> new UpdateReport(apply, List.of(), Failures.message(failure)));
+    }
+
+    /**
+     * Checks every recorded package, reading the records on the calling thread.
+     *
+     * @param apply True to download newer versions, false to only report them.
+     * @return A future completing with the report.
+     */
+    private CompletableFuture<UpdateReport> start(boolean apply) {
+        List<InstalledPackage> records = this.store.all();
         // Before any check: a jar replaced by hand brings its record up to date first.
         List<InstalledPackage> synced = new ArrayList<>(records.size());
         List<String> notes = new ArrayList<>(records.size());

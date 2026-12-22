@@ -15,9 +15,12 @@ import io.github.mcseere.mcpackage.common.service.SearchService;
 import io.github.mcseere.mcpackage.common.service.UpdateReport;
 import io.github.mcseere.mcpackage.common.service.UpdateService;
 import io.github.mcseere.mcpackage.common.state.PackageStateStore;
+import io.github.mcseere.mcpackage.common.state.PackageStates;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -304,5 +307,32 @@ class ServiceTest {
         assertTrue(Files.exists(root.resolve("update/Econ.jar")));
         assertEquals("1.1", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
         assertEquals(1, update.update(true).join().count(UpdateReport.Status.UP_TO_DATE));
+    }
+
+    /** Fails the call when the records are read on the thread that started the run, which is the game thread. */
+    private static PackageStates refusing(Thread caller) {
+        return (PackageStates) Proxy.newProxyInstance(PackageStates.class.getClassLoader(), new Class<?>[] {PackageStates.class},
+                (proxy, method, args) -> {
+                    if (Thread.currentThread() == caller) {
+                        throw new IllegalStateException("read on the calling thread");
+                    }
+                    if (method.isDefault()) {
+                        return InvocationHandler.invokeDefault(proxy, method, args);
+                    }
+                    return List.class.equals(method.getReturnType()) ? List.of() : null;
+                });
+    }
+
+    @Test
+    void readsTheRecordsAwayFromTheCallingThread(@TempDir Path root) {
+        PackageStates store = refusing(Thread.currentThread());
+        UpdateReport update = new UpdateService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
+                root.resolve("update"), CLOCK, FileSelector.none("no AI")).update(true).join();
+        assertFalse(update.hasFailures(), update.summary());
+
+        InstallReport install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
+                root.resolve("staging"), CLOCK, FileSelector.none("no AI"))
+                .install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
+        assertTrue(install.success(), install.message());
     }
 }

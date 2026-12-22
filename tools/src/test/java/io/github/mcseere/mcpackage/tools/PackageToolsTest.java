@@ -28,6 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PackageToolsTest {
@@ -86,6 +87,7 @@ class PackageToolsTest {
         final Set<String> granted = new HashSet<>();
         final List<String> installs = new ArrayList<>();
         final List<InstalledPackage> records = new ArrayList<>();
+        final Set<Thread> recordingThreads = new HashSet<>();
 
         @Override
         public Optional<IPlatformProvider> provider(PlatformType platform) {
@@ -120,6 +122,7 @@ class PackageToolsTest {
             if ("Missing.jar".equals(record.fileName())) {
                 throw new ProviderException(Reason.NOT_FOUND, "There is no Missing.jar in the plugins folder; download it first.");
             }
+            this.recordingThreads.add(Thread.currentThread());
             this.records.removeIf(r -> r.platform() == record.platform() && r.projectId().equalsIgnoreCase(record.projectId()));
             this.records.add(record);
         }
@@ -211,6 +214,7 @@ class PackageToolsTest {
         String answer = record.execute(args, SERVER).join();
         assertEquals("GitHub acme/econ: recorded v2 as Econ-2.jar in github.json; /package update now keeps it current.", answer);
         record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Econ-3.jar"), SERVER).join();
+        assertFalse(port.recordingThreads.contains(Thread.currentThread()), "a tool never writes on the calling thread");
         assertEquals(1, port.records.size());
         assertEquals("v3", port.records.get(0).version());
 

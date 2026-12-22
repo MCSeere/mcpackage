@@ -21,7 +21,7 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 |---|---|---|---|
 | 1 | Build with the convention plugin only | `build/convention-plugin` | Gradle files, `platforms/` |
 | 2 | Share code through MCLibs and split mixed classes | `refactor/single-responsibility` | `common`, `tools`, `bukkit`, `platforms/engine` |
-| 3 | Keep commands off the game thread and recognize Paper | `fix/command-threading` | `common/service`, `bukkit` |
+| 3 | Keep commands off the game thread, recognize Paper and apply updates at shutdown | `fix/command-threading`, `fix/shutdown-swap` | `common/service`, `tools`, `bukkit` |
 | 4 | Release 0.12.0 | `release/0.12.0` | version, changelog, human and agent docs |
 
 ## Progress
@@ -41,3 +41,7 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - The agent contract, `agents` settings, schedulers and central client come from MCLibs: [[0006-shared-code-from-mclibs]]. `CentralPackageStates` now refuses a base URL that is not HTTP when the plugin starts, and treats a redirect as a refusal.
 - `MCPackagePlugin` in `bukkit` is the only plugin class; `platforms/engine` holds resources.
 - `agents.model`, the key from before the modalities, is no longer read.
+
+### Task 3: fix/command-threading and fix/shutdown-swap
+
+- `InstallService.install` and `UpdateService.update` read the records on the calling thread, which blocked the game thread on the central server. Both now start on a pool thread, as uninstalling already did, and `ToolAccess` runs every tool body there.
