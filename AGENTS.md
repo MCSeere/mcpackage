@@ -26,21 +26,21 @@ updated: 2026-12-05
 |------|---------|
 | `api/` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. Published. |
 | `common/` | Platform providers, HTTP, JSON, descriptors, services, state stores. Published. |
-| `tools/` | AI tools per platform and the reflective MCAgents adapter. Bundled, not published. |
-| `bukkit/` | Shared server core: commands, config, MCAgents bridge, reports, update swap. Published. |
-| `platforms/engine/` | Universal entry point, `plugin.yml`, `config.yml` and the shipped jar. |
+| `tools/` | AI tools, one class per operation. Bundled, not published. |
+| `bukkit/` | All server code: `MCPackagePlugin`, commands, config, reports, update swap. Published. |
+| `platforms/engine/` | `plugin.yml`, `config.yml` and the shipped jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/` | Human documentation and release logs. |
 
 ## Key Boundaries
 
-- `api`, `common` and `tools` stay pure Java; MCAgents is bound by reflection only. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- `api`, `common` and `tools` stay pure Java; shared code comes from MCLibs, never shaded. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Every command and tool has its own permission node. See [Permission Nodes](.agents/permissions/permission-nodes.md).
 - Never change `project-version` without the owner's approval. See [Gradle Build Rules](.agents/build/gradle-build-rules.md).
 
 ## External Integrations
 
-- MCAgents, soft dependency: tools are registered through `bukkit/bridge/mcagents`; contract in [Module Boundaries](.agents/architecture/module-boundaries.md).
+- MCLibs, hard dependency: the agent contract, the scheduler and the central client. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Plugin sources GitHub, GitLab, Modrinth, Hangar and SpigotMC over HTTP: [Package Platforms](.agents/providers/package-platforms.md).
 
 ## Documentation

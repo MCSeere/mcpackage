@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 
 import java.util.List;
@@ -65,8 +66,8 @@ public final class PackageTools {
      * @param port The server side the tools work through.
      * @return The twenty-five tools, platform by platform, in registration order.
      */
-    public static List<PluginTool> all(PackageToolPort port) {
-        return PLATFORMS.stream().flatMap(hints -> Stream.<PluginTool>of(
+    public static List<AgentTool> all(PackageToolPort port) {
+        return PLATFORMS.stream().flatMap(hints -> Stream.<AgentTool>of(
                 new DiscoveryTool(port, hints.platform(), hints.project(), hints.query()),
                 new CheckVersionTool(port, hints.platform(), hints.project()),
                 new DependencyTool(port, hints.platform(), hints.project(), hints.dependencySource()),

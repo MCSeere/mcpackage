@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
@@ -63,9 +64,9 @@ final class RecordTool extends PlatformTool {
 
     @Override
     protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
-        String project = ToolArguments.required(arguments, "project");
-        String version = ToolArguments.required(arguments, "version");
-        String fileName = ToolArguments.required(arguments, "file_name");
+        String project = required(arguments, "project");
+        String version = required(arguments, "version");
+        String fileName = required(arguments, "file_name");
         if (!JarFiles.safeName(fileName, fileName).equals(fileName)) {
             throw new ProviderException(Reason.INVALID_INPUT, "The 'file_name' argument must be a plain .jar file name, "
                     + "such as " + JarFiles.safeName(fileName, "Plugin") + ".");

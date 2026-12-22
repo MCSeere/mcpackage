@@ -56,13 +56,10 @@ With no key or model resolved, the commands take the first jar and say so. The A
 run on the caller's agent and never use this block; the other modalities are kept so
 every plugin's `config.yml` has the same shape.
 
-`global` means "whatever MCAgents is configured with": MCPackage reads the same key from
-MCAgents at runtime — a `getAgents{Modality}()` getter when MCAgents has one, otherwise
-`agents.{modality}` in `plugins/MCAgents/config.yml`, and for `text` finally
-`getAgentsModel()`; the key through `getAgentsToken()`. Any other value is used as
+`global` means "whatever MCAgents is configured with": MCPackage asks the running
+MCAgents for the same key on every request. Any other value is used as
 written — an OpenRouter model id such as `openrouter/free`, or an OpenRouter API key.
-Model ids are lower-cased. A `config.yml` from before 0.4.0 that still has `agents.model`
-keeps it as the `text` model.
+Model ids are lower-cased.
 
 ## State files
 

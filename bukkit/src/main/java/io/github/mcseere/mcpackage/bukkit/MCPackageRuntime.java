@@ -1,9 +1,10 @@
 package io.github.mcseere.mcpackage.bukkit;
 
-import io.github.mcseere.mcpackage.bukkit.config.AgentsSettings;
-import io.github.mcseere.mcpackage.bukkit.config.MCAgentsGlobal;
+import io.github.mcengine.mclibs.api.agent.AgentService;
+import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
-import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
 import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
 import io.github.mcseere.mcpackage.common.ai.AiSettings;
 import io.github.mcseere.mcpackage.common.ai.FileSelector;
@@ -25,6 +26,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -63,22 +65,23 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
     /**
      * Builds a runtime.
      *
-     * @param plugin   The plugin.
-     * @param platform The platform's schedulers.
-     * @param config   The settings.
+     * @param plugin    The plugin.
+     * @param scheduler The server's schedulers.
+     * @param config    The settings.
      * @return The runtime.
      */
-    public static MCPackageRuntime create(JavaPlugin plugin, PlatformSupport platform, PackageConfig config) {
+    public static MCPackageRuntime create(JavaPlugin plugin, PlatformScheduler scheduler, PackageConfig config) {
         String userAgent = "MCSeere/mcpackage/" + plugin.getDescription().getVersion() + " (github.com/MCSeere/mcpackage)";
         ProviderRegistry registry = ProviderRegistry.create(new JdkHttpTransport(config.timeout()), config.providers(), userAgent);
         Path data = plugin.getDataFolder().toPath();
         Path plugins = data.getParent();
-        // MCPackage's own update folder; AbstractMCPackagePlugin swaps it in, not Bukkit.
+        // MCPackage's own update folder; MCPackagePlugin swaps it in, not Bukkit.
         Path updateFolder = data.resolve(UPDATE_FOLDER);
         PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
-        RunReporter reporter = new RunReporter(plugin, platform);
-        FileSelector selector = createSelector(plugin, platform, config, userAgent);
+        RunReporter reporter = new RunReporter(plugin, scheduler);
+        FileSelector selector = createSelector(plugin, ServerType.name(scheduler) + " " + plugin.getServer().getBukkitVersion(),
+                config, userAgent);
         return new MCPackageRuntime(config, registry, store, selector, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
                 new UninstallService(store, plugins, updateFolder, data.resolve(UNINSTALL_FOLDER)),
@@ -95,21 +98,20 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
      * answers slower than a platform API, so its request may take at least a
      * minute.</p>
      *
-     * @param plugin    The plugin.
-     * @param platform  The platform's support, which names the server type.
-     * @param config    The settings.
-     * @param userAgent The User-Agent header sent with each request.
+     * @param plugin     The plugin.
+     * @param serverType The server software and its version, for the AI.
+     * @param config     The settings.
+     * @param userAgent  The User-Agent header sent with each request.
      * @return The selector.
      */
-    private static FileSelector createSelector(JavaPlugin plugin, PlatformSupport platform, PackageConfig config,
-                                               String userAgent) {
-        AgentsSettings agents = config.agents();
-        MCAgentsGlobal global = new MCAgentsGlobal();
-        String serverType = platform.serverType() + " " + plugin.getServer().getBukkitVersion();
+    private static FileSelector createSelector(JavaPlugin plugin, String serverType, PackageConfig config, String userAgent) {
         Duration timeout = config.timeout().compareTo(Duration.ofSeconds(60)) < 0 ? Duration.ofSeconds(60) : config.timeout();
         return new OpenRouterFileSelector(new JdkHttpTransport(timeout),
-                () -> new AiSettings(global.url(), agents.resolveModel(AgentsSettings.Modality.TEXT, global),
-                        agents.resolveToken(global)),
+                () -> {
+                    Optional<AgentService> service = AgentServices.find(plugin);
+                    return new AiSettings(service.map(AgentService::url).orElse(""),
+                            config.agents().resolveModel(Modality.TEXT, service), config.agents().resolveToken(service));
+                },
                 serverType, userAgent);
     }
 

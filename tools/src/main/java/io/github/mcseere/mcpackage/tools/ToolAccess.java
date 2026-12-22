@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcseere.mcpackage.common.Failures;
 
 import java.util.concurrent.CompletableFuture;

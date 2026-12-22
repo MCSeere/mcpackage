@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
@@ -64,8 +66,8 @@ final class DiscoveryTool extends PlatformTool {
 
     @Override
     protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
-        String query = ToolArguments.required(arguments, "query");
-        int limit = ToolArguments.count(arguments, "limit", 10, MAX_RESULTS);
+        String query = required(arguments, "query");
+        int limit = ToolArguments.integer(arguments, "limit", 10, 1, MAX_RESULTS);
         return provider().search(query, limit).thenApply(found -> format(query, found));
     }
 

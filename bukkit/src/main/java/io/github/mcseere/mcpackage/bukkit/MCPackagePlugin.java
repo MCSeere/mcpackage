@@ -1,7 +1,8 @@
 package io.github.mcseere.mcpackage.bukkit;
 
-import io.github.mcseere.mcpackage.bukkit.bridge.mcagents.MCAgentsBridge;
-import io.github.mcseere.mcpackage.bukkit.bridge.mcagents.MCAgentsToolRegistrar;
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcseere.mcpackage.bukkit.command.PackageCommand;
 import io.github.mcseere.mcpackage.bukkit.command.PackageTabCompleter;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleHelp;
@@ -12,7 +13,6 @@ import io.github.mcseere.mcpackage.bukkit.command.sub.HandleSearch;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleUpdate;
 import io.github.mcseere.mcpackage.bukkit.command.sub.Subcommand;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
-import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
 import io.github.mcseere.mcpackage.bukkit.tools.BukkitPackageToolPort;
 import io.github.mcseere.mcpackage.bukkit.update.UpdateFolderSwap;
 import io.github.mcseere.mcpackage.tools.PackageTools;
@@ -26,19 +26,15 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Shared bootstrap for every platform entry point.
- *
- * <p>The lifecycle is identical on SpigotMC, PaperMC and Folia: read the
- * configuration, install the platform's scheduling support, build the
- * providers and services, bind to MCAgents when it is there, register its tools,
- * and wire {@code /mcpackage}. What differs between platforms is gathered
- * behind {@link PlatformSupport}, so a subclass supplies one object and inherits
- * everything else.</p>
+ * The plugin on every server: it reads the configuration, builds the providers
+ * and services, wires {@code /mcpackage} and registers its tools with MCAgents
+ * when that runs. What differs between SpigotMC, PaperMC and Folia is behind
+ * the scheduler of MCLibs.
  *
  * <p><strong>MCAgents is optional.</strong> Without it the commands work the
  * same and no AI tools are registered.</p>
  */
-public abstract class AbstractMCPackagePlugin extends JavaPlugin {
+public final class MCPackagePlugin extends JavaPlugin {
 
     /**
      * The system property that records the shutdown hook is armed.
@@ -46,32 +42,14 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
     private static final String SWAP_HOOK_PROPERTY = "mcseere.mcpackage.swapHook";
 
     /**
-     * The platform's scheduling support; null until enabled.
+     * The server's schedulers; null until enabled.
      */
-    private PlatformSupport platformSupport;
-
-    /**
-     * The binding to MCAgents, bound or not; null until enabled.
-     */
-    private MCAgentsBridge bridge;
+    private PlatformScheduler scheduler;
 
     /**
      * Everything built from the current configuration; replaced whole on reload.
      */
     private volatile MCPackageRuntime runtime;
-
-    /**
-     * Constructs the shared bootstrap; Bukkit constructs the plugin itself.
-     */
-    protected AbstractMCPackagePlugin() {
-    }
-
-    /**
-     * Supplies the support object for the platform this plugin runs on.
-     *
-     * @return The platform's support object.
-     */
-    protected abstract PlatformSupport createPlatformSupport();
 
     /**
      * Gets everything built from the current configuration.
@@ -151,17 +129,15 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
             return;
         }
 
-        this.platformSupport = createPlatformSupport();
-        this.bridge = new MCAgentsBridge(logger);
-        this.bridge.bind();
-        this.runtime = MCPackageRuntime.create(this, this.platformSupport, PackageConfig.from(getConfig()));
+        this.scheduler = PlatformSchedulers.create(this);
+        this.runtime = MCPackageRuntime.create(this, this.scheduler, PackageConfig.from(getConfig()));
 
         registerCommand();
 
-        // The tools are an extra: without MCAgents the registrar logs once and
-        // the commands keep running.
-        MCAgentsToolRegistrar.register(this.bridge,
-                PackageTools.all(new BukkitPackageToolPort(this, this.platformSupport, this::runtime)), logger);
+        // The tools are an extra: without MCAgents the commands keep running.
+        AgentServices.find(this).ifPresent(service ->
+                service.registerCategory(PackageTools.CATEGORY_ID, PackageTools.CATEGORY_DESCRIPTION));
+        AgentServices.register(this, PackageTools.all(new BukkitPackageToolPort(this, this.scheduler, this::runtime)));
 
         logger.info("MCPackage enabled with " + this.runtime.registry().platforms().size() + " platform(s).");
     }
@@ -174,7 +150,7 @@ public abstract class AbstractMCPackagePlugin extends JavaPlugin {
     public boolean reloadRuntime() {
         try {
             reloadConfig();
-            this.runtime = MCPackageRuntime.create(this, this.platformSupport, PackageConfig.from(getConfig()));
+            this.runtime = MCPackageRuntime.create(this, this.scheduler, PackageConfig.from(getConfig()));
             return true;
         } catch (RuntimeException e) {
             getLogger().log(Level.SEVERE, "Could not reload config.yml.", e);

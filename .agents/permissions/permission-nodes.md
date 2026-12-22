@@ -25,7 +25,7 @@ updated: 2026-12-22
 * Every node defaults to `op`, because the plugin changes what the server runs.
 * The command and the AI tools check the same nodes. Discovery, version and dependency
   tools need `mcseere.mcpackage.search`; download tools need `mcseere.mcpackage.install`.
-* A tool that names no node gets `mcseere.mcpackage.tool.{tool name}` from
-  `PluginTool.getPermission()`. MCAgents 6.9.0 and later filter a player's tools by it.
+* Every tool names its node, because `AgentTool.getPermission()` has no default. MCAgents
+  filters a player's tools by it.
 * Adding a node is a step of [Add a Subcommand](../skills/add-subcommand/SKILL.md) and
   [Add a Tool Operation](../skills/add-tool-operation/SKILL.md).

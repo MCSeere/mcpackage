@@ -1,6 +1,6 @@
 package io.github.mcseere.mcpackage.bukkit.report;
 
-import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcseere.mcpackage.common.report.RunReport;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <p>A run may be started by a player, the console, or an agent dispatching the
  * command in the background; in every case the sender gets the report. Messages
- * go through the platform's sender executor, because a run finishes on an HTTP
+ * go through the server's scheduler, because a run finishes on an HTTP
  * client thread. MCPackage keeps no log of its own: server-wide logging is
  * MCLog's job.</p>
  */
@@ -31,19 +31,19 @@ public final class RunReporter {
     private final JavaPlugin plugin;
 
     /**
-     * The platform's schedulers.
+     * The server's schedulers.
      */
-    private final PlatformSupport platform;
+    private final PlatformScheduler scheduler;
 
     /**
      * Builds the reporter.
      *
-     * @param plugin   The plugin the work is scheduled for.
-     * @param platform The platform's schedulers.
+     * @param plugin    The plugin the work is scheduled for.
+     * @param scheduler The server's schedulers.
      */
-    public RunReporter(JavaPlugin plugin, PlatformSupport platform) {
+    public RunReporter(JavaPlugin plugin, PlatformScheduler scheduler) {
         this.plugin = plugin;
-        this.platform = platform;
+        this.scheduler = scheduler;
     }
 
     /**
@@ -75,6 +75,6 @@ public final class RunReporter {
         if (!this.plugin.isEnabled()) {
             return;
         }
-        this.platform.createSenderExecutor(this.plugin, sender).execute(() -> messages.forEach(sender::sendMessage));
+        this.scheduler.runForSender(sender, () -> messages.forEach(sender::sendMessage));
     }
 }

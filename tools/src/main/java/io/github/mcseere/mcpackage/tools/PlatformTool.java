@@ -1,5 +1,8 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
@@ -16,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
  * <p>Each subclass owns one kind of work and serves whichever platform it is
  * built for.</p>
  */
-abstract class PlatformTool implements PluginTool {
+abstract class PlatformTool implements AgentTool {
 
     /**
      * The server side the tool reads from.
@@ -131,6 +134,22 @@ abstract class PlatformTool implements PluginTool {
     protected final IPlatformProvider provider() {
         return this.port.provider(this.platform).orElseThrow(() -> new ProviderException(Reason.UNSUPPORTED,
                 this.platform.displayName() + " is disabled in MCPackage's config.yml."));
+    }
+
+    /**
+     * Reads a required text argument.
+     *
+     * @param arguments The arguments.
+     * @param name      The argument name.
+     * @return The trimmed text.
+     * @throws ProviderException When it is missing or blank.
+     */
+    protected static String required(Map<String, Object> arguments, String name) {
+        String value = ToolArguments.text(arguments, name);
+        if (value.isEmpty()) {
+            throw new ProviderException(Reason.INVALID_INPUT, "The '" + name + "' argument is required.");
+        }
+        return value;
     }
 
     /**

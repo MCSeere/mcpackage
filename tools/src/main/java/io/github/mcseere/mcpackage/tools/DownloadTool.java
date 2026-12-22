@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
@@ -61,9 +63,9 @@ final class DownloadTool extends PlatformTool {
 
     @Override
     protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
-        String project = ToolArguments.required(arguments, "project");
-        String version = ToolArguments.optional(arguments, "version");
-        String targetFile = ToolArguments.required(arguments, "target_file");
+        String project = required(arguments, "project");
+        String version = ToolArguments.text(arguments, "version");
+        String targetFile = required(arguments, "target_file");
         // Fails fast with a readable answer when the platform is disabled.
         provider();
         return port().install(platform(), project, version, targetFile).thenApply(this::format);

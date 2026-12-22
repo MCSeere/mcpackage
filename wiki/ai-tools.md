@@ -1,9 +1,9 @@
 # AI tools
 
 When MCAgents is running, MCPackage registers twenty-five tools with it under the
-category `mcpackage`: five operations on each of five platforms. The binding is made at runtime
-by reflection, so MCPackage is not tied to one MCAgents build; without MCAgents nothing
-is registered and the commands keep working.
+category `mcpackage`: five operations on each of five platforms. MCPackage uses
+MCAgents 7.0.0 or newer through the interface MCLibs defines; without MCAgents nothing is
+registered and the commands keep working.
 
 | Class | Tool name | Permission |
 |---|---|---|
@@ -55,10 +55,10 @@ one step.
 
 ## Permissions
 
-Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+Every tool has a permission node. MCAgents only offers a player the
 tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
-use, and they check the node again when the tool runs. The server caller is never
-restricted. Older MCAgents versions ignore the nodes.
+use, and checks the node again when the tool runs. The server caller is never
+restricted.
 
 | Tool | Node | Default |
 |---|---|---|

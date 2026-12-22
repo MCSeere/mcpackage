@@ -19,7 +19,7 @@ The plugin changes what the server runs, and MCAgents 6.9.0 and later filter a p
 
 ## Decision
 
-Every node starts with `mcseere.mcpackage.`, is named once in `api/Permissions` and defaults to `op`. Each `/mcpackage` subcommand needs its own node, and each tool checks the same nodes through `ToolAccess`. A tool without a node gets `mcseere.mcpackage.tool.{tool name}` from `PluginTool.getPermission()`.
+Every node starts with `mcseere.mcpackage.`, is named once in `api/Permissions` and defaults to `op`. Each `/mcpackage` subcommand needs its own node, and each tool checks the same nodes through `ToolAccess`.
 
 ## Consequences
 

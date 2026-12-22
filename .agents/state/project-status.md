@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcpackage repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Project Status
@@ -15,7 +15,7 @@ updated: 2026-12-05
 
 - Five package platforms with providers and tool packages: complete, see [[package-platforms]]
 - `/mcpackage` command (alias `/package`) with one permission node per subcommand: complete, see [[permission-nodes]]
-- AI tools bound to MCAgents by reflection, each with a permission node: complete, see [[module-boundaries]]
+- AI tools offered through the MCLibs agent contract, each with a permission node: complete, see [[module-boundaries]]
 - Installed package records in files or on the central server: complete, see [[package-platforms]]
 - AI file choice, `/package uninstall` and the update folder swap: complete, see the history entries listed in [[history-index]]
 - Publish and Release workflows: complete, see [[release-workflows]]

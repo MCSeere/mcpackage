@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.bukkit.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
@@ -7,10 +9,8 @@ import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.bukkit.MCPackageRuntime;
 import io.github.mcseere.mcpackage.bukkit.ServerPlugins;
-import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import io.github.mcseere.mcpackage.tools.PackageToolPort;
-import io.github.mcseere.mcpackage.tools.ToolCaller;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -38,9 +38,9 @@ public final class BukkitPackageToolPort implements PackageToolPort {
     private final JavaPlugin plugin;
 
     /**
-     * The platform's schedulers.
+     * The server's schedulers.
      */
-    private final PlatformSupport platform;
+    private final PlatformScheduler scheduler;
 
     /**
      * The current runtime.
@@ -50,13 +50,13 @@ public final class BukkitPackageToolPort implements PackageToolPort {
     /**
      * Builds the port.
      *
-     * @param plugin   The plugin.
-     * @param platform The platform's schedulers.
-     * @param runtime  The current runtime.
+     * @param plugin    The plugin.
+     * @param scheduler The server's schedulers.
+     * @param runtime   The current runtime.
      */
-    public BukkitPackageToolPort(JavaPlugin plugin, PlatformSupport platform, Supplier<MCPackageRuntime> runtime) {
+    public BukkitPackageToolPort(JavaPlugin plugin, PlatformScheduler scheduler, Supplier<MCPackageRuntime> runtime) {
         this.plugin = plugin;
-        this.platform = platform;
+        this.scheduler = scheduler;
         this.runtime = runtime;
     }
 
@@ -78,8 +78,12 @@ public final class BukkitPackageToolPort implements PackageToolPort {
         if (player == null) {
             return CompletableFuture.completedFuture(false);
         }
+        if (this.scheduler.owns(player)) {
+            return CompletableFuture.completedFuture(player.hasPermission(permission));
+        }
         CompletableFuture<Boolean> allowed = new CompletableFuture<>();
-        this.platform.createSenderExecutor(this.plugin, player).execute(() -> allowed.complete(player.hasPermission(permission)));
+        this.scheduler.runForEntity(player, () -> allowed.complete(player.hasPermission(permission)),
+                () -> allowed.complete(false));
         return allowed;
     }
 

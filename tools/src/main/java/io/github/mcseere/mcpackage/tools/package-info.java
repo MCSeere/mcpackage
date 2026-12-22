@@ -6,11 +6,9 @@
  * Modrinth, Hangar and SpigotMC. An operation is one class, and
  * {@link io.github.mcseere.mcpackage.tools.PackageTools} builds it once per
  * platform. Every tool implements
- * {@link io.github.mcseere.mcpackage.tools.PluginTool}, a local mirror of
- * MCAgents' {@code AITool} contract, and is handed to MCAgents as a reflective
- * proxy built by {@link io.github.mcseere.mcpackage.tools.MCAgentsToolAdapter}.
- * Nothing here names a Bukkit, Paper, Spigot, Folia or MCAgents type: the server
- * side supplies what the tools need through
+ * the {@code AgentTool} contract of MCLibs, which MCAgents runs. Nothing here
+ * names a Bukkit, Paper, Spigot, Folia or MCAgents type: the server side
+ * supplies what the tools need through
  * {@link io.github.mcseere.mcpackage.tools.PackageToolPort}.</p>
  *
  * <p>Every tool checks a {@code mcseere.mcpackage} node before it runs: the

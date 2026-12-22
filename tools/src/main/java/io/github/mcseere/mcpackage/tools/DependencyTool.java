@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.model.DependencyKind;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
@@ -59,8 +61,8 @@ final class DependencyTool extends PlatformTool {
 
     @Override
     protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
-        String project = ToolArguments.required(arguments, "project");
-        String version = ToolArguments.optional(arguments, "version");
+        String project = required(arguments, "project");
+        String version = ToolArguments.text(arguments, "version");
         return provider().dependencies(project, version).thenApply(found -> format(project, found));
     }
 
