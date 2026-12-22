@@ -6,6 +6,8 @@ author: MCSeere
 description: A universal AI-powered plugin package manager for SpigotMC, PaperMC and FoliaMC
 folia-supported: true
 
+# MCLibs holds the code MCEngine family plugins share.
+depend: [MCLibs]
 # MCAgents is optional: when present it receives the twenty-five AI tools, so
 # it loads first.
 softdepend: [MCAgents, MCMultiverse, MCRealm]
