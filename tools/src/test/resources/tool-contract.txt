@@ -1,0 +1,149 @@
+mcpackage_github_discovery
+mcseere.mcpackage.search
+[mcpackage]
+Searches GitHub for Minecraft server plugins and lists each match's project id (the repository as owner/repo), name, author, summary and popularity. Use the project id with the other GitHub tools. Read-only.
+{"type": "object", "properties": {"query": {"type": "string", "description": "Words to search GitHub repositories tagged minecraft-plugin for."}, "limit": {"type": "integer", "description": "The most results to return, 1 to 25. Defaults to 10."}}, "required": ["query"]}
+
+mcpackage_github_check_version
+mcseere.mcpackage.search
+[mcpackage]
+Checks a GitHub project's newest version (or one named version): its version, publish date, every file attached to it, and whether it is newer than the copy MCPackage installed on this server. Pass one of the listed file names as target_file to mcpackage_github_download. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitHub project: the repository as owner/repo."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_github_dependency
+mcseere.mcpackage.search
+[mcpackage]
+Resolves the plugins a GitHub project's newest (or named) version depends on, read from the repository's plugin.yml or paper-plugin.yml at that release, then the release jar, then the README, marking each required, optional, incompatible or embedded and saying whether this server already has it. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitHub project: the repository as owner/repo."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_github_download
+mcseere.mcpackage.install
+[mcpackage]
+Downloads one file of a GitHub project's newest (or named) version into the server's plugins folder. Pick the file yourself: call mcpackage_github_check_version first and pass one of the file names it lists as target_file. It does not record the install: call mcpackage_github_record afterwards with the values the answer gives, so /package update keeps it current. The plugin loads on the next restart; required dependencies the server lacks are listed. Changes the server: confirm the project with the discovery and dependency tools first.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitHub project: the repository as owner/repo."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}, "target_file": {"type": "string", "description": "The exact name of the file to download, one of the files mcpackage_github_check_version lists for that version."}}, "required": ["project", "target_file"]}
+
+mcpackage_github_record
+mcseere.mcpackage.install
+[mcpackage]
+Records a GitHub plugin jar already in the server's plugins folder in github.json, so /package update keeps it current. Call it after mcpackage_github_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitHub project: the repository as owner/repo."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
+
+mcpackage_gitlab_discovery
+mcseere.mcpackage.search
+[mcpackage]
+Searches GitLab for Minecraft server plugins and lists each match's project id (its numeric id or group/project path), name, author, summary and popularity. Use the project id with the other GitLab tools. Read-only.
+{"type": "object", "properties": {"query": {"type": "string", "description": "Words to search GitLab projects for."}, "limit": {"type": "integer", "description": "The most results to return, 1 to 25. Defaults to 10."}}, "required": ["query"]}
+
+mcpackage_gitlab_check_version
+mcseere.mcpackage.search
+[mcpackage]
+Checks a GitLab project's newest version (or one named version): its version, publish date, every file attached to it, and whether it is newer than the copy MCPackage installed on this server. Pass one of the listed file names as target_file to mcpackage_gitlab_download. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitLab project: its numeric id or group/project path."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_gitlab_dependency
+mcseere.mcpackage.search
+[mcpackage]
+Resolves the plugins a GitLab project's newest (or named) version depends on, read from the repository's plugin.yml or paper-plugin.yml at that release, then the release jar, then the README, marking each required, optional, incompatible or embedded and saying whether this server already has it. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitLab project: its numeric id or group/project path."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_gitlab_download
+mcseere.mcpackage.install
+[mcpackage]
+Downloads one file of a GitLab project's newest (or named) version into the server's plugins folder. Pick the file yourself: call mcpackage_gitlab_check_version first and pass one of the file names it lists as target_file. It does not record the install: call mcpackage_gitlab_record afterwards with the values the answer gives, so /package update keeps it current. The plugin loads on the next restart; required dependencies the server lacks are listed. Changes the server: confirm the project with the discovery and dependency tools first.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitLab project: its numeric id or group/project path."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}, "target_file": {"type": "string", "description": "The exact name of the file to download, one of the files mcpackage_gitlab_check_version lists for that version."}}, "required": ["project", "target_file"]}
+
+mcpackage_gitlab_record
+mcseere.mcpackage.install
+[mcpackage]
+Records a GitLab plugin jar already in the server's plugins folder in gitlab.json, so /package update keeps it current. Call it after mcpackage_gitlab_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The GitLab project: its numeric id or group/project path."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
+
+mcpackage_modrinth_discovery
+mcseere.mcpackage.search
+[mcpackage]
+Searches Modrinth for Minecraft server plugins and lists each match's project id (its slug or id, such as luckperms), name, author, summary and popularity. Use the project id with the other Modrinth tools. Read-only.
+{"type": "object", "properties": {"query": {"type": "string", "description": "Words to search Modrinth plugins for."}, "limit": {"type": "integer", "description": "The most results to return, 1 to 25. Defaults to 10."}}, "required": ["query"]}
+
+mcpackage_modrinth_check_version
+mcseere.mcpackage.search
+[mcpackage]
+Checks a Modrinth project's newest version (or one named version): its version, publish date, every file attached to it, and whether it is newer than the copy MCPackage installed on this server. Pass one of the listed file names as target_file to mcpackage_modrinth_download. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Modrinth project: its slug or id, such as luckperms."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_modrinth_dependency
+mcseere.mcpackage.search
+[mcpackage]
+Resolves the plugins a Modrinth project's newest (or named) version depends on, read from the version's own Modrinth dependency list, marking each required, optional, incompatible or embedded and saying whether this server already has it. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Modrinth project: its slug or id, such as luckperms."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_modrinth_download
+mcseere.mcpackage.install
+[mcpackage]
+Downloads one file of a Modrinth project's newest (or named) version into the server's plugins folder. Pick the file yourself: call mcpackage_modrinth_check_version first and pass one of the file names it lists as target_file. It does not record the install: call mcpackage_modrinth_record afterwards with the values the answer gives, so /package update keeps it current. The plugin loads on the next restart; required dependencies the server lacks are listed. Changes the server: confirm the project with the discovery and dependency tools first.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Modrinth project: its slug or id, such as luckperms."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}, "target_file": {"type": "string", "description": "The exact name of the file to download, one of the files mcpackage_modrinth_check_version lists for that version."}}, "required": ["project", "target_file"]}
+
+mcpackage_modrinth_record
+mcseere.mcpackage.install
+[mcpackage]
+Records a Modrinth plugin jar already in the server's plugins folder in modrinth.json, so /package update keeps it current. Call it after mcpackage_modrinth_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Modrinth project: its slug or id, such as luckperms."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
+
+mcpackage_hangar_discovery
+mcseere.mcpackage.search
+[mcpackage]
+Searches Hangar for Minecraft server plugins and lists each match's project id (author/slug, such as GeyserMC/Geyser), name, author, summary and popularity. Use the project id with the other Hangar tools. Read-only.
+{"type": "object", "properties": {"query": {"type": "string", "description": "Words to search Hangar projects for."}, "limit": {"type": "integer", "description": "The most results to return, 1 to 25. Defaults to 10."}}, "required": ["query"]}
+
+mcpackage_hangar_check_version
+mcseere.mcpackage.search
+[mcpackage]
+Checks a Hangar project's newest version (or one named version): its version, publish date, every file attached to it, and whether it is newer than the copy MCPackage installed on this server. Pass one of the listed file names as target_file to mcpackage_hangar_download. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Hangar project: author/slug, such as GeyserMC/Geyser."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_hangar_dependency
+mcseere.mcpackage.search
+[mcpackage]
+Resolves the plugins a Hangar project's newest (or named) version depends on, read from the version's Paper plugin dependencies on Hangar, marking each required, optional, incompatible or embedded and saying whether this server already has it. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Hangar project: author/slug, such as GeyserMC/Geyser."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_hangar_download
+mcseere.mcpackage.install
+[mcpackage]
+Downloads one file of a Hangar project's newest (or named) version into the server's plugins folder. Pick the file yourself: call mcpackage_hangar_check_version first and pass one of the file names it lists as target_file. It does not record the install: call mcpackage_hangar_record afterwards with the values the answer gives, so /package update keeps it current. The plugin loads on the next restart; required dependencies the server lacks are listed. Changes the server: confirm the project with the discovery and dependency tools first.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Hangar project: author/slug, such as GeyserMC/Geyser."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}, "target_file": {"type": "string", "description": "The exact name of the file to download, one of the files mcpackage_hangar_check_version lists for that version."}}, "required": ["project", "target_file"]}
+
+mcpackage_hangar_record
+mcseere.mcpackage.install
+[mcpackage]
+Records a Hangar plugin jar already in the server's plugins folder in papermc.json, so /package update keeps it current. Call it after mcpackage_hangar_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The Hangar project: author/slug, such as GeyserMC/Geyser."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
+
+mcpackage_spigotmc_discovery
+mcseere.mcpackage.search
+[mcpackage]
+Searches SpigotMC for Minecraft server plugins and lists each match's project id (its numeric resource id), name, author, summary and popularity. Use the project id with the other SpigotMC tools. Read-only.
+{"type": "object", "properties": {"query": {"type": "string", "description": "The numeric SpigotMC author id whose resources to list; SpigotMC offers no free-text search."}, "limit": {"type": "integer", "description": "The most results to return, 1 to 25. Defaults to 10."}}, "required": ["query"]}
+
+mcpackage_spigotmc_check_version
+mcseere.mcpackage.search
+[mcpackage]
+Checks a SpigotMC project's newest version (or one named version): its version, publish date, every file attached to it, and whether it is newer than the copy MCPackage installed on this server. Pass one of the listed file names as target_file to mcpackage_spigotmc_download. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The SpigotMC project: its numeric resource id."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_spigotmc_dependency
+mcseere.mcpackage.search
+[mcpackage]
+Resolves the plugins a SpigotMC project's newest (or named) version depends on, read from the plugin.yml inside the resource's jar, which is downloaded to read it, marking each required, optional, incompatible or embedded and saying whether this server already has it. Read-only.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The SpigotMC project: its numeric resource id."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}}, "required": ["project"]}
+
+mcpackage_spigotmc_download
+mcseere.mcpackage.install
+[mcpackage]
+Downloads one file of a SpigotMC project's newest (or named) version into the server's plugins folder. Pick the file yourself: call mcpackage_spigotmc_check_version first and pass one of the file names it lists as target_file. It does not record the install: call mcpackage_spigotmc_record afterwards with the values the answer gives, so /package update keeps it current. The plugin loads on the next restart; required dependencies the server lacks are listed. Changes the server: confirm the project with the discovery and dependency tools first.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The SpigotMC project: its numeric resource id."}, "version": {"type": "string", "description": "The version or tag. Leave it out for the newest."}, "target_file": {"type": "string", "description": "The exact name of the file to download, one of the files mcpackage_spigotmc_check_version lists for that version."}}, "required": ["project", "target_file"]}
+
+mcpackage_spigotmc_record
+mcseere.mcpackage.install
+[mcpackage]
+Records a SpigotMC plugin jar already in the server's plugins folder in spigotmc.json, so /package update keeps it current. Call it after mcpackage_spigotmc_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+{"type": "object", "properties": {"project": {"type": "string", "description": "The SpigotMC project: its numeric resource id."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
