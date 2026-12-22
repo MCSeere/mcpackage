@@ -36,11 +36,6 @@ public record SearchReport(String query, Map<PlatformType, List<PackageInfo>> re
     }
 
     @Override
-    public String action() {
-        return "search";
-    }
-
-    @Override
     public String summary() {
         return "Search for '" + this.query + "' found " + total() + " project(s) on " + this.results.size()
                 + " platform(s)" + (this.errors.isEmpty() ? "." : "; " + this.errors.size() + " platform(s) failed.");

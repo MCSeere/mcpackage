@@ -1,26 +1,23 @@
 package io.github.mcseere.mcpackage.common.central;
 
+import com.google.gson.JsonObject;
+import io.github.mcengine.mclibs.common.central.CentralHttpClient;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.json.Json;
 import io.github.mcseere.mcpackage.common.json.JsonNode;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
-import java.io.IOException;
-import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Keeps the records of what MCPackage installed on the central server
@@ -36,42 +33,27 @@ import java.util.UUID;
 public final class CentralPackageStates implements PackageStates {
 
     /**
-     * The URL of this server's records, without a query.
+     * The path of this server's records, without a query.
      */
-    private final String packagesUrl;
+    private final String path;
 
     /**
-     * The Bearer token matching the central server's {@code SERVER_API_TOKEN}.
+     * The client of the central server.
      */
-    private final String apiToken;
-
-    /**
-     * How long one request may take.
-     */
-    private final Duration timeout;
-
-    /**
-     * The HTTP client used to issue requests.
-     */
-    private final HttpClient httpClient;
+    private final CentralHttpClient client;
 
     /**
      * Builds the store.
      *
-     * @param baseUrl        The base URL of the central server (a trailing slash is stripped).
+     * @param baseUrl        The base URL of the central server.
      * @param apiToken       The Bearer token matching the server's {@code SERVER_API_TOKEN}.
      * @param timeoutSeconds How long one request may take; zero or less falls back to 120 seconds.
      * @param serverId       This game server's id.
+     * @throws IllegalArgumentException When the base URL is not an HTTP URL.
      */
     public CentralPackageStates(String baseUrl, String apiToken, int timeoutSeconds, UUID serverId) {
-        String url = baseUrl == null ? "" : baseUrl.trim();
-        while (url.endsWith("/")) {
-            url = url.substring(0, url.length() - 1);
-        }
-        this.packagesUrl = url + "/api/mcpackage/servers/" + serverId + "/packages";
-        this.apiToken = apiToken == null ? "" : apiToken;
-        this.timeout = Duration.ofSeconds(timeoutSeconds > 0 ? timeoutSeconds : 120);
-        this.httpClient = HttpClient.newBuilder().connectTimeout(this.timeout).build();
+        this.path = "/api/mcpackage/servers/" + serverId + "/packages";
+        this.client = new CentralHttpClient(baseUrl, apiToken, Duration.ofSeconds(timeoutSeconds > 0 ? timeoutSeconds : 120));
     }
 
     /** {@inheritDoc} */
@@ -88,23 +70,15 @@ public final class CentralPackageStates implements PackageStates {
 
     /** {@inheritDoc} */
     @Override
-    public Optional<InstalledPackage> find(PlatformType platform, String projectId) {
-        return load(platform).stream().filter(p -> p.projectId().equalsIgnoreCase(projectId)).findFirst();
-    }
-
-    /** {@inheritDoc} */
-    @Override
     public void record(InstalledPackage record) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("platform", record.platform().id());
-        body.put("project_id", record.projectId());
-        body.put("version_id", record.versionId());
-        body.put("version", record.version());
-        body.put("file_name", record.fileName());
-        body.put("installed_at", record.installedAt());
-        HttpResponse<String> response = send(HttpRequest.newBuilder(URI.create(this.packagesUrl))
-                .PUT(HttpRequest.BodyPublishers.ofString(Json.write(body), StandardCharsets.UTF_8)), "write");
-        expectSuccess(response, "write");
+        JsonObject body = new JsonObject();
+        body.addProperty("platform", record.platform().id());
+        body.addProperty("project_id", record.projectId());
+        body.addProperty("version_id", record.versionId());
+        body.addProperty("version", record.version());
+        body.addProperty("file_name", record.fileName());
+        body.addProperty("installed_at", record.installedAt());
+        send("PUT", "", body, "write");
     }
 
     /** {@inheritDoc} */
@@ -114,8 +88,7 @@ public final class CentralPackageStates implements PackageStates {
         String exact = find(platform, projectId).map(InstalledPackage::projectId).orElse(projectId);
         String query = "?platform=" + URLEncoder.encode(platform.id(), StandardCharsets.UTF_8)
                 + "&project_id=" + URLEncoder.encode(exact, StandardCharsets.UTF_8);
-        HttpResponse<String> response = send(HttpRequest.newBuilder(URI.create(this.packagesUrl + query)).DELETE(), "remove");
-        expectSuccess(response, "remove");
+        send("DELETE", query, null, "remove");
     }
 
     /**
@@ -125,11 +98,10 @@ public final class CentralPackageStates implements PackageStates {
      * @return The records.
      */
     private List<InstalledPackage> list(String query) {
-        HttpResponse<String> response = send(HttpRequest.newBuilder(URI.create(this.packagesUrl + query)).GET(), "read");
-        expectSuccess(response, "read");
+        String response = send("GET", query, null, "read");
         List<InstalledPackage> records = new ArrayList<>();
         try {
-            for (JsonNode entry : Json.parse(response.body()).get("packages").elements()) {
+            for (JsonNode entry : Json.parse(response).get("packages").elements()) {
                 Optional<PlatformType> platform = PlatformType.fromId(entry.get("platform").text());
                 if (platform.isEmpty()) {
                     // A platform this version does not know; skip it rather than fail.
@@ -146,39 +118,30 @@ public final class CentralPackageStates implements PackageStates {
     }
 
     /**
-     * Issues one request with the token and the timeout.
+     * Issues one request and waits for its answer.
      *
-     * @param builder The request, with its URI and method set.
-     * @param action  What is attempted, for the message.
-     * @return The response.
+     * @param method The HTTP method.
+     * @param query  The query string, empty or starting with {@code ?}.
+     * @param body   The JSON body; null for none.
+     * @param action What is attempted, for the message.
+     * @return The body of the answer.
      */
-    private HttpResponse<String> send(HttpRequest.Builder builder, String action) {
+    private String send(String method, String query, JsonObject body, String action) {
+        HttpResponse<String> response;
         try {
-            return this.httpClient.send(builder
-                    .timeout(this.timeout)
-                    .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + this.apiToken)
-                    .build(), HttpResponse.BodyHandlers.ofString());
-        } catch (IOException e) {
+            response = this.client.send(method, this.path + query, body).get();
+        } catch (ExecutionException e) {
             throw new IllegalStateException("Could not reach the central server to " + action + " package records: "
-                    + e.getMessage(), e);
+                    + e.getCause().getMessage(), e.getCause());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while asking the central server to " + action + " package records", e);
         }
-    }
-
-    /**
-     * Fails when the central server refused a request.
-     *
-     * @param response The response.
-     * @param action   What was attempted.
-     */
-    private static void expectSuccess(HttpResponse<String> response, String action) {
-        if (response.statusCode() >= 400) {
+        if (response.statusCode() / 100 != 2) {
             throw new IllegalStateException(String.format(Locale.ROOT,
                     "The central server refused to %s package records: HTTP %d %s",
                     action, response.statusCode(), response.body()));
         }
+        return response.body();
     }
 }

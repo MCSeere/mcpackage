@@ -32,3 +32,12 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone: only the engine jar was ever shipped. Their schedulers are now `BukkitPlatformSupport` in `bukkit` and `FoliaPlatformSupport` in `platforms/engine`.
 - `exportJar` and `ENGINE_PLUGIN_JAR_PATH` are gone; the GitHub release ships the jar.
 - `./gradlew build` passes. The engine jar has the same `plugin.yml` and `config.yml` as before, and the same classes apart from the removed entry points and the renamed schedulers.
+
+### Task 2: refactor/single-responsibility
+
+- The twenty-five tool classes are five, one per operation, built from one table in `PackageTools`. `ToolContractTest` compares each name, node, category, description and schema with a snapshot taken from the old classes.
+- `Json` reads and writes with the server's Gson; `JsonNode` is unchanged for its callers.
+- `UpdateService` keeps the run; `RecordSync`, `UpdateCheck` and `UpdateApplier` do its three steps. `HangarAuth` holds the Hangar sign-in.
+- The agent contract, `agents` settings, schedulers and central client come from MCLibs: [[0006-shared-code-from-mclibs]]. `CentralPackageStates` now refuses a base URL that is not HTTP when the plugin starts, and treats a redirect as a refusal.
+- `MCPackagePlugin` in `bukkit` is the only plugin class; `platforms/engine` holds resources.
+- `agents.model`, the key from before the modalities, is no longer read.

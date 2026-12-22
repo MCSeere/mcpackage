@@ -5,9 +5,10 @@ tags:
   - agents/decision
   - area/architecture
 date: 2026-10-27
-status: accepted
+status: superseded
 related:
   - "[[module-boundaries]]"
+  - "[[0006-shared-code-from-mclibs]]"
 ---
 
 # 0001 Bind MCAgents by Reflection
@@ -27,5 +28,4 @@ related:
 
 ## Evidence
 
-- [[module-boundaries]]
-- `tools/src/main/java/io/github/mcseere/mcpackage/tools/MCAgentsToolAdapter.java`
+- [[2026-10-27-mcpackage-bootstrap]]

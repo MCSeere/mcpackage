@@ -86,20 +86,6 @@ public final class InstallService {
      * @param pluginsDirectory The server's plugins folder.
      * @param stagingDirectory Where downloads wait before they are moved into place.
      * @param clock            The clock install times are read from.
-     */
-    public InstallService(ProviderRegistry registry, PackageStates store, Path pluginsDirectory,
-                          Path stagingDirectory, Clock clock) {
-        this(registry, store, pluginsDirectory, stagingDirectory, clock, FileSelector.none("no AI is set up"));
-    }
-
-    /**
-     * Builds the service with an AI to choose between a version's jars.
-     *
-     * @param registry         The providers in use.
-     * @param store            The state files.
-     * @param pluginsDirectory The server's plugins folder.
-     * @param stagingDirectory Where downloads wait before they are moved into place.
-     * @param clock            The clock install times are read from.
      * @param selector         Asks the AI which of a version's jars to take when no file is named.
      */
     public InstallService(ProviderRegistry registry, PackageStates store, Path pluginsDirectory,

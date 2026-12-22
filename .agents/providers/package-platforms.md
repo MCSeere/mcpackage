@@ -16,17 +16,17 @@ updated: 2026-12-22
 
 # Package Platforms
 
-MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` constant, one provider in `common` and one tool package in `tools`.
+MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` constant, one provider in `common` and one row of `PackageTools.PLATFORMS` in `tools`.
 
 ## Structure
 
-| Platform id | Provider | Tool package | Default API base URL | State file |
-|---|---|---|---|---|
-| `github` | `GithubProvider` | `tools/github/` | `https://api.github.com` | `github.json` |
-| `gitlab` | `GitlabProvider` | `tools/gitlab/` | `https://gitlab.com/api/v4` | `gitlab.json` |
-| `modrinth` | `ModrinthProvider` | `tools/modrinth/` | `https://api.modrinth.com/v2` | `modrinth.json` |
-| `hangar` | `HangarProvider` | `tools/hangar/` | `https://hangar.papermc.io/api/v1` | `papermc.json` |
-| `spigotmc` | `SpigotMCProvider` | `tools/spigotmc/` | `https://api.spigotmc.org/simple/0.2/index.php` | `spigotmc.json` |
+| Platform id | Provider | Default API base URL | State file |
+|---|---|---|---|
+| `github` | `GithubProvider` | `https://api.github.com` | `github.json` |
+| `gitlab` | `GitlabProvider` | `https://gitlab.com/api/v4` | `gitlab.json` |
+| `modrinth` | `ModrinthProvider` | `https://api.modrinth.com/v2` | `modrinth.json` |
+| `hangar` | `HangarProvider` | `https://hangar.papermc.io/api/v1` | `papermc.json` |
+| `spigotmc` | `SpigotMCProvider` | `https://api.spigotmc.org/simple/0.2/index.php` | `spigotmc.json` |
 
 ## Key Concepts
 

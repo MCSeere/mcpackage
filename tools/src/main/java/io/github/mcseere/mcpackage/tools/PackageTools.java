@@ -1,32 +1,10 @@
 package io.github.mcseere.mcpackage.tools;
 
-import io.github.mcseere.mcpackage.tools.github.GithubCheckVersionTool;
-import io.github.mcseere.mcpackage.tools.github.GithubDependencyTool;
-import io.github.mcseere.mcpackage.tools.github.GithubDiscoveryTool;
-import io.github.mcseere.mcpackage.tools.github.GithubDownloadTool;
-import io.github.mcseere.mcpackage.tools.github.GithubRecordTool;
-import io.github.mcseere.mcpackage.tools.gitlab.GitlabCheckVersionTool;
-import io.github.mcseere.mcpackage.tools.gitlab.GitlabDependencyTool;
-import io.github.mcseere.mcpackage.tools.gitlab.GitlabDiscoveryTool;
-import io.github.mcseere.mcpackage.tools.gitlab.GitlabDownloadTool;
-import io.github.mcseere.mcpackage.tools.gitlab.GitlabRecordTool;
-import io.github.mcseere.mcpackage.tools.hangar.HangarCheckVersionTool;
-import io.github.mcseere.mcpackage.tools.hangar.HangarDependencyTool;
-import io.github.mcseere.mcpackage.tools.hangar.HangarDiscoveryTool;
-import io.github.mcseere.mcpackage.tools.hangar.HangarDownloadTool;
-import io.github.mcseere.mcpackage.tools.hangar.HangarRecordTool;
-import io.github.mcseere.mcpackage.tools.modrinth.ModrinthCheckVersionTool;
-import io.github.mcseere.mcpackage.tools.modrinth.ModrinthDependencyTool;
-import io.github.mcseere.mcpackage.tools.modrinth.ModrinthDiscoveryTool;
-import io.github.mcseere.mcpackage.tools.modrinth.ModrinthDownloadTool;
-import io.github.mcseere.mcpackage.tools.modrinth.ModrinthRecordTool;
-import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCCheckVersionTool;
-import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCDependencyTool;
-import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCDiscoveryTool;
-import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCDownloadTool;
-import io.github.mcseere.mcpackage.tools.spigotmc.SpigotMCRecordTool;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcseere.mcpackage.api.model.PlatformType;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The set of tools MCPackage registers, and the category they share.
@@ -46,6 +24,37 @@ public final class PackageTools {
                     + "their dependencies, download them and record them, on GitHub, GitLab, Modrinth, Hangar and SpigotMC.";
 
     /**
+     * What the AI is told about each platform, in registration order.
+     */
+    private static final List<Hints> PLATFORMS = List.of(
+            new Hints(PlatformType.GITHUB, "the repository as owner/repo",
+                    "Words to search GitHub repositories tagged minecraft-plugin for.",
+                    "the repository's plugin.yml or paper-plugin.yml at that release, then the release jar, then the README"),
+            new Hints(PlatformType.GITLAB, "its numeric id or group/project path",
+                    "Words to search GitLab projects for.",
+                    "the repository's plugin.yml or paper-plugin.yml at that release, then the release jar, then the README"),
+            new Hints(PlatformType.MODRINTH, "its slug or id, such as luckperms",
+                    "Words to search Modrinth plugins for.",
+                    "the version's own Modrinth dependency list"),
+            new Hints(PlatformType.HANGAR, "author/slug, such as GeyserMC/Geyser",
+                    "Words to search Hangar projects for.",
+                    "the version's Paper plugin dependencies on Hangar"),
+            new Hints(PlatformType.SPIGOTMC, "its numeric resource id",
+                    "The numeric SpigotMC author id whose resources to list; SpigotMC offers no free-text search.",
+                    "the plugin.yml inside the resource's jar, which is downloaded to read it"));
+
+    /**
+     * What differs between the tools of two platforms.
+     *
+     * @param platform         The platform.
+     * @param project          How the platform addresses a project.
+     * @param query            What a search query means there.
+     * @param dependencySource Where its dependencies are read from.
+     */
+    private record Hints(PlatformType platform, String project, String query, String dependencySource) {
+    }
+
+    /**
      * Prevents instantiation: this class is a holder of a static factory.
      */
     private PackageTools() {
@@ -57,22 +66,12 @@ public final class PackageTools {
      * @param port The server side the tools work through.
      * @return The twenty-five tools, platform by platform, in registration order.
      */
-    public static List<PluginTool> all(PackageToolPort port) {
-        return List.of(
-                new GithubDiscoveryTool(port), new GithubCheckVersionTool(port),
-                new GithubDependencyTool(port), new GithubDownloadTool(port),
-                new GithubRecordTool(port),
-                new GitlabDiscoveryTool(port), new GitlabCheckVersionTool(port),
-                new GitlabDependencyTool(port), new GitlabDownloadTool(port),
-                new GitlabRecordTool(port),
-                new ModrinthDiscoveryTool(port), new ModrinthCheckVersionTool(port),
-                new ModrinthDependencyTool(port), new ModrinthDownloadTool(port),
-                new ModrinthRecordTool(port),
-                new HangarDiscoveryTool(port), new HangarCheckVersionTool(port),
-                new HangarDependencyTool(port), new HangarDownloadTool(port),
-                new HangarRecordTool(port),
-                new SpigotMCDiscoveryTool(port), new SpigotMCCheckVersionTool(port),
-                new SpigotMCDependencyTool(port), new SpigotMCDownloadTool(port),
-                new SpigotMCRecordTool(port));
+    public static List<AgentTool> all(PackageToolPort port) {
+        return PLATFORMS.stream().flatMap(hints -> Stream.<AgentTool>of(
+                new DiscoveryTool(port, hints.platform(), hints.project(), hints.query()),
+                new CheckVersionTool(port, hints.platform(), hints.project()),
+                new DependencyTool(port, hints.platform(), hints.project(), hints.dependencySource()),
+                new DownloadTool(port, hints.platform(), hints.project()),
+                new RecordTool(port, hints.platform(), hints.project()))).toList();
     }
 }

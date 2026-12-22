@@ -70,15 +70,6 @@ public final class JsonNode {
     }
 
     /**
-     * Reports whether the value is an array.
-     *
-     * @return True for an array.
-     */
-    public boolean isArray() {
-        return this.value instanceof List<?>;
-    }
-
-    /**
      * Gets an object member.
      *
      * @param key The member name.

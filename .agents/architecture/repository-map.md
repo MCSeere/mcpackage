@@ -26,9 +26,9 @@ All Java code lives under `io.github.mcseere.mcpackage.{module}`.
 |---|---|---|
 | `api` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. | Yes, `mcpackage-api` |
 | `common` | Platform providers, HTTP, JSON, descriptors, package services, AI file choice, state stores (file and central), version comparison. | Yes, `mcpackage-common` |
-| `tools` | The AI tools, one package per platform, and the reflective MCAgents adapter. | No, bundled only |
-| `bukkit` | Shared Bukkit core: commands, config, MCAgents bridge, platform support, reports, update swap. | Yes, `mcpackage-bukkit` |
-| `platforms:engine` | `MCPackageEnginePlugin`, which detects the server and installs the matching `PlatformSupport`, with `plugin.yml` and `config.yml`. Its shadow jar is the one universal jar. | No |
+| `tools` | The AI tools, one class per operation built once per platform by `PackageTools`. | No, bundled only |
+| `bukkit` | `MCPackagePlugin`, commands, config, reports, the tools' server side, update swap. | Yes, `mcpackage-bukkit` |
+| `platforms:engine` | `plugin.yml` and `config.yml`. Its shadow jar is the one universal jar. | No |
 
 Module rules: [[module-boundaries|Module Boundaries]].
 

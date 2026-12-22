@@ -1,7 +1,6 @@
 /**
- * The shared Bukkit core of MCPackage: the bootstrap every platform entry
- * point extends, the {@code /mcpackage} command, the MCAgents bridge and the
- * server side of the AI tools. Pure Bukkit API: no Paper or Folia type is named
- * here.
+ * The server side of MCPackage: the plugin class, the {@code /mcpackage} command
+ * and what the AI tools read from the server. Pure Bukkit API: no Paper or Folia
+ * type is named here.
  */
 package io.github.mcseere.mcpackage.bukkit;

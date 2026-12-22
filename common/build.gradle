@@ -1,4 +1,7 @@
-// Pure Java: no server or MCAgents type may appear here.
+// Pure Java: no server or MCAgents type may appear here. The server provides Gson and
+// MCLibs the central client, so nothing is shaded.
 dependencies {
     api project(':api')
+    compileOnly 'io.github.mcengine:plugin-libs-common:0.1.0'
+    compileOnly 'com.google.code.gson:gson:2.14.0'
 }

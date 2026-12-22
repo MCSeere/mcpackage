@@ -21,8 +21,8 @@ Adds a `config.yml` setting and reads it into `PackageConfig`.
    `platforms/engine/src/main/resources/config.yml`.
 2. **Read it.** Add a component to the `PackageConfig` record and read it in
    `PackageConfig.from` with a default and bounds, as `http.timeout_seconds` and
-   `search.limit` are. Agent keys belong in `AgentsSettings` instead, covered by
-   `AgentsSettingsTest`.
+   `search.limit` are. The `agents` block is read by
+   the MCLibs `AgentsConfig`, so a new agent key belongs there.
 3. **Use it.** Read the value from `MCPackageRuntime.config()`. `/package reload` rebuilds the
    runtime through `reloadRuntime`, so the key needs no reload code of its own. A token is
    never logged or shown.
@@ -34,7 +34,7 @@ Adds a `config.yml` setting and reads it into `PackageConfig`.
 ./gradlew :bukkit:test
 ```
 
-`AgentsSettingsTest` covers agent keys; add a test beside `PackageConfig` for other keys.
+Add a test beside `PackageConfig` for a key with a fallback or a range.
 
 ## Related
 

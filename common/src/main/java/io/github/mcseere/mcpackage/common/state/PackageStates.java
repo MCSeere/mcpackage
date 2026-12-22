@@ -42,7 +42,9 @@ public interface PackageStates {
      * @param projectId The project, compared ignoring case.
      * @return The record, or empty when the project is not recorded.
      */
-    Optional<InstalledPackage> find(PlatformType platform, String projectId);
+    default Optional<InstalledPackage> find(PlatformType platform, String projectId) {
+        return load(platform).stream().filter(p -> p.projectId().equalsIgnoreCase(projectId)).findFirst();
+    }
 
     /**
      * Writes a record, replacing any earlier one of the same project.

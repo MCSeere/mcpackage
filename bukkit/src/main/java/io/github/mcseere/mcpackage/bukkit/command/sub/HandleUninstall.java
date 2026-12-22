@@ -56,10 +56,8 @@ public final class HandleUninstall implements Subcommand {
 
     @Override
     public void run(CommandSender sender, String[] args) {
-        Optional<PlatformType> platform = (args.length >= 2) ? PlatformType.fromId(args[0]) : Optional.empty();
+        Optional<PlatformType> platform = Arguments.platform(sender, this, args);
         if (platform.isEmpty()) {
-            sender.sendMessage(ChatColor.RED + "[MCPackage] Usage: /package uninstall " + usage()
-                    + " — platform is one of " + String.join(", ", Arguments.platformIds()) + ".");
             return;
         }
         MCPackageRuntime current = this.runtime.get();

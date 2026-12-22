@@ -2,16 +2,13 @@
  * The AI tools MCPackage registers with MCAgents, written in pure Java.
  *
  * <p>There is one tool per platform and operation — discovery, version check,
- * dependency resolution and download for each of GitHub, GitLab, Modrinth,
- * Hangar and SpigotMC — named {@code {Prefix}{Work}Tool} and kept in that
- * platform's sub-package ({@code tools.github}, {@code tools.gitlab},
- * {@code tools.modrinth}, {@code tools.hangar}, {@code tools.spigotmc}). The
- * operation bases, the port and the helpers stay here. Every tool implements
- * {@link io.github.mcseere.mcpackage.tools.PluginTool}, a local mirror of
- * MCAgents' {@code AITool} contract, and is handed to MCAgents as a reflective
- * proxy built by {@link io.github.mcseere.mcpackage.tools.MCAgentsToolAdapter}.
- * Nothing here names a Bukkit, Paper, Spigot, Folia or MCAgents type: the server
- * side supplies what the tools need through
+ * dependency resolution, download and record for each of GitHub, GitLab,
+ * Modrinth, Hangar and SpigotMC. An operation is one class, and
+ * {@link io.github.mcseere.mcpackage.tools.PackageTools} builds it once per
+ * platform. Every tool implements
+ * the {@code AgentTool} contract of MCLibs, which MCAgents runs. Nothing here
+ * names a Bukkit, Paper, Spigot, Folia or MCAgents type: the server side
+ * supplies what the tools need through
  * {@link io.github.mcseere.mcpackage.tools.PackageToolPort}.</p>
  *
  * <p>Every tool checks a {@code mcseere.mcpackage} node before it runs: the

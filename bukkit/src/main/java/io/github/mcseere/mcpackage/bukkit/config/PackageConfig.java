@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.bukkit.config;
 
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import org.bukkit.configuration.ConfigurationSection;
@@ -52,6 +54,6 @@ public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Durat
         long timeoutSeconds = Math.max(5, config.getLong("http.timeout_seconds", 30));
         int limit = Math.max(1, Math.min(25, config.getInt("search.limit", 5)));
         return new PackageConfig(providers, Duration.ofSeconds(timeoutSeconds), limit,
-                AgentsSettings.read(config));
+                AgentsConfig.read(config));
     }
 }

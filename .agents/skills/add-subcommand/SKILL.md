@@ -31,7 +31,7 @@ Adds a `/mcpackage` subcommand that is gated by its own permission node and list
 4. **Keep the thread free.** Work that calls a platform or the disk goes through
    `MCPackageRuntime` services and answers when the future completes, as `HandleSearch`
    does.
-5. **Register it.** Add it to the `subcommands` list in `AbstractMCPackagePlugin`, after
+5. **Register it.** Add it to the `subcommands` list in `MCPackagePlugin`, after
    `HandleHelp`, which must stay first. Help and tab completion pick it up from there.
 6. **Document it.** Add rows to both tables in `wiki/commands.md`.
 

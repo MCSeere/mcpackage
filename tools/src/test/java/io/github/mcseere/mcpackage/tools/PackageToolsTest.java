@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.ProviderException;
@@ -123,22 +125,19 @@ class PackageToolsTest {
         }
     }
 
-    private static PluginTool tool(List<PluginTool> tools, String name) {
+    private static AgentTool tool(List<AgentTool> tools, String name) {
         return tools.stream().filter(t -> t.getName().equals(name)).findFirst().orElseThrow();
     }
 
     @Test
     void registersTwentyFiveDistinctToolsWithValidSchemas() {
-        List<PluginTool> tools = PackageTools.all(new FakePort());
+        List<AgentTool> tools = PackageTools.all(new FakePort());
         assertEquals(25, tools.size());
-        assertEquals(25, tools.stream().map(PluginTool::getName).distinct().count());
-        for (PluginTool t : tools) {
+        assertEquals(25, tools.stream().map(AgentTool::getName).distinct().count());
+        for (AgentTool t : tools) {
             assertTrue(t.getName().matches("mcpackage_(github|gitlab|modrinth|hangar|spigotmc)_(discovery|check_version|dependency|download|record)"), t.getName());
-            String platform = t.getName().split("_")[1];
-            assertTrue(t.getClass().getPackageName().endsWith(".tools." + platform), t.getClass().getName());
             assertEquals(List.of(PackageTools.CATEGORY_ID), t.getCategories());
             assertTrue(t.getParametersJsonSchema().startsWith("{\"type\": \"object\""));
-            assertTrue(t.getClass().getSimpleName().endsWith("Tool"));
             assertEquals(t.getName().endsWith("_download"), t.getParametersJsonSchema().contains("\"required\": [\"project\", \"target_file\"]"));
         }
     }
@@ -146,7 +145,7 @@ class PackageToolsTest {
     @Test
     void checksPermissionsForPlayersAndRefusesUnknownCallers() {
         FakePort port = new FakePort();
-        PluginTool discovery = tool(PackageTools.all(port), "mcpackage_modrinth_discovery");
+        AgentTool discovery = tool(PackageTools.all(port), "mcpackage_modrinth_discovery");
         ToolCaller player = new ToolCaller("player", PLAYER.toString());
         Map<String, Object> args = Map.of("query", "econ");
 
@@ -161,7 +160,7 @@ class PackageToolsTest {
 
     @Test
     void reportsVersionsAndDependenciesAgainstTheServer() {
-        List<PluginTool> tools = PackageTools.all(new FakePort());
+        List<AgentTool> tools = PackageTools.all(new FakePort());
         String version = tool(tools, "mcpackage_hangar_check_version").execute(Map.of("project", "acme/econ"), SERVER).join();
         assertTrue(version.contains("version 2.0") && version.contains("an update is available"), version);
         assertTrue(version.contains("\n- Econ-2.0.jar (10 bytes)\n- Econ-2.0-sources.zip — not a jar\n"), version);
@@ -174,7 +173,7 @@ class PackageToolsTest {
 
     @Test
     void degradesToErrorAnswers() {
-        List<PluginTool> tools = PackageTools.all(new FakePort());
+        List<AgentTool> tools = PackageTools.all(new FakePort());
         assertTrue(tool(tools, "mcpackage_github_check_version").execute(Map.of("project", "limited"), SERVER).join()
                 .equals("Error: Rate limit reached."));
         assertTrue(tool(tools, "mcpackage_github_check_version").execute(Map.of(), SERVER).join()
@@ -202,7 +201,7 @@ class PackageToolsTest {
     @Test
     void recordToolsWriteOneRecordPerProject() {
         FakePort port = new FakePort();
-        PluginTool record = tool(PackageTools.all(port), "mcpackage_github_record");
+        AgentTool record = tool(PackageTools.all(port), "mcpackage_github_record");
         assertTrue(record.getParametersJsonSchema().contains("\"required\": [\"project\", \"version\", \"file_name\"]"));
         ToolCaller player = new ToolCaller("player", PLAYER.toString());
         Map<String, Object> args = Map.of("project", "acme/econ", "version", "v2", "file_name", "Econ-2.jar");
@@ -221,15 +220,5 @@ class PackageToolsTest {
                 .contains("'file_name' argument is required"));
         assertTrue(record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Missing.jar"), SERVER).join()
                 .startsWith("Error: There is no Missing.jar"));
-    }
-
-    @Test
-    void adapterPresentsToolsAsTheForeignInterface() {
-        PluginTool discovery = tool(PackageTools.all(new FakePort()), "mcpackage_github_discovery");
-        FakeAITool proxy = (FakeAITool) MCAgentsToolAdapter.create(FakeAITool.class, discovery);
-        assertEquals(discovery.getName(), proxy.getName());
-        assertEquals(discovery.getParametersJsonSchema(), proxy.getParametersJsonSchema());
-        String answer = proxy.execute(Map.of("query", "econ"), new FakeAITool.FakeAccount("server", "console", "secret")).join();
-        assertTrue(answer.startsWith("Found 1 GitHub project(s)"), answer);
     }
 }

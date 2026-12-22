@@ -37,11 +37,6 @@ public record UninstallReport(PlatformType platform, String projectId, boolean s
     }
 
     @Override
-    public String action() {
-        return "uninstall";
-    }
-
-    @Override
     public String summary() {
         return this.platform.displayName() + " " + this.projectId + ": " + this.message;
     }
