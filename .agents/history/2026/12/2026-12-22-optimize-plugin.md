@@ -45,3 +45,4 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 ### Task 3: fix/command-threading and fix/shutdown-swap
 
 - `InstallService.install` and `UpdateService.update` read the records on the calling thread, which blocked the game thread on the central server. Both now start on a pool thread, as uninstalling already did, and `ToolAccess` runs every tool body there.
+- Current Paper no longer has `com.destroystokyo.paper.PaperConfig`, so the AI was told a Paper server is Spigot. `ServerType` looks for a class of Paper's public API instead.

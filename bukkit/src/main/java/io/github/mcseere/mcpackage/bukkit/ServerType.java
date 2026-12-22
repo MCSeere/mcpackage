@@ -1,7 +1,5 @@
 package io.github.mcseere.mcpackage.bukkit;
 
-import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-
 /**
  * Names the software the server runs, for the AI that picks a release file.
  */
@@ -16,15 +14,15 @@ final class ServerType {
     /**
      * Names the server software.
      *
-     * @param scheduler The server's schedulers, which know Folia.
+     * @param regionized Whether the server is Folia.
      * @return {@code Folia}, {@code Paper} or {@code Spigot}; a fork counts as what it is built on.
      */
-    static String name(PlatformScheduler scheduler) {
-        if (scheduler.isRegionized()) {
+    static String name(boolean regionized) {
+        if (regionized) {
             return "Folia";
         }
         try {
-            Class.forName("com.destroystokyo.paper.PaperConfig");
+            Class.forName("io.papermc.paper.event.player.AsyncChatEvent", false, ServerType.class.getClassLoader());
             return "Paper";
         } catch (ClassNotFoundException e) {
             return "Spigot";
