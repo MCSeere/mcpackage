@@ -35,4 +35,5 @@ updated: 2026-12-22
 * `tools` and `platforms:engine` are never published. Publishing `tools` would leak an
   unresolvable coordinate into the `bukkit` POM, which is why `bukkit` takes it
   `compileOnly`.
-* `platforms:engine` holds only `plugin.yml` and `config.yml`; no module names a Folia type.
+* `platforms:engine` holds only `plugin.yml`, `config.yml` and `PaperServerTypeTest`, which
+  needs the Folia API on its classpath; no module names a Folia type.

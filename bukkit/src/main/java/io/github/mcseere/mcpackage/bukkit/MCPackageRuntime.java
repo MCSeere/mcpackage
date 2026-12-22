@@ -80,8 +80,8 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
         RunReporter reporter = new RunReporter(plugin, scheduler);
-        FileSelector selector = createSelector(plugin, ServerType.name(scheduler) + " " + plugin.getServer().getBukkitVersion(),
-                config, userAgent);
+        FileSelector selector = createSelector(plugin, ServerType.name(scheduler.isRegionized()) + " "
+                + plugin.getServer().getBukkitVersion(), config, userAgent);
         return new MCPackageRuntime(config, registry, store, selector, new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
                 new UninstallService(store, plugins, updateFolder, data.resolve(UNINSTALL_FOLDER)),

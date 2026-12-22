@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -99,7 +100,8 @@ public final class InstallService {
     }
 
     /**
-     * Installs a package.
+     * Installs a package, away from the calling thread, since the records may
+     * be kept on the central server.
      *
      * <p>An agent names the file it chose in {@code targetFile}, and exactly
      * that file is fetched. A caller with no agent of its own, such as
@@ -117,13 +119,21 @@ public final class InstallService {
     public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version,
                                                     String targetFile, boolean record,
                                                     Predicate<String> pluginInstalled) {
+        return CompletableFuture.supplyAsync(() -> start(platform, projectId, version, targetFile, record, pluginInstalled))
+                .thenCompose(Function.identity())
+                .exceptionally(failure -> InstallReport.failed(platform, projectId, Failures.message(failure)));
+    }
+
+    /**
+     * Installs a package, reading its record on the calling thread. The
+     * parameters are those of {@link #install}.
+     *
+     * @return A future completing with the report.
+     */
+    private CompletableFuture<InstallReport> start(PlatformType platform, String projectId, String version,
+                                                   String targetFile, boolean record, Predicate<String> pluginInstalled) {
         // The record is read first, so an installed project costs no request and no AI tokens.
-        Optional<InstalledPackage> existing;
-        try {
-            existing = this.store.find(platform, projectId);
-        } catch (IllegalStateException e) {
-            return done(InstallReport.failed(platform, projectId, e.getMessage()));
-        }
+        Optional<InstalledPackage> existing = this.store.find(platform, projectId);
         if (existing.isPresent()) {
             return done(InstallReport.skipped(platform, projectId, "already installed as " + existing.get().fileName()
                     + " (" + existing.get().version() + "); nothing to do. Run /package update to replace it."));
@@ -135,8 +145,7 @@ public final class InstallService {
         return InstallTarget.choose(provider.get(), projectId, version, targetFile, this.selector)
                 .thenCompose(chosen -> provider.get().download(projectId, chosen.version(), chosen.file(),
                                 this.stagingDirectory, null)
-                        .thenCompose(download -> place(provider.get(), download, chosen.note(), record, pluginInstalled)))
-                .exceptionally(failure -> InstallReport.failed(platform, projectId, Failures.message(failure)));
+                        .thenCompose(download -> place(provider.get(), download, chosen.note(), record, pluginInstalled)));
     }
 
     /**
