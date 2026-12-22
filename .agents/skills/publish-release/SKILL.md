@@ -4,7 +4,7 @@ description: Publish the api, common and bukkit modules and create the GitHub re
 metadata:
   tags: agents/skill area/release
   related: "release-workflows gradle-build-rules"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Publish a Release
@@ -25,7 +25,7 @@ Publishes the library modules and tags the version when a `release/{version}` pu
 1. Branch from `master` as `release/{version}`.
 2. Set `project-version` in `gradle.properties`. Change no other version key.
 3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, the layout used by existing versions. The Release workflow attaches it as the release notes.
-4. Commit as `chore(release): release {version}` and open a pull request into `master`.
+4. Commit as `release: {version}` and open a pull request into `master`.
 5. After the merge, `.github/workflows/publish.yml` publishes `mcpackage-api`, `mcpackage-common` and `mcpackage-bukkit` and tags `v{version}`, then `.github/workflows/release.yml` creates the GitHub release with `MCPackage-{version}.jar`.
 6. To retry a failed release, run the Publish workflow with `workflow_dispatch` on `master`.
 

@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 ## In Progress
 
-- [ ] Optimize the plugin and release 0.12.0: evidence: [[2026-12-22-optimize-plugin]]
+No work is in progress.
 
 ## Planned
 
