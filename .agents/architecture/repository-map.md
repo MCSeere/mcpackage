@@ -11,7 +11,7 @@ source-paths:
   - settings.gradle
   - platforms/
   - gradle.properties
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Repository Map
@@ -28,18 +28,17 @@ All Java code lives under `io.github.mcseere.mcpackage.{module}`.
 | `common` | Platform providers, HTTP, JSON, descriptors, package services, AI file choice, state stores (file and central), version comparison. | Yes, `mcpackage-common` |
 | `tools` | The AI tools, one package per platform, and the reflective MCAgents adapter. | No, bundled only |
 | `bukkit` | Shared Bukkit core: commands, config, MCAgents bridge, platform support, reports, update swap. | Yes, `mcpackage-bukkit` |
-| `platforms:spigotmc`, `platforms:papermc`, `platforms:foliamc` | Per-platform bootstrap and `PlatformSupport`. | No |
-| `platforms:engine` | `MCPackageEnginePlugin`, which detects the server and installs the matching `PlatformSupport`. Its shadow jar is the one universal jar. | No |
+| `platforms:engine` | `MCPackageEnginePlugin`, which detects the server and installs the matching `PlatformSupport`, with `plugin.yml` and `config.yml`. Its shadow jar is the one universal jar. | No |
 
 Module rules: [[module-boundaries|Module Boundaries]].
 
 ## Key files
 
-* `settings.gradle` lists the modules and the MCEngine plugin repository.
-* The root `build.gradle` applies only `io.github.mcengine.build-logic`, which supplies
-  group, version, Maven Central, the Java 25 toolchain, publishing and Shadow.
+* `settings.gradle` lists the modules.
+* The root `build.gradle` applies `io.github.mcengine.build-logic`, which supplies what
+  every module shares.
 * `platforms/engine/src/main/resources/plugin.yml` and `config.yml` are the descriptors
-  shipped in the universal jar. The shadow jar drops the copies from the platform jars.
+  shipped in the universal jar.
 * `.github/workflows/publish.yml` and `release.yml` publish the libraries and the jar.
 
 Build and test commands are in [Build and Test MCPackage](../skills/build-and-test/SKILL.md); build wiring is in [[gradle-build-rules]].

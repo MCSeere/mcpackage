@@ -1,4 +1,4 @@
-package io.github.mcseere.mcpackage.foliamc;
+package io.github.mcseere.mcpackage.engine;
 
 import io.github.mcseere.mcpackage.bukkit.platform.PlatformSupport;
 import org.bukkit.Bukkit;
@@ -12,28 +12,10 @@ import java.util.concurrent.Executor;
  * FoliaMC platform support: Folia's region-aware schedulers.
  *
  * <p>Folia has no main thread, so the Bukkit scheduler does not exist there.
- * Background work runs on the global async scheduler; work touching a player
- * runs on that player's own region, and work touching the console on the
- * global region.</p>
+ * Work touching a player runs on that player's own region, and work touching
+ * the console on the global region.</p>
  */
-public class FoliaPlatformSupport implements PlatformSupport {
-
-    /**
-     * Constructs the support object, for the FoliaMC entry point and for the
-     * universal engine jar when it detects a FoliaMC server.
-     */
-    public FoliaPlatformSupport() {
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Runs work on Folia's global async scheduler.</p>
-     */
-    @Override
-    public Executor createAsyncExecutor(JavaPlugin plugin) {
-        return command -> Bukkit.getAsyncScheduler().runNow(plugin, task -> command.run());
-    }
+final class FoliaPlatformSupport implements PlatformSupport {
 
     /**
      * {@inheritDoc}

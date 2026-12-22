@@ -1,6 +1,6 @@
 ---
 name: 0003 Ship Disabled by Default
-description: Every platform config.yml ships enable false so a fresh install does nothing until the owner configures it.
+description: The shipped config.yml has enable false so a fresh install does nothing until the owner configures it.
 tags:
   - agents/decision
   - area/config
@@ -19,12 +19,11 @@ A fresh install must never start against a store nobody chose, such as the wrong
 
 ## Decision
 
-The engine, spigotmc, papermc and foliamc `config.yml` files ship `enable: false`.
+The shipped `config.yml` has `enable: false`.
 
 ## Consequences
 
 - "Nothing happened" is a valid first run until an operator sets `enable: true`.
-- The four `config.yml` copies stay identical ([Add a Config Key](../skills/add-config-key/SKILL.md)).
 
 ## Evidence
 

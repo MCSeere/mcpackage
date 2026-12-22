@@ -1,0 +1,34 @@
+---
+name: 2026-12-22 Optimize Plugin
+description: Task record for building MCPackage with build-logic 0.3.0 from one platform module, sharing code through MCLibs and giving each class one job; closes with release 0.12.0.
+tags:
+  - agents/history
+  - area/build
+date: 2026-12-22
+---
+
+# Optimize Plugin
+
+**Status:** in progress
+
+## Goal
+
+Less code to maintain with the same behaviour: the build comes from the convention plugin, one platform module is left, code other MCEngine family plugins also carry comes from the MCLibs plugin, and each class has one job.
+
+## Tasks
+
+| # | Title | Branch | Scope |
+|---|---|---|---|
+| 1 | Build with the convention plugin only | `build/convention-plugin` | Gradle files, `platforms/` |
+| 2 | Share code through MCLibs and split mixed classes | `refactor/single-responsibility` | `common`, `tools`, `bukkit`, `platforms/engine` |
+| 3 | Keep commands off the game thread and recognize Paper | `fix/command-threading` | `common/service`, `bukkit` |
+| 4 | Release 0.12.0 | `release/0.12.0` | version, changelog, human and agent docs |
+
+## Progress
+
+### Task 1: build/convention-plugin
+
+- `io.github.mcengine.build-logic` 0.3.0 comes from the Gradle Plugin Portal and supplies the dependencies, `plugin.yml` expansion and the shaded jar that each module configured before.
+- `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone: only the engine jar was ever shipped. Their schedulers are now `BukkitPlatformSupport` in `bukkit` and `FoliaPlatformSupport` in `platforms/engine`.
+- `exportJar` and `ENGINE_PLUGIN_JAR_PATH` are gone; the GitHub release ships the jar.
+- `./gradlew build` passes. The engine jar has the same `plugin.yml` and `config.yml` as before, and the same classes apart from the removed entry points and the renamed schedulers.

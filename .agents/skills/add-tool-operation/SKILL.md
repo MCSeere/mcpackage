@@ -4,7 +4,7 @@ description: Steps for adding a new kind of MCAgents tool that every package pla
 metadata:
   tags: agents/skill area/tools
   related: "permission-nodes module-boundaries"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Tool Operation
@@ -35,7 +35,7 @@ Adds a kind of MCAgents tool that every package platform offers, such as a sixth
 5. **Test.** Raise the tool count in `PackageToolsTest` and cover the new answer and its
    refusals there with the fake port and provider.
 6. **Document it.** Add the tool to the tables in `wiki/ai-tools.md`, update its tool count,
-   and update the count in the `softdepend` comment of the four `plugin.yml` files.
+   and update the count in the `softdepend` comment of `plugin.yml`.
 
 ## Verification
 

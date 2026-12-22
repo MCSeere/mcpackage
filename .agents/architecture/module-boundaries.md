@@ -12,7 +12,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Module Boundaries
@@ -24,10 +24,10 @@ updated: 2026-12-05
   proxy. The server side supplies what a tool needs through `PackageToolPort`.
 * `bukkit` compiles against `spigot-api` only. It registers the tools with MCAgents through
   `bukkit/bridge/mcagents`, and only when MCAgents is present (`softdepend`).
-* `bukkit` and the three platform modules declare their sibling modules `compileOnly`.
-  `platforms:engine` is the one module that bundles everything with `implementation`.
-* `tools` and the platform modules are never published. Publishing `tools` would leak an
+* The convention plugin gives `bukkit` the `api` and `common` modules, and bundles every
+  module into `platforms:engine`.
+* `tools` and `platforms:engine` are never published. Publishing `tools` would leak an
   unresolvable coordinate into the `bukkit` POM, which is why `bukkit` takes it
   `compileOnly`.
-* Folia-specific calls live in `platforms:foliamc`. The engine compiles against
-  `spigot-api` alone and picks the `PlatformSupport` by reflection at runtime.
+* Folia types appear only in `platforms:engine`, which compiles against `folia-api` and
+  picks the `PlatformSupport` when the plugin enables.
