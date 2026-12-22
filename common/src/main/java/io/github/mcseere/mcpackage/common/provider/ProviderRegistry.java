@@ -5,7 +5,6 @@ import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import io.github.mcseere.mcpackage.common.http.HttpTransport;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -68,14 +67,5 @@ public final class ProviderRegistry {
      */
     public Set<PlatformType> platforms() {
         return this.providers.keySet();
-    }
-
-    /**
-     * Gets every provider.
-     *
-     * @return The providers, in platform order.
-     */
-    public Collection<IPlatformProvider> all() {
-        return this.providers.values();
     }
 }

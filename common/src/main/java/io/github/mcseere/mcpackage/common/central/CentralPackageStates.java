@@ -88,12 +88,6 @@ public final class CentralPackageStates implements PackageStates {
 
     /** {@inheritDoc} */
     @Override
-    public Optional<InstalledPackage> find(PlatformType platform, String projectId) {
-        return load(platform).stream().filter(p -> p.projectId().equalsIgnoreCase(projectId)).findFirst();
-    }
-
-    /** {@inheritDoc} */
-    @Override
     public void record(InstalledPackage record) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("platform", record.platform().id());

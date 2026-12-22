@@ -69,11 +69,6 @@ public record UpdateReport(boolean applied, List<Entry> entries, String error) i
     }
 
     @Override
-    public String action() {
-        return this.applied ? "update" : "update check";
-    }
-
-    @Override
     public String summary() {
         if (!this.error.isEmpty()) {
             return "The update did not run: " + this.error;

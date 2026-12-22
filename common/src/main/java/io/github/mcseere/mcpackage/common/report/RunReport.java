@@ -11,13 +11,6 @@ import java.util.List;
 public interface RunReport {
 
     /**
-     * Gets the run's name, such as {@code update}.
-     *
-     * @return The action.
-     */
-    String action();
-
-    /**
      * Gets a one-line outcome.
      *
      * @return The summary.

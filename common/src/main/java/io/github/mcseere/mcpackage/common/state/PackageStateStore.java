@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Reads and writes the state files, one per platform ({@code github.json},
@@ -91,18 +90,6 @@ public final class PackageStateStore implements PackageStates {
             records.addAll(load(platform));
         }
         return List.copyOf(records);
-    }
-
-    /**
-     * Finds the record of one project.
-     *
-     * @param platform  The platform.
-     * @param projectId The project, compared ignoring case.
-     * @return The record, or empty when the project is not recorded.
-     */
-    @Override
-    public synchronized Optional<InstalledPackage> find(PlatformType platform, String projectId) {
-        return load(platform).stream().filter(p -> p.projectId().equalsIgnoreCase(projectId)).findFirst();
     }
 
     /**

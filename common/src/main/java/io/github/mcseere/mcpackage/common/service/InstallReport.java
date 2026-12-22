@@ -91,11 +91,6 @@ public record InstallReport(PlatformType platform, String projectId, boolean suc
     }
 
     @Override
-    public String action() {
-        return "install";
-    }
-
-    @Override
     public String summary() {
         return this.platform.displayName() + " " + this.projectId + ": " + this.message;
     }

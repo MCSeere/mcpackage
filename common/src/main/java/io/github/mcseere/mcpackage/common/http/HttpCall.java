@@ -1,7 +1,6 @@
 package io.github.mcseere.mcpackage.common.http;
 
 import java.net.URI;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -43,18 +42,5 @@ public record HttpCall(String method, URI uri, Map<String, String> headers, Stri
      */
     public static HttpCall post(URI uri, Map<String, String> headers) {
         return new HttpCall("POST", uri, headers, "");
-    }
-
-    /**
-     * Copies this request with one header added or replaced.
-     *
-     * @param name  The header name.
-     * @param value The header value.
-     * @return The new request.
-     */
-    public HttpCall withHeader(String name, String value) {
-        Map<String, String> copy = new LinkedHashMap<>(this.headers);
-        copy.put(name, value);
-        return new HttpCall(this.method, this.uri, copy, this.body);
     }
 }
