@@ -3,7 +3,7 @@ name: Open Work
 description: Work that is in progress or planned for the mcpackage repository, with the evidence for each item.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Open Work

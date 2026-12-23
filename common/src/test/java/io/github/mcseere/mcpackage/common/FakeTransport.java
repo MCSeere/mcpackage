@@ -1,8 +1,8 @@
 package io.github.mcseere.mcpackage.common;
 
-import io.github.mcseere.mcpackage.common.http.HttpCall;
-import io.github.mcseere.mcpackage.common.http.HttpResult;
-import io.github.mcseere.mcpackage.common.http.HttpTransport;
+import io.github.mcengine.mclibs.common.http.HttpCall;
+import io.github.mcengine.mclibs.common.http.HttpResult;
+import io.github.mcengine.mclibs.common.http.HttpTransport;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

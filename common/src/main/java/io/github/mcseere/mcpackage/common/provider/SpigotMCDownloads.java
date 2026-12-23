@@ -1,13 +1,14 @@
 package io.github.mcseere.mcpackage.common.provider;
 
+import io.github.mcengine.mclibs.common.http.HttpResult;
+import io.github.mcengine.mclibs.common.http.HttpTransport;
+import io.github.mcengine.mclibs.common.http.RestClient;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.PackageFile;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
-import io.github.mcseere.mcpackage.common.http.HttpCall;
-import io.github.mcseere.mcpackage.common.http.HttpResult;
-import io.github.mcseere.mcpackage.common.provider.AbstractHttpProvider.JarPayload;
+import io.github.mcseere.mcpackage.common.provider.AbstractProvider.JarPayload;
 
 import java.net.URI;
 import java.util.Locale;
@@ -35,17 +36,26 @@ final class SpigotMCDownloads {
     private static final Pattern DISPOSITION = Pattern.compile("filename\\*?=(?:UTF-8'')?\"?([^\";]+)\"?", Pattern.CASE_INSENSITIVE);
 
     /**
-     * Sends the requests.
+     * What the pages may answer with: the jar, or a page linking it.
+     */
+    private static final String ACCEPT = "application/java-archive,application/octet-stream,text/html;q=0.8,*/*;q=0.5";
+
+    /**
+     * Sends the requests, as a browser would.
      */
     private final ProviderRequests http;
 
     /**
      * Builds the downloader.
      *
-     * @param http Sends the requests, with the provider's headers.
+     * @param name      The platform's display name, for messages.
+     * @param website   The website that serves the pages.
+     * @param transport Sends the requests.
+     * @param userAgent The plugin's {@code User-Agent}.
      */
-    SpigotMCDownloads(ProviderRequests http) {
-        this.http = http;
+    SpigotMCDownloads(String name, String website, HttpTransport transport, String userAgent) {
+        this.http = new ProviderRequests(name,
+                new RestClient(transport, website, "Mozilla/5.0 (compatible; " + userAgent + ")", Map::of));
     }
 
     /**
@@ -58,7 +68,7 @@ final class SpigotMCDownloads {
     CompletableFuture<JarPayload> fetch(PackageVersion version, PackageFile file) {
         String page = file.url();
         String fallbackName = file.name();
-        return this.http.fetch(HttpCall.get(URI.create(page), browserHeaders()), "the download of resource " + version.projectId())
+        return this.http.get(URI.create(page), ACCEPT, "the download of resource " + version.projectId())
                 .thenCompose(result -> {
                     if (JarDescriptorReader.isJar(result.body())) {
                         return CompletableFuture.completedFuture(new JarPayload(result.body(), fileName(result, fallbackName)));
@@ -69,7 +79,7 @@ final class SpigotMCDownloads {
                                 + "download or a browser check). Download it by hand from " + page + ".");
                     }
                     URI next = result.finalUri().resolve(link.group(1).replace("&amp;", "&"));
-                    return this.http.fetch(HttpCall.get(next, browserHeaders()), "the download of resource " + version.projectId())
+                    return this.http.get(next, ACCEPT, "the download of resource " + version.projectId())
                             .thenApply(jar -> {
                                 if (!JarDescriptorReader.isJar(jar.body())) {
                                     throw new ProviderException(Reason.UNSUPPORTED, "The download linked from " + page
@@ -78,17 +88,6 @@ final class SpigotMCDownloads {
                                 return new JarPayload(jar.body(), fileName(jar, fallbackName));
                             });
                 });
-    }
-
-    /**
-     * Builds the headers a download page expects from a browser.
-     *
-     * @return The headers.
-     */
-    private Map<String, String> browserHeaders() {
-        Map<String, String> headers = this.http.headers("application/java-archive,application/octet-stream,text/html;q=0.8,*/*;q=0.5");
-        headers.put("User-Agent", "Mozilla/5.0 (compatible; " + headers.get("User-Agent") + ")");
-        return headers;
     }
 
     /**

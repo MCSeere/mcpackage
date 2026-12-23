@@ -4,7 +4,7 @@ description: Steps for adding a new plugin source next to GitHub, GitLab, Modrin
 metadata:
   tags: agents/skill area/providers
   related: "package-platforms module-boundaries"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
 ---
 
 # Add a Package Platform
@@ -35,7 +35,7 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
    addresses a project, what a search query means and where dependencies come from. The five
    tools follow from it.
 6. **Test.** Add the provider's cases to `common` `ProviderTest` against a fake
-   `HttpTransport` (`FakeTransport`), raise the tool count in `PackageToolsTest`, and
+   MCLibs `HttpTransport` (`FakeTransport`), raise the tool count in `PackageToolsTest`, and
    add the new tools to `tools/src/test/resources/tool-contract.txt`.
 7. **Document it.** Add the platform to `wiki/platforms.md`, its tokens to
    `wiki/configuration.md`, the new tool count and names to `wiki/ai-tools.md`, the

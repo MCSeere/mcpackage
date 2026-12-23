@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.common.service;
 
+import io.github.mcengine.mclibs.common.version.VersionComparator;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
@@ -7,7 +8,6 @@ import io.github.mcseere.mcpackage.common.Failures;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Entry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Status;
-import io.github.mcseere.mcpackage.common.version.VersionComparator;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;

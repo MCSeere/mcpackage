@@ -11,7 +11,7 @@ source-paths:
   - settings.gradle
   - platforms/
   - gradle.properties
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Repository Map
@@ -25,7 +25,7 @@ All Java code lives under `io.github.mcseere.mcpackage.{module}`.
 | Module | Holds | Published |
 |---|---|---|
 | `api` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. | Yes, `mcpackage-api` |
-| `common` | Platform providers, HTTP, JSON, descriptors, package services, AI file choice, state stores (file and central), version comparison. | Yes, `mcpackage-common` |
+| `common` | Platform providers, descriptors, package services, AI file choice, state stores (file and central). | Yes, `mcpackage-common` |
 | `tools` | The AI tools, one class per operation built once per platform by `PackageTools`. | No, bundled only |
 | `bukkit` | `MCPackagePlugin`, commands, config, reports, the tools' server side, update swap. | Yes, `mcpackage-bukkit` |
 | `platforms:engine` | `plugin.yml` and `config.yml`. Its shadow jar is the one universal jar. | No |
