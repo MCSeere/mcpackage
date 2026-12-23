@@ -3,8 +3,6 @@ package io.github.mcseere.mcpackage.common.provider;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -46,16 +44,6 @@ final class ProviderCalls {
      */
     static <T> CompletableFuture<T> failed(Reason reason, String message) {
         return CompletableFuture.failedFuture(new ProviderException(reason, message));
-    }
-
-    /**
-     * URL-encodes one query value or path segment.
-     *
-     * @param value The raw value.
-     * @return The encoded value, with spaces as {@code %20}.
-     */
-    static String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
     /**

@@ -13,7 +13,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Module Boundaries
@@ -25,10 +25,10 @@ updated: 2026-12-22
 * `bukkit` compiles against `spigot-api` only. `MCPackagePlugin` registers the tools with
   the MCLibs `AgentService` that MCAgents provides, and only when it runs (`softdepend`).
   Threading differences between servers are behind the MCLibs `PlatformScheduler`.
-* `common` reads JSON with Gson, `compileOnly` because every server ships it.
+* `common` reads JSON with the MCLibs `Json`; Gson is `compileOnly` because every server ships it.
 * MCLibs (`io.github.mcengine:plugin-libs-*`) is `compileOnly` and `depend` in
   `plugin.yml`: the server loads it once for every plugin. `common` uses its central
-  client, `tools` its agent contract, `bukkit` its scheduler, `agents` settings and agent
+  client, HTTP, JSON, version comparison and the GitHub and GitLab clients, `tools` its agent contract, `bukkit` its scheduler, `agents` settings and agent
   lookup. Nothing is shaded: [[0006-shared-code-from-mclibs]].
 * The convention plugin gives `bukkit` the `api` and `common` modules, and bundles every
   module into `platforms:engine`.

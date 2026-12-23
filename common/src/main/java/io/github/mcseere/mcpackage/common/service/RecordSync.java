@@ -1,9 +1,9 @@
 package io.github.mcseere.mcpackage.common.service;
 
+import io.github.mcengine.mclibs.common.version.VersionComparator;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
-import io.github.mcseere.mcpackage.common.version.VersionComparator;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

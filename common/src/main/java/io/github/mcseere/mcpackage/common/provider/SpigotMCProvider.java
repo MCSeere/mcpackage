@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.common.provider;
 
+import io.github.mcengine.mclibs.common.http.HttpTransport;
+import io.github.mcengine.mclibs.common.json.JsonNode;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
@@ -8,8 +10,6 @@ import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
-import io.github.mcseere.mcpackage.common.http.HttpTransport;
-import io.github.mcseere.mcpackage.common.json.JsonNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,7 +60,7 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
      */
     public SpigotMCProvider(HttpTransport transport, ProviderSettings settings, String userAgent) {
         super(PlatformType.SPIGOTMC, transport, settings, userAgent);
-        this.downloads = new SpigotMCDownloads(http());
+        this.downloads = new SpigotMCDownloads(name(), WEB, transport, userAgent);
     }
 
     @Override

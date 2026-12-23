@@ -25,7 +25,7 @@ updated: 2026-12-05
 | Path | Purpose |
 |------|---------|
 | `api/` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. Published. |
-| `common/` | Platform providers, HTTP, JSON, descriptors, services, state stores. Published. |
+| `common/` | Platform providers, descriptors, services, state stores. Published. |
 | `tools/` | AI tools, one class per operation. Bundled, not published. |
 | `bukkit/` | All server code: `MCPackagePlugin`, commands, config, reports, update swap. Published. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the shipped jar. |
@@ -40,7 +40,7 @@ updated: 2026-12-05
 
 ## External Integrations
 
-- MCLibs, hard dependency: the agent contract, the scheduler and the central client. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- MCLibs, hard dependency (0.2.0 or newer): the agent contract, the scheduler, the central client, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Plugin sources GitHub, GitLab, Modrinth, Hangar and SpigotMC over HTTP: [Package Platforms](.agents/providers/package-platforms.md).
 
 ## Documentation

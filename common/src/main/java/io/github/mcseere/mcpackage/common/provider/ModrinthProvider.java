@@ -1,5 +1,8 @@
 package io.github.mcseere.mcpackage.common.provider;
 
+import io.github.mcengine.mclibs.common.http.HttpTransport;
+import io.github.mcengine.mclibs.common.json.Json;
+import io.github.mcengine.mclibs.common.json.JsonNode;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.DependencyKind;
@@ -9,10 +12,6 @@ import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
-import io.github.mcseere.mcpackage.common.http.HttpCall;
-import io.github.mcseere.mcpackage.common.http.HttpTransport;
-import io.github.mcseere.mcpackage.common.json.Json;
-import io.github.mcseere.mcpackage.common.json.JsonNode;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -20,11 +19,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
+import static io.github.mcengine.mclibs.common.http.RestClient.encode;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
-import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.encode;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
 
@@ -140,9 +138,8 @@ public final class ModrinthProvider extends AbstractHttpProvider {
 
     @Override
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
-        // Files are served from Modrinth's CDN, which takes no token.
-        HttpCall call = HttpCall.get(URI.create(file.url()), Map.of("User-Agent", http().headers(null).get("User-Agent")));
-        return http().fetch(call, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
+        // Files are served from Modrinth's CDN, which is outside the base URL and so gets no token.
+        return http().get(URI.create(file.url()), null, file.name()).thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
     /**

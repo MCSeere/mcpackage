@@ -1,9 +1,9 @@
 package io.github.mcseere.mcpackage.common.provider;
 
+import io.github.mcengine.mclibs.common.http.HttpTransport;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
-import io.github.mcseere.mcpackage.common.http.HttpTransport;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -41,8 +41,8 @@ public final class ProviderRegistry {
     public static ProviderRegistry create(HttpTransport transport, Map<PlatformType, ProviderSettings> settings, String userAgent) {
         Map<PlatformType, IPlatformProvider> providers = new EnumMap<>(PlatformType.class);
         settings.forEach((platform, value) -> providers.put(platform, switch (platform) {
-            case GITHUB -> new GithubProvider(transport, value, userAgent);
-            case GITLAB -> new GitlabProvider(transport, value, userAgent);
+            case GITHUB -> GitHostProvider.github(transport, value, userAgent);
+            case GITLAB -> GitHostProvider.gitlab(transport, value, userAgent);
             case MODRINTH -> new ModrinthProvider(transport, value, userAgent);
             case HANGAR -> new HangarProvider(transport, value, userAgent);
             case SPIGOTMC -> new SpigotMCProvider(transport, value, userAgent);

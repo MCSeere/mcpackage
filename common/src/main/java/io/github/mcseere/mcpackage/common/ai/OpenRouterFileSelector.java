@@ -1,11 +1,11 @@
 package io.github.mcseere.mcpackage.common.ai;
 
+import io.github.mcengine.mclibs.common.http.HttpCall;
+import io.github.mcengine.mclibs.common.http.HttpResult;
+import io.github.mcengine.mclibs.common.http.HttpTransport;
+import io.github.mcengine.mclibs.common.json.Json;
+import io.github.mcengine.mclibs.common.json.JsonNode;
 import io.github.mcseere.mcpackage.common.Failures;
-import io.github.mcseere.mcpackage.common.http.HttpCall;
-import io.github.mcseere.mcpackage.common.http.HttpResult;
-import io.github.mcseere.mcpackage.common.http.HttpTransport;
-import io.github.mcseere.mcpackage.common.json.Json;
-import io.github.mcseere.mcpackage.common.json.JsonNode;
 
 import java.net.URI;
 import java.util.ArrayList;

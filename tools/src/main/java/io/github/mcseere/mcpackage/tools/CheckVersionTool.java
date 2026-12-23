@@ -2,12 +2,12 @@ package io.github.mcseere.mcpackage.tools;
 
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.agent.ToolArguments;
+import io.github.mcengine.mclibs.common.version.VersionComparator;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PackageFile;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.common.version.VersionComparator;
 
 import java.util.Map;
 import java.util.Optional;

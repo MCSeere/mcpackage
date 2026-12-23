@@ -1,10 +1,14 @@
 package io.github.mcseere.mcpackage.common.http;
 
+import io.github.mcengine.mclibs.common.http.HttpResult;
+import io.github.mcengine.mclibs.common.http.HttpStatusException;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 
 import java.net.http.HttpTimeoutException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 
 /**
  * Turns HTTP failures into {@link ProviderException}s with readable messages.
@@ -15,6 +19,28 @@ public final class HttpErrors {
      * Prevents instantiation: this class is a holder of static helpers.
      */
     private HttpErrors() {
+    }
+
+    /**
+     * Runs a request so that it fails only with a {@link ProviderException},
+     * possibly wrapped in a {@link CompletionException}.
+     *
+     * @param platform The platform's display name, for the message.
+     * @param what     What is being fetched, for the message.
+     * @param request  The request.
+     * @param <T>      The result type.
+     * @return The request's future, with readable failures.
+     */
+    public static <T> CompletableFuture<T> explained(String platform, String what, Supplier<CompletableFuture<T>> request) {
+        CompletableFuture<T> sent;
+        try {
+            sent = request.get();
+        } catch (RuntimeException e) {
+            sent = CompletableFuture.failedFuture(e);
+        }
+        return sent.exceptionally(failure -> {
+            throw wrap(platform, what, failure);
+        });
     }
 
     /**
@@ -29,7 +55,7 @@ public final class HttpErrors {
      * @param result   The response.
      * @return The error.
      */
-    public static ProviderException forStatus(String platform, String what, HttpResult result) {
+    private static ProviderException forStatus(String platform, String what, HttpResult result) {
         int status = result.status();
         boolean limitSpent = "0".equals(result.header("x-ratelimit-remaining").orElse(""));
         if (status == 429 || (status == 403 && limitSpent)) {
@@ -58,6 +84,9 @@ public final class HttpErrors {
         Throwable cause = unwrap(failure);
         if (cause instanceof ProviderException provider) {
             return provider;
+        }
+        if (cause instanceof HttpStatusException refused) {
+            return forStatus(platform, what, refused.result());
         }
         if (cause instanceof HttpTimeoutException) {
             return new ProviderException(Reason.NETWORK, platform + " timed out while fetching " + what + ".", cause);

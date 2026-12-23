@@ -24,7 +24,7 @@ Depend on the MCLibs plugin at runtime (`depend` in `plugin.yml`) and compile ag
 ## Consequences
 
 - A change to the agent contract fails the build instead of failing at runtime.
-- MCPackage needs MCLibs 0.1.0 or newer on the server, and the AI tools need MCAgents 7.0.0 or newer.
+- MCPackage needs MCLibs 0.2.0 or newer on the server, and the AI tools need MCAgents 7.0.0 or newer.
 - The libraries resolve from GitHub Packages, so a build needs `GITHUB_ACTOR` and `GITHUB_TOKEN`.
 - `UpdateFolderSwap` must not use MCLibs: it runs at JVM exit, after every plugin is unloaded.
 

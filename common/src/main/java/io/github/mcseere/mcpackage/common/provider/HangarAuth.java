@@ -1,9 +1,8 @@
 package io.github.mcseere.mcpackage.common.provider;
 
-import io.github.mcseere.mcpackage.common.http.HttpCall;
-import io.github.mcseere.mcpackage.common.json.JsonNode;
 
-import java.net.URI;
+import io.github.mcengine.mclibs.common.http.RestClient;
+
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -67,10 +66,8 @@ final class HangarAuth {
         if (this.apiKey.isEmpty() || isFresh()) {
             return call.get();
         }
-        URI uri = this.http.api("/authenticate?apiKey=" + ProviderCalls.encode(this.apiKey));
-        return this.http.fetch(HttpCall.post(uri, Map.of("User-Agent", this.http.headers(null).get("User-Agent"))), "an API token")
-                .thenCompose(result -> {
-                    JsonNode json = this.http.parseJson(result, "an API token");
+        return this.http.postForJson("/authenticate?apiKey=" + RestClient.encode(this.apiKey), "an API token")
+                .thenCompose(json -> {
                     this.jwt = json.get("token").text();
                     // Renew a minute early so a request never carries an expired token.
                     long lifetime = Math.max(0, json.get("expiresIn").asLong(0) - 60_000);

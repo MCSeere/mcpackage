@@ -10,8 +10,7 @@ import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import io.github.mcseere.mcpackage.common.http.HttpErrors;
-import io.github.mcseere.mcpackage.common.provider.GithubProvider;
-import io.github.mcseere.mcpackage.common.provider.GitlabProvider;
+import io.github.mcseere.mcpackage.common.provider.GitHostProvider;
 import io.github.mcseere.mcpackage.common.provider.HangarProvider;
 import io.github.mcseere.mcpackage.common.provider.ModrinthProvider;
 import io.github.mcseere.mcpackage.common.provider.SpigotMCProvider;
@@ -45,14 +44,14 @@ class ProviderTest {
     @Test
     void githubSearchesVersionsAndDownloads(@TempDir Path dir) {
         FakeTransport http = new FakeTransport()
-                .text("/search/repositories?q=econ+topic:minecraft-plugin", """
+                .text("/search/repositories?q=econ%20topic%3Aminecraft-plugin", """
                         {"items": [{"full_name": "acme/econ", "name": "econ", "owner": {"login": "acme"},
                           "description": "Money", "html_url": "https://github.com/acme/econ", "stargazers_count": 7}]}""")
                 .text("/repos/acme/econ/releases/latest", """
                         {"tag_name": "v1.2.0", "published_at": "2026-01-01T00:00:00Z",
                          "assets": [{"id": 5, "name": "notes.txt", "size": 3}, {"id": 9, "name": "Econ-1.2.0.jar", "size": 10}]}""")
                 .bytes("/releases/assets/9", FakeTransport.jar("name: Econ\ndepend: [Vault]"));
-        GithubProvider github = new GithubProvider(http, settings(PlatformType.GITHUB, "secret"), UA);
+        GitHostProvider github = GitHostProvider.github(http, settings(PlatformType.GITHUB, "secret"), UA);
 
         List<PackageInfo> found = github.search("econ", 5).join();
         assertEquals("acme/econ", found.get(0).projectId());
@@ -133,9 +132,12 @@ class ProviderTest {
     void githubRejectsBadIdsAndReportsRateLimits() {
         FakeTransport http = new FakeTransport()
                 .answer("/releases/latest", 403, Map.of("x-ratelimit-remaining", List.of("0")), new byte[0]);
-        GithubProvider github = new GithubProvider(http, settings(PlatformType.GITHUB, ""), UA);
+        GitHostProvider github = GitHostProvider.github(http, settings(PlatformType.GITHUB, ""), UA);
         assertEquals(Reason.INVALID_INPUT, failure(github.latestVersion("not a repo")).reason());
         assertEquals(Reason.RATE_LIMITED, failure(github.latestVersion("acme/econ")).reason());
+        ProviderException none = failure(github.version("acme/econ", "v9"));
+        assertEquals(Reason.NOT_FOUND, none.reason());
+        assertEquals("GitHub has no release v9 of acme/econ.", none.getMessage());
         assertFalse(http.call("/releases/latest").headers().containsKey("Authorization"));
     }
 
@@ -147,7 +149,7 @@ class ProviderTest {
                          "assets": {"links": [{"name": "Tool.jar", "url": "https://x/other",
                            "direct_asset_url": "https://gitlab.com/acme/tool/-/releases/2.0.0/downloads/bin/Tool.jar"}]}}""")
                 .bytes("/releases/2.0.0/downloads/bin/Tool.jar", FakeTransport.jar("name: Tool"));
-        GitlabProvider gitlab = new GitlabProvider(http, settings(PlatformType.GITLAB, "tok"), UA);
+        GitHostProvider gitlab = GitHostProvider.gitlab(http, settings(PlatformType.GITLAB, "tok"), UA);
         DownloadResult download = gitlab.download("acme/tool", "", "Tool.jar", dir, "Renamed.jar").join();
         assertEquals("2.0.0", download.version());
         assertEquals(dir.resolve("Renamed.jar"), download.file());

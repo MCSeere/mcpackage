@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.common.provider;
 
+import io.github.mcengine.mclibs.common.http.HttpTransport;
+import io.github.mcengine.mclibs.common.json.JsonNode;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.DependencyKind;
@@ -9,9 +11,6 @@ import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
-import io.github.mcseere.mcpackage.common.http.HttpCall;
-import io.github.mcseere.mcpackage.common.http.HttpTransport;
-import io.github.mcseere.mcpackage.common.json.JsonNode;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -20,8 +19,8 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 
+import static io.github.mcengine.mclibs.common.http.RestClient.encode;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.clamp;
-import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.encode;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.guarded;
 import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
 
@@ -133,7 +132,7 @@ public final class HangarProvider extends AbstractHttpProvider {
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
         // A version carries one Paper file, served by the download endpoint, which locate() already matched by name.
         URI uri = http().api("/projects/" + version.projectId() + "/versions/" + encode(version.versionId()) + "/" + PAPER + "/download");
-        return this.auth.with(() -> http().fetch(HttpCall.get(uri, http().headers(null)), file.name()))
+        return this.auth.with(() -> http().get(uri, null, file.name()))
                 .thenApply(result -> new JarPayload(result.body(), file.name()));
     }
 
