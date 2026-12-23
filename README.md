@@ -48,9 +48,10 @@ The system separates authentication from state management.
 | [Platforms](wiki/platforms.md) | How each platform addresses a project and what it supports. |
 | [AI tools](wiki/ai-tools.md) | The twenty-five MCAgents tools and who may use them. |
 
-## ⚖️ License & Terms of Use
+## License
 
-This software is **PROPRIETARY AND COMMERCIAL**. It is not open-source.
-Usage is strictly limited to authorized MCSeere organizations, individuals with explicit written permission, and users holding an active monthly or yearly subscription. Reverse engineering, redistribution, and unauthorized sharing are strictly prohibited.
-
-Please see the [LICENSE](LICENSE) file for full legal terms and conditions.
+MCPackage is open core. You may use, change and sell it under the
+[MCSeere Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCSeere/mcpackage>.
+[Read what this means](https://mcengine.github.io/license/).
