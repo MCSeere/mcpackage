@@ -1,11 +1,10 @@
 package io.github.mcseere.mcpackage.common.provider;
 
-import io.github.mcengine.mclibs.common.git.GitAsset;
-import io.github.mcengine.mclibs.common.git.GitHost;
-import io.github.mcengine.mclibs.common.git.GitHubHost;
-import io.github.mcengine.mclibs.common.git.GitLabHost;
-import io.github.mcengine.mclibs.common.git.GitRelease;
-import io.github.mcengine.mclibs.common.git.GitRepository;
+import io.github.mcengine.mclibs.api.git.GitAsset;
+import io.github.mcengine.mclibs.api.git.GitHost;
+import io.github.mcengine.mclibs.api.git.GitRelease;
+import io.github.mcengine.mclibs.api.git.GitRepository;
+import io.github.mcengine.mclibs.common.MCLibsGitProvider;
 import io.github.mcengine.mclibs.common.http.HttpTransport;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
@@ -76,7 +75,7 @@ public final class GitHostProvider extends AbstractProvider {
      */
     public static GitHostProvider github(HttpTransport transport, ProviderSettings settings, String userAgent) {
         return new GitHostProvider(PlatformType.GITHUB,
-                new GitHubHost(transport, settings.baseUrl(), settings.token(), userAgent));
+                MCLibsGitProvider.gitHub(transport, settings.baseUrl(), settings.token(), userAgent));
     }
 
     /**
@@ -90,7 +89,7 @@ public final class GitHostProvider extends AbstractProvider {
      */
     public static GitHostProvider gitlab(HttpTransport transport, ProviderSettings settings, String userAgent) {
         return new GitHostProvider(PlatformType.GITLAB,
-                new GitLabHost(transport, settings.baseUrl(), settings.token(), userAgent));
+                MCLibsGitProvider.gitLab(transport, settings.baseUrl(), settings.token(), userAgent));
     }
 
     @Override
@@ -143,7 +142,7 @@ public final class GitHostProvider extends AbstractProvider {
     @Override
     protected CompletableFuture<JarPayload> fetchFile(PackageVersion version, PackageFile file) {
         return HttpErrors.explained(name(), file.name(), () -> this.host.download(file.url()))
-                .thenApply(result -> new JarPayload(result.body(), file.name()));
+                .thenApply(bytes -> new JarPayload(bytes, file.name()));
     }
 
     /**
