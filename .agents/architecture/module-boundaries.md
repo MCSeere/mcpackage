@@ -40,4 +40,4 @@ updated: 2026-12-24
   unresolvable coordinate into the `bukkit` POM, which is why `bukkit` takes it
   `compileOnly`.
 * `bukkit` also holds `plugin.yml` and `config.yml`. No module names a Folia or Paper type:
-  `ServerTypeTest` tells Paper by a stand-in for the class that `ServerType` looks up.
+  the AI is told the server by `ServerType` of MCLibs.

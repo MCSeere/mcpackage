@@ -3,7 +3,7 @@ package io.github.mcseere.mcpackage.bukkit;
 import io.github.mcengine.mclibs.api.agent.AgentService;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
-import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.server.ServerType;
 import io.github.mcengine.mclibs.common.http.JdkHttpTransport;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
 import io.github.mcseere.mcpackage.common.ai.AiSettings;
@@ -56,12 +56,11 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
     /**
      * Builds a runtime.
      *
-     * @param plugin    The plugin.
-     * @param scheduler The server's schedulers.
-     * @param config    The settings.
+     * @param plugin The plugin.
+     * @param config The settings.
      * @return The runtime.
      */
-    public static MCPackageRuntime create(JavaPlugin plugin, PlatformScheduler scheduler, PackageConfig config) {
+    public static MCPackageRuntime create(JavaPlugin plugin, PackageConfig config) {
         String userAgent = "MCSeere/mcpackage/" + plugin.getDescription().getVersion() + " (github.com/MCSeere/mcpackage)";
         ProviderRegistry registry = ProviderRegistry.create(new JdkHttpTransport(config.timeout()), config.providers(), userAgent);
         Path data = plugin.getDataFolder().toPath();
@@ -70,7 +69,7 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
         Path updateFolder = data.resolve(UPDATE_FOLDER);
         PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
-        FileSelector selector = createSelector(plugin, ServerType.name(scheduler.isRegionized()) + " "
+        FileSelector selector = createSelector(plugin, ServerType.current().displayName() + " "
                 + plugin.getServer().getBukkitVersion(), config, userAgent);
         return new MCPackageRuntime(config, new PackageServices(new PlatformQueries(registry), new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
