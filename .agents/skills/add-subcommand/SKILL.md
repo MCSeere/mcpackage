@@ -36,7 +36,7 @@ Adds a `/mcpackage` subcommand that is gated by its own permission node and list
    thread; send the result with `reporter.deliver(sender, report)`, or `reporter.send`, as
    `HandleSearch` does. When the provider lacks the function, add it: one delegation to a class
    in `common/service`, a Javadoc, and the matching `skills/` file in the same commit.
-5. **Register it.** Add it to the `subcommands` list in `MCPackagePlugin`, after
+5. **Register it.** Add it to the `subcommands` list in `MCPackageLifecycle`, after
    `HandleHelp`, which must stay first. Help and tab completion pick it up from there.
 6. **Document it.** Add rows to both tables in `wiki/commands.md`.
 

@@ -32,9 +32,9 @@ updated: 2026-12-24
 
 - Project version 0.15.0: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.4.1: `build.gradle`.
-- Shared code from MCLibs 0.4.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- Shared code from MCLibs 0.5.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change
 
-- [[2026-12-24-minecraft-26-4|Minecraft 26.4]]
+- [[2026-12-24-version-check|Plugin Class and Version Check]]

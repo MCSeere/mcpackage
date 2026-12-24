@@ -27,7 +27,7 @@ updated: 2026-12-24
 | `api/` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. Published. |
 | `common/` | `MCPackageProvider` (the one API file), platform providers, descriptors, services, state stores. Published. |
 | `tools/` | AI tools, one class per operation. Bundled, not published. |
-| `bukkit/` | All server code: `MCPackagePlugin`, commands, config, reports, update swap. Published. |
+| `bukkit/` | All server code: `MCPackageLifecycle`, commands, config, reports, update swap. Published. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the shipped jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Skills for developers of other plugins, published on the website. |
@@ -36,13 +36,14 @@ updated: 2026-12-24
 ## Key Boundaries
 
 - `MCPackageProvider` in `common` is the whole API: each function guards at most once and delegates. Commands and AI tools call it. It checks no permission. See [Decision 0007](.agents/decisions/0007-one-api-file.md).
+- `MCPackagePlugin` holds only what the server calls and hands it to `MCPackageLifecycle`. Put API in `MCPackageProvider`, never in the plugin class.
 - `api`, `common` and `tools` stay pure Java; shared code comes from MCLibs, never shaded. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Every command and tool has its own permission node. See [Permission Nodes](.agents/permissions/permission-nodes.md).
 - Never change `project-version` without the owner's approval. See [Gradle Build Rules](.agents/build/gradle-build-rules.md).
 
 ## External Integrations
 
-- MCLibs, hard dependency (0.4.0 or newer): the agent contract, the scheduler, the central client, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- MCLibs, hard dependency (0.5.0 or newer): the agent contract, the scheduler, the central client, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Plugin sources GitHub, GitLab, Modrinth, Hangar and SpigotMC over HTTP: [Package Platforms](.agents/providers/package-platforms.md).
 
 ## Documentation

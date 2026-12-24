@@ -25,9 +25,9 @@ updated: 2026-12-24
   names) and reaches everything else through `MCPackageProvider`.
 * `common/MCPackageProvider` is the API file: at most one guard and one call per function,
   no loop, stream, lock or static instance. `MCPackageProviderTest` reads its source.
-  `MCPackagePlugin` registers it with Bukkit's `ServicesManager`. It holds a supplier of
+  `MCPackageLifecycle` registers it with Bukkit's `ServicesManager`. It holds a supplier of
   `common/service/PackageServices`, so it stays valid across `/package reload`.
-* `bukkit` compiles against `spigot-api` only. `MCPackagePlugin` registers the tools with
+* `bukkit` compiles against `spigot-api` only. `MCPackageLifecycle` registers the tools with
   the MCLibs `AgentService` that MCAgents provides, and only when it runs (`softdepend`).
   Threading differences between servers are behind the MCLibs `PlatformScheduler`.
 * `common` reads JSON with the MCLibs `Json`; Gson is `compileOnly` because every server ships it.

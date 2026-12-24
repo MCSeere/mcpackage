@@ -66,7 +66,7 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
         ProviderRegistry registry = ProviderRegistry.create(new JdkHttpTransport(config.timeout()), config.providers(), userAgent);
         Path data = plugin.getDataFolder().toPath();
         Path plugins = data.getParent();
-        // MCPackage's own update folder; MCPackagePlugin swaps it in, not Bukkit.
+        // MCPackage's own update folder; StagedUpdates swaps it in, not Bukkit.
         Path updateFolder = data.resolve(UPDATE_FOLDER);
         PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
