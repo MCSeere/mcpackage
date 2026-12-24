@@ -27,8 +27,7 @@ updated: 2026-12-24
 | `api/` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. Published. |
 | `common/` | `MCPackageProvider` (the one API file), platform providers, descriptors, services, state stores. Published. |
 | `tools/` | AI tools, one class per operation. Bundled, not published. |
-| `bukkit/` | All server code: `MCPackageLifecycle`, commands, config, reports, update swap. Published. |
-| `platforms/engine/` | `plugin.yml`, `config.yml` and the shipped jar. |
+| `bukkit/` | All server code: `MCPackageLifecycle`, commands, config, reports, update swap. Published. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Skills for developers of other plugins, published on the website. |
 | `wiki/` | Human documentation and release logs. |

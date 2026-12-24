@@ -18,11 +18,22 @@ final class ServerType {
      * @return {@code Folia}, {@code Paper} or {@code Spigot}; a fork counts as what it is built on.
      */
     static String name(boolean regionized) {
+        return name(regionized, ServerType.class.getClassLoader());
+    }
+
+    /**
+     * Names the server software whose classes a loader sees.
+     *
+     * @param regionized Whether the server is Folia.
+     * @param server     The loader that sees the server's classes.
+     * @return {@code Folia}, {@code Paper} or {@code Spigot}.
+     */
+    static String name(boolean regionized, ClassLoader server) {
         if (regionized) {
             return "Folia";
         }
         try {
-            Class.forName("io.papermc.paper.event.player.AsyncChatEvent", false, ServerType.class.getClassLoader());
+            Class.forName("io.papermc.paper.event.player.AsyncChatEvent", false, server);
             return "Paper";
         } catch (ClassNotFoundException e) {
             return "Spigot";

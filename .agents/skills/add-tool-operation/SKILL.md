@@ -25,7 +25,7 @@ Adds a kind of MCAgents tool that every package platform offers, such as a sixth
 2. **Pick the node.** Reuse `Permissions.SEARCH` for read-only work or `Permissions.INSTALL`
    for work that changes the server. A new node is a constant in
    `api/src/main/java/io/github/mcseere/mcpackage/api/Permissions.java` built from `PREFIX`,
-   declared in `platforms/engine/src/main/resources/plugin.yml` with `default: op` and the
+   declared in `bukkit/src/main/resources/plugin.yml` with `default: op` and the
    `mcseere.mcpackage.command` child, and listed under `mcseere.mcpackage.*`.
 3. **Do the work through `packages()`.** It is `MCPackageProvider`. When it lacks the function,
    add one there: one delegation to a class in `common/service`, a Javadoc, and the matching

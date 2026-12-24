@@ -48,7 +48,7 @@ class PermissionDeclarationsTest {
         YamlConfiguration yaml = new YamlConfiguration();
         // Node names hold dots, so paths are split on '/' instead.
         yaml.options().pathSeparator('/');
-        yaml.loadFromString(Files.readString(Path.of("..", "platforms", "engine", "src", "main", "resources", "plugin.yml")));
+        yaml.loadFromString(Files.readString(Path.of("src", "main", "resources", "plugin.yml")));
 
         assertEquals(Permissions.COMMAND, yaml.getString("commands/mcpackage/permission"));
         ConfigurationSection wildcard = yaml.getConfigurationSection("permissions/" + Permissions.ALL + "/children");

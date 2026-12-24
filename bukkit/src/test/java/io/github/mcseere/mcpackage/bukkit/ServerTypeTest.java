@@ -9,6 +9,11 @@ class ServerTypeTest {
     @Test
     void namesFoliaAndSpigot() {
         assertEquals("Folia", ServerType.name(true));
-        assertEquals("Spigot", ServerType.name(false), "only the Spigot API is on this classpath");
+        assertEquals("Spigot", ServerType.name(false, ClassLoader.getPlatformClassLoader()));
+    }
+
+    @Test
+    void recognizesPaper() {
+        assertEquals("Paper", ServerType.name(false), "the stand-in for Paper's class is on this classpath");
     }
 }
