@@ -1,5 +1,8 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcseere.mcpackage.api.ProviderException;
+import io.github.mcseere.mcpackage.api.ProviderException.Reason;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcseere.mcpackage.api.Permissions;
@@ -27,12 +30,13 @@ final class DownloadTool extends PlatformTool {
     /**
      * Builds the tool.
      *
+     * @param packages    MCPackage's API.
      * @param port        The server side the tool writes through.
      * @param platform    The platform downloaded from.
      * @param projectHint How the platform addresses a project.
      */
-    DownloadTool(PackageToolPort port, PlatformType platform, String projectHint) {
-        super(port, platform, projectHint);
+    DownloadTool(MCPackageProvider packages, PackageToolPort port, PlatformType platform, String projectHint) {
+        super(packages, port, platform, projectHint);
     }
 
     @Override
@@ -67,8 +71,12 @@ final class DownloadTool extends PlatformTool {
         String version = ToolArguments.text(arguments, "version");
         String targetFile = required(arguments, "target_file");
         // Fails fast with a readable answer when the platform is disabled.
-        provider();
-        return port().install(platform(), project, version, targetFile).thenApply(this::format);
+        if (!packages().platforms().contains(platform())) {
+            throw new ProviderException(Reason.UNSUPPORTED, platform().displayName()
+                    + " is disabled in MCPackage's config.yml.");
+        }
+        // The agent records the install itself with the record tool.
+        return packages().install(platform(), project, version, targetFile, false).thenApply(this::format);
     }
 
     /**

@@ -14,10 +14,22 @@ import io.github.mcseere.mcpackage.api.model.PackageFile;
 import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.common.service.InstallReport;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
+import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
+import io.github.mcseere.mcpackage.common.service.InstallService;
+import io.github.mcseere.mcpackage.common.service.PackageServices;
+import io.github.mcseere.mcpackage.common.service.PlatformQueries;
+import io.github.mcseere.mcpackage.common.service.RecordService;
+import io.github.mcseere.mcpackage.common.service.SearchService;
+import io.github.mcseere.mcpackage.common.state.PackageStates;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,6 +38,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,7 +54,10 @@ class PackageToolsTest {
     private static final class FixedProvider implements IPlatformProvider {
         private final PlatformType platform;
 
-        FixedProvider(PlatformType platform) {
+        private final List<String> installs;
+
+        FixedProvider(PlatformType platform, List<String> installs) {
+            this.installs = installs;
             this.platform = platform;
         }
 
@@ -78,21 +95,21 @@ class PackageToolsTest {
         @Override
         public CompletableFuture<DownloadResult> download(String projectId, String version, String targetFile, Path directory,
                                                           String fileName) {
-            throw new UnsupportedOperationException("tools install through the port");
+            this.installs.add(this.platform.id() + ":" + projectId + ":" + version + ":" + targetFile);
+            try {
+                Files.createDirectories(directory);
+                Path jar = Files.createFile(directory.resolve(targetFile));
+                return CompletableFuture.completedFuture(
+                        new DownloadResult(this.platform, projectId, "2.0", "2.0", jar, 0));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
     }
 
     /** A port granting the server everything and the test player only what is listed. */
     private static final class FakePort implements PackageToolPort {
         final Set<String> granted = new HashSet<>();
-        final List<String> installs = new ArrayList<>();
-        final List<InstalledPackage> records = new ArrayList<>();
-        final Set<Thread> recordingThreads = new HashSet<>();
-
-        @Override
-        public Optional<IPlatformProvider> provider(PlatformType platform) {
-            return platform == PlatformType.GITLAB ? Optional.empty() : Optional.of(new FixedProvider(platform));
-        }
 
         @Override
         public CompletableFuture<Boolean> isAllowed(ToolCaller caller, String permission) {
@@ -101,31 +118,55 @@ class PackageToolsTest {
         }
 
         @Override
-        public Optional<InstalledPackage> installed(PlatformType platform, String projectId) {
-            return Optional.of(new InstalledPackage(platform, projectId, "1.0", "1.0", "Econ.jar", ""));
-        }
-
-        @Override
         public boolean isPluginInstalled(String pluginName) {
             return "LuckPerms".equalsIgnoreCase(pluginName);
         }
+    }
+
+    /** Records in memory that remember which threads wrote them. */
+    private static final class FakeStore implements PackageStates {
+        final List<InstalledPackage> records = new ArrayList<>();
+        final Set<Thread> recordingThreads = new HashSet<>();
 
         @Override
-        public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version, String targetFile) {
-            this.installs.add(platform.id() + ":" + projectId + ":" + version + ":" + targetFile);
-            return CompletableFuture.completedFuture(new InstallReport(platform, projectId, true, "installed 2.0 as Econ-2.0.jar.",
-                    List.of(), List.of(), "", new InstalledPackage(platform, projectId, "2.0", "2.0", targetFile, "now"), false));
+        public List<InstalledPackage> load(PlatformType platform) {
+            return this.records.stream().filter(r -> r.platform() == platform).toList();
         }
 
         @Override
-        public void recordPackage(InstalledPackage record) {
-            if ("Missing.jar".equals(record.fileName())) {
-                throw new ProviderException(Reason.NOT_FOUND, "There is no Missing.jar in the plugins folder; download it first.");
-            }
+        public List<InstalledPackage> all() {
+            return List.copyOf(this.records);
+        }
+
+        @Override
+        public void record(InstalledPackage record) {
             this.recordingThreads.add(Thread.currentThread());
-            this.records.removeIf(r -> r.platform() == record.platform() && r.projectId().equalsIgnoreCase(record.projectId()));
+            remove(record.platform(), record.projectId());
             this.records.add(record);
         }
+
+        @Override
+        public void remove(PlatformType platform, String projectId) {
+            this.records.removeIf(r -> r.platform() == platform && r.projectId().equalsIgnoreCase(projectId));
+        }
+    }
+
+    @TempDir
+    Path folder;
+
+    private final FakeStore store = new FakeStore();
+    private final List<String> installs = new ArrayList<>();
+
+    /** MCPackage's API with every platform but GitLab, answering from fixed data. */
+    private List<AgentTool> tools(PackageToolPort port) {
+        ProviderRegistry registry = new ProviderRegistry(Stream.of(PlatformType.values())
+                .filter(p -> p != PlatformType.GITLAB)
+                .collect(Collectors.toMap(p -> p, p -> new FixedProvider(p, this.installs))));
+        Path plugins = this.folder.resolve("plugins");
+        PackageServices services = new PackageServices(new PlatformQueries(registry), new SearchService(registry),
+                new InstallService(registry, this.store, plugins, this.folder.resolve("downloads"), Clock.systemUTC(), null),
+                null, null, new RecordService(this.store, plugins));
+        return PackageTools.all(new MCPackageProvider(() -> services, port::isPluginInstalled), port);
     }
 
     private static AgentTool tool(List<AgentTool> tools, String name) {
@@ -134,7 +175,7 @@ class PackageToolsTest {
 
     @Test
     void registersTwentyFiveDistinctToolsWithValidSchemas() {
-        List<AgentTool> tools = PackageTools.all(new FakePort());
+        List<AgentTool> tools = tools(new FakePort());
         assertEquals(25, tools.size());
         assertEquals(25, tools.stream().map(AgentTool::getName).distinct().count());
         for (AgentTool t : tools) {
@@ -148,7 +189,7 @@ class PackageToolsTest {
     @Test
     void checksPermissionsForPlayersAndRefusesUnknownCallers() {
         FakePort port = new FakePort();
-        AgentTool discovery = tool(PackageTools.all(port), "mcpackage_modrinth_discovery");
+        AgentTool discovery = tool(tools(port), "mcpackage_modrinth_discovery");
         ToolCaller player = new ToolCaller("player", PLAYER.toString());
         Map<String, Object> args = Map.of("query", "econ");
 
@@ -163,7 +204,8 @@ class PackageToolsTest {
 
     @Test
     void reportsVersionsAndDependenciesAgainstTheServer() {
-        List<AgentTool> tools = PackageTools.all(new FakePort());
+        this.store.record(new InstalledPackage(PlatformType.HANGAR, "acme/econ", "1.0", "1.0", "Econ.jar", ""));
+        List<AgentTool> tools = tools(new FakePort());
         String version = tool(tools, "mcpackage_hangar_check_version").execute(Map.of("project", "acme/econ"), SERVER).join();
         assertTrue(version.contains("version 2.0") && version.contains("an update is available"), version);
         assertTrue(version.contains("\n- Econ-2.0.jar (10 bytes)\n- Econ-2.0-sources.zip — not a jar\n"), version);
@@ -176,7 +218,7 @@ class PackageToolsTest {
 
     @Test
     void degradesToErrorAnswers() {
-        List<AgentTool> tools = PackageTools.all(new FakePort());
+        List<AgentTool> tools = tools(new FakePort());
         assertTrue(tool(tools, "mcpackage_github_check_version").execute(Map.of("project", "limited"), SERVER).join()
                 .equals("Error: Rate limit reached."));
         assertTrue(tool(tools, "mcpackage_github_check_version").execute(Map.of(), SERVER).join()
@@ -188,35 +230,38 @@ class PackageToolsTest {
     @Test
     void downloadsInstallThroughThePort() {
         FakePort port = new FakePort();
-        String answer = tool(PackageTools.all(port), "mcpackage_modrinth_download")
+        String answer = tool(tools(port), "mcpackage_modrinth_download")
                 .execute(Map.of("project", "econ", "version", "2.0", "target_file", "Econ-2.0.jar"), SERVER).join();
-        assertEquals(List.of("modrinth:econ:2.0:Econ-2.0.jar"), port.installs);
+        assertEquals(List.of("modrinth:econ:2.0:Econ-2.0.jar"), this.installs);
         assertTrue(answer.startsWith("Modrinth econ: installed 2.0"), answer);
         assertTrue(answer.endsWith("call mcpackage_modrinth_record with project=econ, version=2.0, file_name=Econ-2.0.jar."), answer);
-        assertTrue(port.records.isEmpty(), "the download tool must not record");
+        assertTrue(this.store.records.isEmpty(), "the download tool must not record");
 
-        String missing = tool(PackageTools.all(port), "mcpackage_modrinth_download")
+        String missing = tool(tools(port), "mcpackage_modrinth_download")
                 .execute(Map.of("project", "econ"), SERVER).join();
         assertTrue(missing.contains("'target_file' argument is required"), missing);
-        assertEquals(1, port.installs.size());
+        assertEquals(1, this.installs.size());
     }
 
     @Test
-    void recordToolsWriteOneRecordPerProject() {
+    void recordToolsWriteOneRecordPerProject() throws IOException {
+        Path plugins = Files.createDirectories(this.folder.resolve("plugins"));
+        Files.createFile(plugins.resolve("Econ-2.jar"));
+        Files.createFile(plugins.resolve("Econ-3.jar"));
         FakePort port = new FakePort();
-        AgentTool record = tool(PackageTools.all(port), "mcpackage_github_record");
+        AgentTool record = tool(tools(port), "mcpackage_github_record");
         assertTrue(record.getParametersJsonSchema().contains("\"required\": [\"project\", \"version\", \"file_name\"]"));
         ToolCaller player = new ToolCaller("player", PLAYER.toString());
         Map<String, Object> args = Map.of("project", "acme/econ", "version", "v2", "file_name", "Econ-2.jar");
         assertTrue(record.execute(args, player).join().contains(Permissions.INSTALL));
-        assertTrue(port.records.isEmpty());
+        assertTrue(this.store.records.isEmpty());
 
         String answer = record.execute(args, SERVER).join();
         assertEquals("GitHub acme/econ: recorded v2 as Econ-2.jar in github.json; /package update now keeps it current.", answer);
         record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Econ-3.jar"), SERVER).join();
-        assertFalse(port.recordingThreads.contains(Thread.currentThread()), "a tool never writes on the calling thread");
-        assertEquals(1, port.records.size());
-        assertEquals("v3", port.records.get(0).version());
+        assertFalse(this.store.recordingThreads.contains(Thread.currentThread()), "a tool never writes on the calling thread");
+        assertEquals(1, this.store.records.size());
+        assertEquals("v3", this.store.records.get(0).version());
 
         assertTrue(record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "../evil.jar"), SERVER).join()
                 .contains("plain .jar file name"));

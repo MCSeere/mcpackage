@@ -2,14 +2,15 @@ package io.github.mcseere.mcpackage.bukkit.command.sub;
 
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.bukkit.MCPackageRuntime;
+import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.IntSupplier;
 
 /**
  * {@code /package search [platform] <query>}: searches every enabled platform,
@@ -20,18 +21,21 @@ import java.util.function.Supplier;
  */
 public final class HandleSearch implements Subcommand {
 
-    /**
-     * The current runtime.
-     */
-    private final Supplier<MCPackageRuntime> runtime;
+    private final MCPackageProvider provider;
+
+    private final RunReporter reporter;
+
+    private final IntSupplier limit;
 
     /**
-     * Builds the subcommand.
-     *
-     * @param runtime The current runtime.
+     * @param provider MCPackage's API.
+     * @param reporter Sends the report to the sender.
+     * @param limit    The configured result limit, read on each run.
      */
-    public HandleSearch(Supplier<MCPackageRuntime> runtime) {
-        this.runtime = runtime;
+    public HandleSearch(MCPackageProvider provider, RunReporter reporter, IntSupplier limit) {
+        this.provider = provider;
+        this.reporter = reporter;
+        this.limit = limit;
     }
 
     @Override
@@ -62,20 +66,19 @@ public final class HandleSearch implements Subcommand {
             sender.sendMessage(ChatColor.RED + "[MCPackage] Usage: /package search " + usage());
             return;
         }
-        MCPackageRuntime current = this.runtime.get();
         List<PlatformType> platforms = new ArrayList<>();
         if (only.isPresent()) {
             platforms.add(only.get());
         } else {
-            for (PlatformType platform : current.registry().platforms()) {
+            for (PlatformType platform : this.provider.platforms()) {
                 if (platform != PlatformType.SPIGOTMC || query.matches("\\d+")) {
                     platforms.add(platform);
                 }
             }
         }
         sender.sendMessage(ChatColor.GRAY + "[MCPackage] Searching " + platforms.size() + " platform(s) for '" + query + "'...");
-        current.search().search(query, current.config().searchLimit(), platforms)
-                .thenAccept(report -> current.reporter().deliver(sender, report));
+        this.provider.search(query, this.limit.getAsInt(), platforms)
+                .thenAccept(report -> this.reporter.deliver(sender, report));
     }
 
     @Override

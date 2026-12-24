@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcseere.mcpackage.api.Permissions;
@@ -29,13 +30,14 @@ final class DiscoveryTool extends PlatformTool {
     /**
      * Builds the tool.
      *
+     * @param packages    MCPackage's API.
      * @param port        The server side the tool reads from.
      * @param platform    The platform searched.
      * @param projectHint How the platform addresses a project.
      * @param queryHint   What the query means on this platform.
      */
-    DiscoveryTool(PackageToolPort port, PlatformType platform, String projectHint, String queryHint) {
-        super(port, platform, projectHint);
+    DiscoveryTool(MCPackageProvider packages, PackageToolPort port, PlatformType platform, String projectHint, String queryHint) {
+        super(packages, port, platform, projectHint);
         this.queryHint = queryHint;
     }
 
@@ -68,7 +70,7 @@ final class DiscoveryTool extends PlatformTool {
     protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String query = required(arguments, "query");
         int limit = ToolArguments.integer(arguments, "limit", 10, 1, MAX_RESULTS);
-        return provider().search(query, limit).thenApply(found -> format(query, found));
+        return packages().searchPlatform(platform(), query, limit).thenApply(found -> format(query, found));
     }
 
     /**

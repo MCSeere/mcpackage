@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcengine.mclibs.common.version.VersionComparator;
@@ -24,12 +25,13 @@ final class CheckVersionTool extends PlatformTool {
     /**
      * Builds the tool.
      *
+     * @param packages    MCPackage's API.
      * @param port        The server side the tool reads from.
      * @param platform    The platform checked.
      * @param projectHint How the platform addresses a project.
      */
-    CheckVersionTool(PackageToolPort port, PlatformType platform, String projectHint) {
-        super(port, platform, projectHint);
+    CheckVersionTool(MCPackageProvider packages, PackageToolPort port, PlatformType platform, String projectHint) {
+        super(packages, port, platform, projectHint);
     }
 
     @Override
@@ -60,8 +62,11 @@ final class CheckVersionTool extends PlatformTool {
         String project = required(arguments, "project");
         String version = ToolArguments.text(arguments, "version");
         CompletableFuture<PackageVersion> lookup = version.isEmpty()
-                ? provider().latestVersion(project) : provider().version(project, version);
-        return lookup.thenApply(found -> format(found, port().installed(platform(), found.projectId())));
+                ? packages().latestVersion(platform(), project) : packages().version(platform(), project, version);
+        // Records that cannot be read leave the answer without the installed version.
+        return lookup.thenCompose(found -> packages().installedPackage(platform(), found.projectId())
+                .exceptionally(failure -> Optional.empty())
+                .thenApply(installed -> format(found, installed)));
     }
 
     /**

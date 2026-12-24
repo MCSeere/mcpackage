@@ -48,6 +48,13 @@ The system separates authentication from state management.
 | [Platforms](wiki/platforms.md) | How each platform addresses a project and what it supports. |
 | [AI tools](wiki/ai-tools.md) | The twenty-five MCAgents tools and who may use them. |
 
+## Developer API
+
+Other plugins use `MCPackageProvider` from `io.github.mcseere:mcpackage-common`, loaded from
+Bukkit's `ServicesManager`: search the platforms, read versions and dependencies, install,
+uninstall and update plugins, and read the installed records. It checks no permission, so a
+plugin that changes something for a player must check that player.
+
 ## License
 
 MCPackage is open core. You may use, change and sell it under the

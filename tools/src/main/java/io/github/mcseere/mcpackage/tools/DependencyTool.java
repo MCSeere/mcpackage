@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcseere.mcpackage.api.Permissions;
@@ -27,13 +28,14 @@ final class DependencyTool extends PlatformTool {
     /**
      * Builds the tool.
      *
+     * @param packages    MCPackage's API.
      * @param port        The server side the tool reads from.
      * @param platform    The platform read.
      * @param projectHint How the platform addresses a project.
      * @param source      Where the platform's dependencies come from.
      */
-    DependencyTool(PackageToolPort port, PlatformType platform, String projectHint, String source) {
-        super(port, platform, projectHint);
+    DependencyTool(MCPackageProvider packages, PackageToolPort port, PlatformType platform, String projectHint, String source) {
+        super(packages, port, platform, projectHint);
         this.source = source;
     }
 
@@ -63,7 +65,7 @@ final class DependencyTool extends PlatformTool {
     protected CompletableFuture<String> run(Map<String, Object> arguments, ToolCaller caller) {
         String project = required(arguments, "project");
         String version = ToolArguments.text(arguments, "version");
-        return provider().dependencies(project, version).thenApply(found -> format(project, found));
+        return packages().dependencies(platform(), project, version).thenApply(found -> format(project, found));
     }
 
     /**

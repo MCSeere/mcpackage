@@ -3,10 +3,10 @@ package io.github.mcseere.mcpackage.tools;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.agent.ToolArguments;
-import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 
 import java.util.List;
 import java.util.Map;
@@ -22,7 +22,12 @@ import java.util.concurrent.CompletableFuture;
 abstract class PlatformTool implements AgentTool {
 
     /**
-     * The server side the tool reads from.
+     * MCPackage's API.
+     */
+    private final MCPackageProvider packages;
+
+    /**
+     * The server side.
      */
     private final PackageToolPort port;
 
@@ -39,11 +44,13 @@ abstract class PlatformTool implements AgentTool {
     /**
      * Builds the tool.
      *
+     * @param packages    MCPackage's API.
      * @param port        The server side the tool reads from.
      * @param platform    The platform the tool serves.
      * @param projectHint How the platform addresses a project, for the AI.
      */
-    PlatformTool(PackageToolPort port, PlatformType platform, String projectHint) {
+    PlatformTool(MCPackageProvider packages, PackageToolPort port, PlatformType platform, String projectHint) {
+        this.packages = packages;
         this.port = port;
         this.platform = platform;
         this.projectHint = projectHint;
@@ -126,14 +133,10 @@ abstract class PlatformTool implements AgentTool {
     }
 
     /**
-     * Gets the platform's provider.
-     *
-     * @return The provider.
-     * @throws ProviderException When the platform is disabled.
+     * @return MCPackage's API.
      */
-    protected final IPlatformProvider provider() {
-        return this.port.provider(this.platform).orElseThrow(() -> new ProviderException(Reason.UNSUPPORTED,
-                this.platform.displayName() + " is disabled in MCPackage's config.yml."));
+    protected final MCPackageProvider packages() {
+        return this.packages;
     }
 
     /**

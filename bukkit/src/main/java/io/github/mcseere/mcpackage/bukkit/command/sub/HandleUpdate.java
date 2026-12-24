@@ -1,12 +1,12 @@
 package io.github.mcseere.mcpackage.bukkit.command.sub;
 
 import io.github.mcseere.mcpackage.api.Permissions;
-import io.github.mcseere.mcpackage.bukkit.MCPackageRuntime;
+import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * {@code /package update [check]}: checks every package MCPackage recorded and
@@ -20,18 +20,17 @@ public final class HandleUpdate implements Subcommand {
      */
     private static final String CHECK = "check";
 
-    /**
-     * The current runtime.
-     */
-    private final Supplier<MCPackageRuntime> runtime;
+    private final MCPackageProvider provider;
+
+    private final RunReporter reporter;
 
     /**
-     * Builds the subcommand.
-     *
-     * @param runtime The current runtime.
+     * @param provider MCPackage's API.
+     * @param reporter Sends the report to the sender.
      */
-    public HandleUpdate(Supplier<MCPackageRuntime> runtime) {
-        this.runtime = runtime;
+    public HandleUpdate(MCPackageProvider provider, RunReporter reporter) {
+        this.provider = provider;
+        this.reporter = reporter;
     }
 
     @Override
@@ -57,9 +56,8 @@ public final class HandleUpdate implements Subcommand {
     @Override
     public void run(CommandSender sender, String[] args) {
         boolean apply = !(args.length > 0 && CHECK.equalsIgnoreCase(args[0]));
-        MCPackageRuntime current = this.runtime.get();
         sender.sendMessage(ChatColor.GRAY + "[MCPackage] " + (apply ? "Updating" : "Checking") + " the recorded plugins...");
-        current.update().update(apply).thenAccept(report -> current.reporter().deliver(sender, report));
+        this.provider.update(apply).thenAccept(report -> this.reporter.deliver(sender, report));
     }
 
     @Override

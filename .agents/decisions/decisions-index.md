@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for mcpackage, with their status.
 tags:
   - agents/decision
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Decisions Index
@@ -14,3 +14,4 @@ updated: 2026-12-22
 - 0004: [[0004-adopt-the-shared-gradle-convention-plugin|Adopt the Shared Gradle Convention Plugin]] (accepted)
 - 0005: [[0005-take-only-modrinth-release-versions|Take Only Modrinth Release Versions]] (accepted)
 - 0006: [[0006-shared-code-from-mclibs|Shared Code from MCLibs]] (accepted)
+- 0007: [[0007-one-api-file|One API File]] (accepted)
