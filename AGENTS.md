@@ -11,7 +11,7 @@ updated: 2026-12-24
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcpackage` builds MCPackage, a plugin package manager for SpigotMC, PaperMC and FoliaMC shipped as one universal jar. It searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and exposes each operation to MCAgents as an AI tool. It ships disabled (`enable: false` in `config.yml`).
+`mcpackage` builds MCPackage, a plugin package manager for SpigotMC, PaperMC and FoliaMC shipped as one universal jar. It searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and exposes each operation to MCAgents as an AI tool.
 
 ## Tech Stack
 
