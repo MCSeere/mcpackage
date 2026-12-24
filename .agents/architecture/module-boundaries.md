@@ -13,7 +13,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Module Boundaries
@@ -21,7 +21,12 @@ updated: 2026-12-23
 * `api`, `common` and `tools` are pure Java. No Bukkit, Paper, Spigot, Folia or MCAgents
   type may appear in them.
 * `tools` implements the MCLibs `AgentTool` contract. The server side supplies what a tool
-  needs through `PackageToolPort`.
+  needs from the server through `PackageToolPort` (caller permission, installed plugin
+  names) and reaches everything else through `MCPackageProvider`.
+* `common/MCPackageProvider` is the API file: at most one guard and one call per function,
+  no loop, stream, lock or static instance. `MCPackageProviderTest` reads its source.
+  `MCPackagePlugin` registers it with Bukkit's `ServicesManager`. It holds a supplier of
+  `common/service/PackageServices`, so it stays valid across `/package reload`.
 * `bukkit` compiles against `spigot-api` only. `MCPackagePlugin` registers the tools with
   the MCLibs `AgentService` that MCAgents provides, and only when it runs (`softdepend`).
   Threading differences between servers are behind the MCLibs `PlatformScheduler`.

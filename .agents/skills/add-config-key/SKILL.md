@@ -4,7 +4,7 @@ description: Steps for adding a new config.yml setting to MCPackage and reading 
 metadata:
   tags: agents/skill area/config
   related: "repository-map"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Config Key
@@ -23,7 +23,7 @@ Adds a `config.yml` setting and reads it into `PackageConfig`.
    `PackageConfig.from` with a default and bounds, as `http.timeout_seconds` and
    `search.limit` are. The `agents` block is read by
    the MCLibs `AgentsConfig`, so a new agent key belongs there.
-3. **Use it.** Read the value from `MCPackageRuntime.config()`. `/package reload` rebuilds the
+3. **Use it.** Read the value from `MCPackageRuntime.config()` (in `MCPackagePlugin`, `this.runtime.config()`). `/package reload` rebuilds the
    runtime through `reloadRuntime`, so the key needs no reload code of its own. A token is
    never logged or shown.
 4. **Document it.** Add the key to `wiki/configuration.md`.

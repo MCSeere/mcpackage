@@ -189,15 +189,6 @@ public final class InstallService {
     }
 
     /**
-     * Gets the server's plugins folder, where installs are placed.
-     *
-     * @return The folder.
-     */
-    public Path pluginsDirectory() {
-        return this.pluginsDirectory;
-    }
-
-    /**
      * Names the required dependencies this server lacks.
      *
      * @param dependencies    What the package declares.

@@ -17,7 +17,7 @@ class ToolContractTest {
 
     @Test
     void everyToolKeepsItsContract() throws IOException {
-        String actual = PackageTools.all(null).stream()
+        String actual = PackageTools.all(null, null).stream()
                 .map(tool -> String.join("\n", tool.getName(), tool.getPermission(), tool.getCategories().toString(),
                         tool.getDescription(), tool.getParametersJsonSchema()) + "\n")
                 .collect(Collectors.joining("\n"));

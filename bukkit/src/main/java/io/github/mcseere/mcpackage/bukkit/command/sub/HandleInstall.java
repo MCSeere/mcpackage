@@ -2,14 +2,13 @@ package io.github.mcseere.mcpackage.bukkit.command.sub;
 
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.bukkit.MCPackageRuntime;
-import io.github.mcseere.mcpackage.bukkit.ServerPlugins;
+import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 /**
  * {@code /package install <platform> <project> [version]}: installs one
@@ -18,18 +17,17 @@ import java.util.function.Supplier;
  */
 public final class HandleInstall implements Subcommand {
 
-    /**
-     * The current runtime.
-     */
-    private final Supplier<MCPackageRuntime> runtime;
+    private final MCPackageProvider provider;
+
+    private final RunReporter reporter;
 
     /**
-     * Builds the subcommand.
-     *
-     * @param runtime The current runtime.
+     * @param provider MCPackage's API.
+     * @param reporter Sends the report to the sender.
      */
-    public HandleInstall(Supplier<MCPackageRuntime> runtime) {
-        this.runtime = runtime;
+    public HandleInstall(MCPackageProvider provider, RunReporter reporter) {
+        this.provider = provider;
+        this.reporter = reporter;
     }
 
     @Override
@@ -59,12 +57,11 @@ public final class HandleInstall implements Subcommand {
             return;
         }
         String version = (args.length >= 3) ? args[2] : null;
-        MCPackageRuntime current = this.runtime.get();
         sender.sendMessage(ChatColor.GRAY + "[MCPackage] Installing " + args[1] + " from " + platform.get().displayName() + "...");
         // No agent names a file here: one jar is taken as it is, the AI chooses between several, and the
         // install is recorded in the same step. An installed project is skipped before any request.
-        current.install().install(platform.get(), args[1], version, null, true, ServerPlugins::isInstalled)
-                .thenAccept(report -> current.reporter().deliver(sender, report));
+        this.provider.install(platform.get(), args[1], version, null, true)
+                .thenAccept(report -> this.reporter.deliver(sender, report));
     }
 
     @Override

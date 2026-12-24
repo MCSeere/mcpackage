@@ -1,6 +1,7 @@
 package io.github.mcseere.mcpackage.tools;
 
 import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 
 import java.util.List;
@@ -63,15 +64,16 @@ public final class PackageTools {
     /**
      * Builds every tool, backed by one server side port.
      *
+     * @param packages MCPackage's API.
      * @param port The server side the tools work through.
      * @return The twenty-five tools, platform by platform, in registration order.
      */
-    public static List<AgentTool> all(PackageToolPort port) {
+    public static List<AgentTool> all(MCPackageProvider packages, PackageToolPort port) {
         return PLATFORMS.stream().flatMap(hints -> Stream.<AgentTool>of(
-                new DiscoveryTool(port, hints.platform(), hints.project(), hints.query()),
-                new CheckVersionTool(port, hints.platform(), hints.project()),
-                new DependencyTool(port, hints.platform(), hints.project(), hints.dependencySource()),
-                new DownloadTool(port, hints.platform(), hints.project()),
-                new RecordTool(port, hints.platform(), hints.project()))).toList();
+                new DiscoveryTool(packages, port, hints.platform(), hints.project(), hints.query()),
+                new CheckVersionTool(packages, port, hints.platform(), hints.project()),
+                new DependencyTool(packages, port, hints.platform(), hints.project(), hints.dependencySource()),
+                new DownloadTool(packages, port, hints.platform(), hints.project()),
+                new RecordTool(packages, port, hints.platform(), hints.project()))).toList();
     }
 }

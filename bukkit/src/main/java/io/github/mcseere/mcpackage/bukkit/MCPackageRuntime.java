@@ -6,7 +6,6 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.common.http.JdkHttpTransport;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
-import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
 import io.github.mcseere.mcpackage.common.ai.AiSettings;
 import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.ai.OpenRouterFileSelector;
@@ -14,6 +13,9 @@ import io.github.mcseere.mcpackage.common.central.CentralPackageStates;
 import io.github.mcseere.mcpackage.common.central.ServerId;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallService;
+import io.github.mcseere.mcpackage.common.service.PackageServices;
+import io.github.mcseere.mcpackage.common.service.PlatformQueries;
+import io.github.mcseere.mcpackage.common.service.RecordService;
 import io.github.mcseere.mcpackage.common.service.SearchService;
 import io.github.mcseere.mcpackage.common.service.UninstallService;
 import io.github.mcseere.mcpackage.common.service.UpdateService;
@@ -36,20 +38,9 @@ import java.util.UUID;
  * so a run in flight finishes on the settings it started with.</p>
  *
  * @param config   The settings.
- * @param registry The enabled providers.
- * @param store    Where installed package records are kept: the state files, or the central server.
- * @param selector Asks the configured AI which file of a release to download.
- * @param search   Searches across platforms.
- * @param install  Installs one package.
- * @param uninstall Uninstalls one recorded package.
- * @param update   Updates the recorded packages.
- * @param reporter Sends reports to their senders.
+ * @param services The services built from them.
  */
-public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, PackageStates store,
-                               FileSelector selector,
-                               SearchService search, InstallService install, UninstallService uninstall,
-                               UpdateService update,
-                               RunReporter reporter) {
+public record MCPackageRuntime(PackageConfig config, PackageServices services) {
 
     /**
      * The folder, inside MCPackage's data folder, that updates are staged in.
@@ -79,13 +70,13 @@ public record MCPackageRuntime(PackageConfig config, ProviderRegistry registry, 
         Path updateFolder = data.resolve(UPDATE_FOLDER);
         PackageStates store = createStore(plugin, data);
         Clock clock = Clock.systemDefaultZone();
-        RunReporter reporter = new RunReporter(plugin, scheduler);
         FileSelector selector = createSelector(plugin, ServerType.name(scheduler.isRegionized()) + " "
                 + plugin.getServer().getBukkitVersion(), config, userAgent);
-        return new MCPackageRuntime(config, registry, store, selector, new SearchService(registry),
+        return new MCPackageRuntime(config, new PackageServices(new PlatformQueries(registry), new SearchService(registry),
                 new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
                 new UninstallService(store, plugins, updateFolder, data.resolve(UNINSTALL_FOLDER)),
-                new UpdateService(registry, store, plugins, updateFolder, clock, selector), reporter);
+                new UpdateService(registry, store, plugins, updateFolder, clock, selector),
+                new RecordService(store, plugins)));
     }
 
     /**

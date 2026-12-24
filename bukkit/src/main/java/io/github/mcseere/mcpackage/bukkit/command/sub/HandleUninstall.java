@@ -3,14 +3,13 @@ package io.github.mcseere.mcpackage.bukkit.command.sub;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.bukkit.MCPackageRuntime;
-import io.github.mcseere.mcpackage.common.state.PackageStateStore;
+import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 /**
  * {@code /package uninstall <platform> <project>}: removes the record of a
@@ -20,18 +19,17 @@ import java.util.function.Supplier;
  */
 public final class HandleUninstall implements Subcommand {
 
-    /**
-     * The current runtime.
-     */
-    private final Supplier<MCPackageRuntime> runtime;
+    private final MCPackageProvider provider;
+
+    private final RunReporter reporter;
 
     /**
-     * Builds the subcommand.
-     *
-     * @param runtime The current runtime.
+     * @param provider MCPackage's API.
+     * @param reporter Sends the report to the sender.
      */
-    public HandleUninstall(Supplier<MCPackageRuntime> runtime) {
-        this.runtime = runtime;
+    public HandleUninstall(MCPackageProvider provider, RunReporter reporter) {
+        this.provider = provider;
+        this.reporter = reporter;
     }
 
     @Override
@@ -60,10 +58,9 @@ public final class HandleUninstall implements Subcommand {
         if (platform.isEmpty()) {
             return;
         }
-        MCPackageRuntime current = this.runtime.get();
         sender.sendMessage(ChatColor.GRAY + "[MCPackage] Uninstalling " + args[1] + " from " + platform.get().displayName() + "...");
-        current.uninstall().uninstall(platform.get(), args[1])
-                .thenAccept(report -> current.reporter().deliver(sender, report));
+        this.provider.uninstall(platform.get(), args[1])
+                .thenAccept(report -> this.reporter.deliver(sender, report));
     }
 
     @Override
@@ -72,14 +69,10 @@ public final class HandleUninstall implements Subcommand {
             return Arguments.matching(Arguments.platformIds(), args[0]);
         }
         Optional<PlatformType> platform = PlatformType.fromId(args[0]);
-        // Only file records are offered: reading central ones would make typing wait on the network.
-        if (args.length != 2 || platform.isEmpty() || !(this.runtime.get().store() instanceof PackageStateStore files)) {
+        if (args.length != 2 || platform.isEmpty()) {
             return List.of();
         }
-        try {
-            return Arguments.matching(files.load(platform.get()).stream().map(InstalledPackage::projectId).toList(), args[1]);
-        } catch (IllegalStateException e) {
-            return List.of();
-        }
+        return Arguments.matching(this.provider.localPackages(platform.get()).stream()
+                .map(InstalledPackage::projectId).toList(), args[1]);
     }
 }

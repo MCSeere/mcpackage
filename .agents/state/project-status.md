@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcpackage repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Project Status
@@ -13,6 +13,7 @@ updated: 2026-12-23
 
 ## Implemented Capabilities
 
+- `MCPackageProvider`, the API for other plugins, on the services manager: complete, not released, see [[module-boundaries]]
 - Five package platforms with one provider each: complete, see [[package-platforms]]
 - `/mcpackage` command (alias `/package`) with one permission node per subcommand: complete, see [[permission-nodes]]
 - AI tools offered through the MCLibs agent contract, each with a permission node: complete, see [[module-boundaries]]
@@ -24,7 +25,7 @@ updated: 2026-12-23
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-23 |
+| Build and tests | `./gradlew build` | passed | 2026-12-24 |
 
 ## Versions and Environment
 
@@ -35,4 +36,4 @@ updated: 2026-12-23
 
 ## Last Change
 
-- [[2026-12-23-shared-clients|Shared Clients]]
+- [[2026-12-24-provider-api|Provider API]]

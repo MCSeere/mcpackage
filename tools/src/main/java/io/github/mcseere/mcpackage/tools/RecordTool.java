@@ -1,5 +1,6 @@
 package io.github.mcseere.mcpackage.tools;
 
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.ProviderException;
@@ -26,12 +27,13 @@ final class RecordTool extends PlatformTool {
     /**
      * Builds the tool.
      *
+     * @param packages    MCPackage's API.
      * @param port        The server side the tool writes through.
      * @param platform    The platform whose state file is written.
      * @param projectHint How the platform addresses a project.
      */
-    RecordTool(PackageToolPort port, PlatformType platform, String projectHint) {
-        super(port, platform, projectHint);
+    RecordTool(MCPackageProvider packages, PackageToolPort port, PlatformType platform, String projectHint) {
+        super(packages, port, platform, projectHint);
     }
 
     @Override
@@ -73,8 +75,8 @@ final class RecordTool extends PlatformTool {
         }
         InstalledPackage record = new InstalledPackage(platform(), project, version, version, fileName,
                 Instant.now().toString());
-        port().recordPackage(record);
-        return CompletableFuture.completedFuture(platform().displayName() + " " + project + ": recorded " + version
-                + " as " + fileName + " in " + platform().stateFile() + "; /package update now keeps it current.");
+        return packages().recordPackage(record).thenApply(done -> platform().displayName() + " " + project
+                + ": recorded " + version + " as " + fileName + " in " + platform().stateFile()
+                + "; /package update now keeps it current.");
     }
 }

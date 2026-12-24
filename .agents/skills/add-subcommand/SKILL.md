@@ -4,7 +4,7 @@ description: Steps for adding a new /mcpackage subcommand with its own permissio
 metadata:
   tags: agents/skill area/commands
   related: "permission-nodes"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Subcommand
@@ -29,7 +29,7 @@ Adds a `/mcpackage` subcommand that is gated by its own permission node and list
    and, when it takes arguments, `complete`. `PackageCommand` checks the node before `run`,
    so the handler does not check it again. Reuse `Arguments` for platform arguments.
 4. **Keep the thread free.** Work that calls a platform or the disk goes through
-   `MCPackageRuntime` services and answers when the future completes, as `HandleSearch`
+   `MCPackageProvider` (the handler takes it in its constructor, with `RunReporter`) and answers when the future completes, as `HandleSearch`
    does.
 5. **Register it.** Add it to the `subcommands` list in `MCPackagePlugin`, after
    `HandleHelp`, which must stay first. Help and tab completion pick it up from there.

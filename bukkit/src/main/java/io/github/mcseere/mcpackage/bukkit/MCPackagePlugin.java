@@ -3,6 +3,8 @@ package io.github.mcseere.mcpackage.bukkit;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
+import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcseere.mcpackage.bukkit.command.PackageCommand;
 import io.github.mcseere.mcpackage.bukkit.command.PackageTabCompleter;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleHelp;
@@ -17,6 +19,7 @@ import io.github.mcseere.mcpackage.bukkit.tools.BukkitPackageToolPort;
 import io.github.mcseere.mcpackage.bukkit.update.UpdateFolderSwap;
 import io.github.mcseere.mcpackage.tools.PackageTools;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
@@ -50,20 +53,6 @@ public final class MCPackagePlugin extends JavaPlugin {
      * Everything built from the current configuration; replaced whole on reload.
      */
     private volatile MCPackageRuntime runtime;
-
-    /**
-     * Gets everything built from the current configuration.
-     *
-     * @return The runtime.
-     * @throws IllegalStateException When the plugin has not enabled.
-     */
-    public MCPackageRuntime runtime() {
-        MCPackageRuntime current = this.runtime;
-        if (current == null) {
-            throw new IllegalStateException("MCPackage has not enabled.");
-        }
-        return current;
-    }
 
     /**
      * Deletes the jars marked in {@code plugins/MCPackage/uninstall/}, applies
@@ -131,15 +120,17 @@ public final class MCPackagePlugin extends JavaPlugin {
 
         this.scheduler = PlatformSchedulers.create(this);
         this.runtime = MCPackageRuntime.create(this, this.scheduler, PackageConfig.from(getConfig()));
+        MCPackageProvider provider = new MCPackageProvider(() -> this.runtime.services(), ServerPlugins::isInstalled);
+        getServer().getServicesManager().register(MCPackageProvider.class, provider, this, ServicePriority.Normal);
 
-        registerCommand();
+        registerCommand(provider);
 
         // The tools are an extra: without MCAgents the commands keep running.
         AgentServices.find(this).ifPresent(service ->
                 service.registerCategory(PackageTools.CATEGORY_ID, PackageTools.CATEGORY_DESCRIPTION));
-        AgentServices.register(this, PackageTools.all(new BukkitPackageToolPort(this, this.scheduler, this::runtime)));
+        AgentServices.register(this, PackageTools.all(provider, new BukkitPackageToolPort(this, this.scheduler)));
 
-        logger.info("MCPackage enabled with " + this.runtime.registry().platforms().size() + " platform(s).");
+        logger.info("MCPackage enabled with " + provider.platforms().size() + " platform(s).");
     }
 
     /**
@@ -147,7 +138,7 @@ public final class MCPackagePlugin extends JavaPlugin {
      *
      * @return True when the new settings are in use, false when the old ones stay.
      */
-    public boolean reloadRuntime() {
+    private boolean reloadRuntime() {
         try {
             reloadConfig();
             this.runtime = MCPackageRuntime.create(this, this.scheduler, PackageConfig.from(getConfig()));
@@ -161,13 +152,14 @@ public final class MCPackagePlugin extends JavaPlugin {
     /**
      * Wires {@code /mcpackage} and its completer.
      */
-    private void registerCommand() {
+    private void registerCommand(MCPackageProvider provider) {
+        RunReporter reporter = new RunReporter(this, this.scheduler);
         List<Subcommand> subcommands = new ArrayList<>();
         subcommands.add(new HandleHelp(() -> subcommands));
-        subcommands.add(new HandleSearch(this::runtime));
-        subcommands.add(new HandleInstall(this::runtime));
-        subcommands.add(new HandleUninstall(this::runtime));
-        subcommands.add(new HandleUpdate(this::runtime));
+        subcommands.add(new HandleSearch(provider, reporter, () -> this.runtime.config().searchLimit()));
+        subcommands.add(new HandleInstall(provider, reporter));
+        subcommands.add(new HandleUninstall(provider, reporter));
+        subcommands.add(new HandleUpdate(provider, reporter));
         subcommands.add(new HandleReload(this::reloadRuntime));
         PackageCommand command = new PackageCommand(subcommands);
         PluginCommand registered = getCommand("mcpackage");
@@ -185,6 +177,7 @@ public final class MCPackagePlugin extends JavaPlugin {
      */
     @Override
     public void onDisable() {
+        getServer().getServicesManager().unregisterAll(this);
         getLogger().info("MCPackage has been disabled.");
     }
 }
