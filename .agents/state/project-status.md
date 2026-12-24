@@ -9,12 +9,12 @@ updated: 2026-12-24
 # Project Status
 
 > [!abstract] Snapshot
-> `mcpackage` is at version 0.15.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool. It ships disabled (`enable: false`).
+> `mcpackage` is at version 0.16.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool. It ships disabled (`enable: false`).
 
 ## Implemented Capabilities
 
 - Seven skills for developers of other plugins in `skills/`: complete
-- `MCPackageProvider`, the API for other plugins, on the services manager: complete, not released, see [[module-boundaries]]
+- `MCPackageProvider`, the API for other plugins, on the services manager: complete, see [[module-boundaries]]
 - Five package platforms with one provider each: complete, see [[package-platforms]]
 - `/mcpackage` command (alias `/package`) with one permission node per subcommand: complete, see [[permission-nodes]]
 - AI tools offered through the MCLibs agent contract, each with a permission node: complete, see [[module-boundaries]]
@@ -31,7 +31,7 @@ updated: 2026-12-24
 
 ## Versions and Environment
 
-- Project version 0.15.0: `project-version` in `gradle.properties`.
+- Project version 0.16.0: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.4.1: `build.gradle`.
 - Shared code from MCLibs 0.5.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
