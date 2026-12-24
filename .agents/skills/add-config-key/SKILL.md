@@ -25,7 +25,7 @@ Adds a `config.yml` setting and reads it into `PackageConfig`.
    the MCLibs `AgentsConfig`, so a new agent key belongs there.
 3. **Use it.** `MCPackageRuntime.create` (in `bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/MCPackageRuntime.java`)
    builds the services from the config, so pass the value into the service that needs it. In
-   `MCPackagePlugin` read it as `this.runtime.config()`, inside a lambda when a handler needs it,
+   `MCPackageLifecycle` read it as `this.runtime.config()`, inside a lambda when a handler needs it,
    as the search limit is. `/package reload` rebuilds the runtime, so the key needs no reload code
    of its own. A token is never logged or shown, and is sent only to its own platform.
 4. **Document it.** Add the key to `wiki/configuration.md`.

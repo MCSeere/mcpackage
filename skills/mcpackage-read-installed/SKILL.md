@@ -18,7 +18,7 @@ This skill reads the install records. It does not list plugins that were put the
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.14.0 or newer with MCLibs 0.4.0 or newer. MCPackage ships switched off: set
+- The server runs MCPackage 0.14.0 or newer with MCLibs 0.5.0 or newer. MCPackage ships switched off: set
   `enable: true` in `plugins/MCPackage/config.yml`.
 - `plugin.yml` of your plugin:
 
