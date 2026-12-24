@@ -3,6 +3,7 @@ version: ${version}
 main: io.github.mcseere.mcpackage.bukkit.MCPackagePlugin
 api-version: '1.20'
 author: MCSeere
+website: https://github.com/MCSeere/mcpackage
 description: A universal AI-powered plugin package manager for SpigotMC, PaperMC and FoliaMC
 folia-supported: true
 
@@ -15,7 +16,7 @@ softdepend: [MCAgents, MCMultiverse, MCRealm]
 commands:
   mcpackage:
     description: Search, install, uninstall and update plugins from GitHub, GitLab, Modrinth, Hangar and SpigotMC.
-    usage: /mcpackage <help|search|install|uninstall|update|reload>
+    usage: /mcpackage <help|search|install|uninstall|update|reload|version check>
     aliases: [package]
     permission: mcseere.mcpackage.command
 
@@ -35,6 +36,7 @@ permissions:
       mcseere.mcpackage.uninstall: true
       mcseere.mcpackage.update: true
       mcseere.mcpackage.reload: true
+      mcseere.mcpackage.version: true
   mcseere.mcpackage.command:
     description: Run /mcpackage (alias /package) at all; granted by every node below.
     default: op
@@ -65,6 +67,11 @@ permissions:
       mcseere.mcpackage.command: true
   mcseere.mcpackage.reload:
     description: Reread config.yml with /package reload.
+    default: op
+    children:
+      mcseere.mcpackage.command: true
+  mcseere.mcpackage.version:
+    description: Check for a newer version with /mcpackage version check
     default: op
     children:
       mcseere.mcpackage.command: true

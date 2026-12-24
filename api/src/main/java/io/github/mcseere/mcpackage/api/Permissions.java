@@ -59,6 +59,11 @@ public final class Permissions {
     public static final String RELOAD = PREFIX + "reload";
 
     /**
+     * Check for a newer version of MCPackage with {@code /mcpackage version check}.
+     */
+    public static final String VERSION = PREFIX + "version";
+
+    /**
      * Prevents instantiation: this class is a holder of node constants.
      */
     private Permissions() {

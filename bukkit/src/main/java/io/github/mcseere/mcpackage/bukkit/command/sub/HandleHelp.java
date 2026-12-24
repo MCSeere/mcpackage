@@ -55,5 +55,8 @@ public final class HandleHelp implements Subcommand {
                         + ChatColor.GRAY + " — " + sub.description());
             }
         }
+        if (sender.hasPermission(Permissions.VERSION)) {
+            sender.sendMessage(ChatColor.YELLOW + "/package version check" + ChatColor.GRAY + " — Check for a newer version of MCPackage.");
+        }
     }
 }
