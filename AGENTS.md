@@ -18,7 +18,7 @@ updated: 2026-12-24
 - Java 25 toolchain, Gradle multi-project with the committed wrapper (`gradlew`, `settings.gradle`)
 - Shared build logic from `io.github.mcengine.build-logic` (`build.gradle`); Shadow builds the universal jar
 - JUnit 5 tests in `common`, `tools` and `bukkit`
-- Version 0.16.1 in `project-version` of `gradle.properties`, group `io.github.mcseere`
+- Version 0.17.0 in `project-version` of `gradle.properties`, group `io.github.mcseere`
 
 ## Repository Map
 
