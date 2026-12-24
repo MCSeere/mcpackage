@@ -10,7 +10,7 @@ related:
 source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/model/PlatformType.java
   - common/src/main/java/io/github/mcseere/mcpackage/common/provider/
-  - platforms/engine/src/main/resources/config.yml
+  - bukkit/src/main/resources/config.yml
 updated: 2026-12-24
 ---
 

@@ -31,12 +31,11 @@ Packages, which needs a token with `read:packages`.
 ./gradlew build
 ```
 
-The universal jar is `platforms/engine/build/libs/MCPackage-{version}.jar`.
+The universal jar is `build/libs/MCPackage-{version}.jar`.
 
 | Module | Holds |
 |---|---|
 | `api` | `IPlatformProvider`, the package models and the permission node names. |
 | `common` | The providers of the five platforms, the state files, the search, install and update services. |
 | `tools` | The twenty-five AI tools. |
-| `bukkit` | The plugin class, `/package` and everything else that touches the server. |
-| `platforms/engine` | `plugin.yml` and `config.yml`; shades every module into one jar. |
+| `bukkit` | The plugin class, `/package` and everything else that touches the server. Holds `plugin.yml` and `config.yml`, and builds the server jar. |

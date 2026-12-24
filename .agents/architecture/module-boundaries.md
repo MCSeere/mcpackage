@@ -12,7 +12,6 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-  - platforms/
 updated: 2026-12-24
 ---
 
@@ -36,9 +35,9 @@ updated: 2026-12-24
   client, HTTP, JSON, version comparison and the GitHub and GitLab clients, `tools` its agent contract, `bukkit` its scheduler, `agents` settings and agent
   lookup. Nothing is shaded: [[0006-shared-code-from-mclibs]].
 * The convention plugin gives `bukkit` the `api` and `common` modules, and bundles every
-  module into `platforms:engine`.
-* `tools` and `platforms:engine` are never published. Publishing `tools` would leak an
+  module into its server jar.
+* `tools` is never published. Publishing `tools` would leak an
   unresolvable coordinate into the `bukkit` POM, which is why `bukkit` takes it
   `compileOnly`.
-* `platforms:engine` holds only `plugin.yml`, `config.yml` and `PaperServerTypeTest`, which
-  needs the Folia API on its classpath; no module names a Folia type.
+* `bukkit` also holds `plugin.yml` and `config.yml`. No module names a Folia or Paper type:
+  `ServerTypeTest` tells Paper by a stand-in for the class that `ServerType` looks up.

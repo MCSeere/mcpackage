@@ -9,11 +9,11 @@ metadata:
 
 # Build and Test MCPackage
 
-Compiles all five modules, runs every JUnit 5 test and builds the universal shadow jar.
+Compiles all four modules, runs every JUnit 5 test and builds the universal shadow jar.
 
 ## When to Use
 
-- After any change under `api/`, `common/`, `tools/`, `bukkit/` or `platforms/`.
+- After any change under `api/`, `common/`, `tools/` or `bukkit/`.
 - Before opening a pull request that changes code.
 
 ## Prerequisites
@@ -35,7 +35,7 @@ Compiles all five modules, runs every JUnit 5 test and builds the universal shad
 ## Verification
 
 - `./gradlew build` ends with `BUILD SUCCESSFUL`.
-- `platforms/engine/build/libs/MCPackage-{version}.jar` exists.
+- `build/libs/MCPackage-{version}.jar` exists.
 
 ## Related
 

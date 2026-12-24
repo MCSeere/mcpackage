@@ -21,7 +21,7 @@ Adds a `/mcpackage` subcommand that is gated by its own permission node and list
    `api/src/main/java/io/github/mcseere/mcpackage/api/Permissions.java`, built from `PREFIX`
    (`mcseere.mcpackage.`). Every subcommand has its own node, and every node defaults to `op`,
    because the plugin changes what the server runs.
-2. **Declare the node.** In `platforms/engine/src/main/resources/plugin.yml`,
+2. **Declare the node.** In `bukkit/src/main/resources/plugin.yml`,
    add the node under `permissions` with a description, `default: op` and the
    `mcseere.mcpackage.command` child, list it under `mcseere.mcpackage.*`, and add the name to
    the `usage` line of `commands.mcpackage`. `PermissionDeclarationsTest` fails if the file

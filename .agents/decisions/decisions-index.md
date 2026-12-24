@@ -15,3 +15,4 @@ updated: 2026-12-24
 - 0005: [[0005-take-only-modrinth-release-versions|Take Only Modrinth Release Versions]] (accepted)
 - 0006: [[0006-shared-code-from-mclibs|Shared Code from MCLibs]] (accepted)
 - 0007: [[0007-one-api-file|One API File]] (accepted)
+- 0008: [[0008-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)
