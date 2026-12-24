@@ -1,5 +1,5 @@
 /**
- * The client side of the central server ({@code MCEngine/server-expressjs}).
+ * The client side of the central server ({@code MCEngine/server-axum}).
  *
  * <p>Used when {@code database.type} is {@code central}:
  * {@link io.github.mcseere.mcpackage.common.central.CentralPackageStates} keeps the installed
