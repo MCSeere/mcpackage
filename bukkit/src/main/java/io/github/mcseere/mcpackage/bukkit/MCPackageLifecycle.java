@@ -64,11 +64,6 @@ final class MCPackageLifecycle {
     void start() {
         Logger logger = plugin.getLogger();
         plugin.saveDefaultConfig();
-        if (!plugin.getConfig().getBoolean("enable", false)) {
-            logger.warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCPackage...");
-            plugin.getServer().getPluginManager().disablePlugin(plugin);
-            return;
-        }
 
         this.scheduler = PlatformSchedulers.create(plugin);
         this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig()));

@@ -19,8 +19,7 @@ Not for reading the versions of a project you already know.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer. MCPackage ships switched off: set
-  `enable: true` in `plugins/MCPackage/config.yml`.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -106,7 +105,7 @@ public final class PluginSearch {
         report.errors().forEach((platform, why) -> log.warning(platform.displayName() + ": " + why));
     }
 
-    /** The API of MCPackage, or null when it is missing or switched off. Looked up at every call. */
+    /** The API of MCPackage, or null when it is missing. Looked up at every call. */
     private static MCPackageProvider mcpackage() {
         return Bukkit.getPluginManager().isPluginEnabled("MCPackage")
                 ? Bukkit.getServicesManager().load(MCPackageProvider.class) : null;
@@ -144,7 +143,7 @@ background thread, so do not touch a player or a world in the callback. Go back 
 
 ## Without MCPackage
 
-Both methods return without doing anything. MCPackage is also absent while `enable` is `false` in its config.
+Both methods return without doing anything.
 
 ## Verification
 

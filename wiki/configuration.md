@@ -4,7 +4,6 @@
 
 | Key | Default | Meaning |
 |---|---|---|
-| `enable` | `false` | Off until you set it to `true`: set up `database` and `central_server` first. While `false` the plugin stays installed but switched off. |
 | `http.timeout_seconds` | `30` | How long one platform request may take (at least 5). |
 | `search.limit` | `5` | The most results per platform `/package search` shows (1 to 25). |
 | `agents.{modality}` | `global` | The OpenRouter model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`; see [The agent's key and models](#the-agents-key-and-models). |

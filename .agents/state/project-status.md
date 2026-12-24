@@ -9,7 +9,7 @@ updated: 2026-12-24
 # Project Status
 
 > [!abstract] Snapshot
-> `mcpackage` is at version 0.17.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool. It ships disabled (`enable: false`).
+> `mcpackage` is at version 0.17.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool.
 
 ## Implemented Capabilities
 
@@ -38,4 +38,4 @@ updated: 2026-12-24
 
 ## Last Change
 
-- [[2026-12-24-server-type-from-mclibs|Server Type From MCLibs]]
+- [[2026-12-24-run-by-default|Run by Default]]

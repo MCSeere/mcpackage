@@ -19,8 +19,7 @@ Not for updating a plugin MCPackage already recorded.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer. MCPackage ships switched off: set
-  `enable: true` in `plugins/MCPackage/config.yml`.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -88,7 +87,7 @@ public final class PluginInstaller {
         }
     }
 
-    /** The API of MCPackage, or null when it is missing or switched off. Looked up at every call. */
+    /** The API of MCPackage, or null when it is missing. Looked up at every call. */
     private static MCPackageProvider mcpackage() {
         return Bukkit.getPluginManager().isPluginEnabled("MCPackage")
                 ? Bukkit.getServicesManager().load(MCPackageProvider.class) : null;

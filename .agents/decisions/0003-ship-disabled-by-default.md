@@ -5,7 +5,8 @@ tags:
   - agents/decision
   - area/config
 date: 2026-11-13
-status: accepted
+status: superseded
+superseded-by: "[[0009-runs-by-default]]"
 related:
   - "[Add a Config Key](../skills/add-config-key/SKILL.md)"
   - "[[2026-11-13-disabled-default]]"
