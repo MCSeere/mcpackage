@@ -49,7 +49,7 @@ public final class OpenRouterFileSelector implements FileSelector {
     private final Supplier<AiSettings> settings;
 
     /**
-     * The server the files must run on, such as {@code Paper 26.3-R0.1-SNAPSHOT}.
+     * The server the files must run on, such as {@code Paper 26.4-R0.1-SNAPSHOT}.
      */
     private final String serverType;
 

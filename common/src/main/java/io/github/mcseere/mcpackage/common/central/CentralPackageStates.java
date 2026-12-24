@@ -21,7 +21,7 @@ import java.util.concurrent.ExecutionException;
 
 /**
  * Keeps the records of what MCPackage installed on the central server
- * ({@code MCEngine/server-expressjs}), used when {@code database.type} is {@code central}.
+ * ({@code MCEngine/server-axum}), used when {@code database.type} is {@code central}.
  *
  * <p>Records live under {@code /api/mcpackage/servers/{serverId}/packages}, one set per game
  * server, so the network has one place listing what every server runs. The server id is this
@@ -46,7 +46,7 @@ public final class CentralPackageStates implements PackageStates {
      * Builds the store.
      *
      * @param baseUrl        The base URL of the central server.
-     * @param apiToken       The Bearer token matching the server's {@code SERVER_API_TOKEN}.
+     * @param apiToken       The Bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
      * @param timeoutSeconds How long one request may take; zero or less falls back to 120 seconds.
      * @param serverId       This game server's id.
      * @throws IllegalArgumentException When the base URL is not an HTTP URL.

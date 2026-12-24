@@ -97,13 +97,13 @@ database:
 
 central_server:
   url: "https://api.server.com"
-  token: ""              # the central server's SERVER_API_TOKEN
+  token: ""              # the central server's MCCENTRAL_SERVER_API_KEY
   timeout_seconds: 120
 ```
 
 With `central`, the records live on the central server
-([`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs), 0.1.0 or
-later) under `/api/mcpackage/servers/{server id}/packages` instead of the files above, so
+([`MCEngine/server-axum`](https://github.com/MCEngine/server-axum), 1.0.0 or
+newer) under `/api/mcpackage/servers/{server id}/packages` instead of the files above, so
 the network has one place listing what each server runs. The server id is generated once
 and kept in `plugins/MCPackage/server-id.txt`; copy that file to make two servers share one
 record set. The client lives in `io.github.mcseere.mcpackage.common.central`, and like the

@@ -25,7 +25,7 @@ The root build applies the MCEngine convention plugin and the engine module prod
 
 | Path | Role |
 |------|------|
-| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.3.0 and sets `pluginName` and, for the MCLibs libraries, `packageRepositories` in `mcengineBuild`. The plugin supplies group and version, Maven Central and the server repositories, the Java 25 toolchain, UTF-8, the server API and test dependencies, `plugin.yml` expansion, GitHub Packages publishing and the shaded engine jar. |
+| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.4.1 and sets `pluginName` and, for the MCLibs libraries, `packageRepositories` in `mcengineBuild`. The plugin supplies group and version, Maven Central and the server repositories, the Java 25 toolchain, UTF-8, the server API and test dependencies, `plugin.yml` expansion, GitHub Packages publishing and the shaded engine jar. |
 | `settings.gradle` | Includes `:api`, `:common`, `:tools`, `:bukkit` and `:platforms:engine`. The convention plugin comes from the Gradle Plugin Portal. |
 | `common`, `tools`, `bukkit` `build.gradle` | Only the dependencies that module adds. `api` and `platforms/engine` need no build file. |
 | `gradle.properties` | Identity keys `project-group`, `git-org-name`, `git-repository` and the single `project-version`. |
