@@ -30,6 +30,7 @@ updated: 2026-12-24
 | `bukkit/` | All server code: `MCPackagePlugin`, commands, config, reports, update swap. Published. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the shipped jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
+| `skills/` | Skills for developers of other plugins, published on the website. |
 | `wiki/` | Human documentation and release logs. |
 
 ## Key Boundaries
@@ -55,6 +56,9 @@ updated: 2026-12-24
 
 ## Skills
 
+For changing this repository:
+
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new function of `MCPackageProvider`
 - [Build and Test MCPackage](.agents/skills/build-and-test/SKILL.md): build, test, jar
 - [Add a Subcommand](.agents/skills/add-subcommand/SKILL.md): new `/mcpackage` subcommand
 - [Add a Config Key](.agents/skills/add-config-key/SKILL.md): new `config.yml` setting
@@ -62,6 +66,16 @@ updated: 2026-12-24
 - [Add a Tool Operation](.agents/skills/add-tool-operation/SKILL.md): new AI tool kind
 - [Publish a Release](.agents/skills/publish-release/SKILL.md): release branch and publishing
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+For using MCPackage from another plugin (published, public contract only):
+
+- [mcpackage-search-plugins](skills/mcpackage-search-plugins/SKILL.md): find plugins and their project ids
+- [mcpackage-read-versions](skills/mcpackage-read-versions/SKILL.md): versions, files and dependencies
+- [mcpackage-install-plugin](skills/mcpackage-install-plugin/SKILL.md): install one project
+- [mcpackage-record-plugin](skills/mcpackage-record-plugin/SKILL.md): record a jar already in the folder
+- [mcpackage-uninstall-plugin](skills/mcpackage-uninstall-plugin/SKILL.md): remove a recorded plugin
+- [mcpackage-update-plugins](skills/mcpackage-update-plugins/SKILL.md): check or stage updates
+- [mcpackage-read-installed](skills/mcpackage-read-installed/SKILL.md): read the install records
 
 ## State and History
 

@@ -13,6 +13,7 @@ updated: 2026-12-24
 
 ## Implemented Capabilities
 
+- Seven skills for developers of other plugins in `skills/`: complete
 - `MCPackageProvider`, the API for other plugins, on the services manager: complete, not released, see [[module-boundaries]]
 - Five package platforms with one provider each: complete, see [[package-platforms]]
 - `/mcpackage` command (alias `/package`) with one permission node per subcommand: complete, see [[permission-nodes]]

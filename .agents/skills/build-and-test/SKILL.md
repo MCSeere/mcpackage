@@ -4,7 +4,7 @@ description: Build every module, run the JUnit tests and build the universal jar
 metadata:
   tags: agents/skill area/build
   related: "gradle-build-rules repository-map"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Build and Test MCPackage

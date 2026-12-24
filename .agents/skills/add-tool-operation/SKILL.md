@@ -4,7 +4,7 @@ description: Steps for adding a new kind of MCAgents tool that every package pla
 metadata:
   tags: agents/skill area/tools
   related: "permission-nodes module-boundaries"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Tool Operation
@@ -17,22 +17,26 @@ Adds a kind of MCAgents tool that every package platform offers, such as a sixth
 
 ## Steps
 
-1. **Write the tool.** Create `tools/{Work}Tool` extending `PlatformTool`.
+1. **Write the tool.** Create `tools/src/main/java/io/github/mcseere/mcpackage/tools/{Work}Tool.java` extending
+   `PlatformTool`.
    Implement `operation()` (the tool name becomes `mcpackage_{platform}_{operation}`),
    `permission()`, `getDescription()`, `getParametersJsonSchema()` and `run`. Read arguments
    with `ToolArguments`; the base class checks the node through `ToolAccess`.
 2. **Pick the node.** Reuse `Permissions.SEARCH` for read-only work or `Permissions.INSTALL`
-   for work that changes the server. A new node follows step 1 and 2 of
-   [Add a Subcommand](../add-subcommand/SKILL.md). Node rules:
-   [[permission-nodes|Permission Nodes]].
-3. **Reach the server through the port.** When the work needs something the server holds,
-   add a method to `PackageToolPort` and implement it in `bukkit/tools/BukkitPackageToolPort`.
-   Never import a Bukkit type in `tools`
-   ([[module-boundaries|Module Boundaries]]).
+   for work that changes the server. A new node is a constant in
+   `api/src/main/java/io/github/mcseere/mcpackage/api/Permissions.java` built from `PREFIX`,
+   declared in `platforms/engine/src/main/resources/plugin.yml` with `default: op` and the
+   `mcseere.mcpackage.command` child, and listed under `mcseere.mcpackage.*`.
+3. **Do the work through `packages()`.** It is `MCPackageProvider`. When it lacks the function,
+   add one there: one delegation to a class in `common/service`, a Javadoc, and the matching
+   `skills/` file in the same commit. Only what needs the live server (the caller's permission,
+   installed plugin names) goes on `PackageToolPort`, implemented in
+   `bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/tools/BukkitPackageToolPort.java`.
+   Never import a Bukkit or MCAgents type in `tools`.
 4. **Build it for every platform.** Add it to `PackageTools.all`. A text that differs between
    platforms becomes a component of `PackageTools.Hints`.
 5. **Test.** Raise the tool count in `PackageToolsTest` and cover the new answer and its
-   refusals there with the fake port and provider. Add the tools to
+   refusals there with the fake port, store and platform providers. Add the tools to
    `tools/src/test/resources/tool-contract.txt`.
 6. **Document it.** Add the tool to the tables in `wiki/ai-tools.md`, update its tool count,
    and update the count in the `softdepend` comment of `plugin.yml`.
@@ -40,10 +44,11 @@ Adds a kind of MCAgents tool that every package platform offers, such as a sixth
 ## Verification
 
 ```bash
-./gradlew :tools:test
+./gradlew build
 ```
 
-`PackageToolsTest` checks the tool count and `ToolContractTest` every name, node, description and schema.
+`PackageToolsTest` checks the tool count and `ToolContractTest` every name, node, description and schema. The build needs
+`GITHUB_ACTOR` and `GITHUB_TOKEN` set, for the MCLibs libraries on GitHub Packages.
 
 ## Related
 
