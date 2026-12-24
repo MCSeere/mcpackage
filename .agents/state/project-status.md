@@ -33,9 +33,9 @@ updated: 2026-12-24
 
 - Project version 0.16.1: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.0: `build.gradle`.
-- Shared code from MCLibs 0.5.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- Shared code from MCLibs 0.6.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change
 
-- [[2026-12-24-server-jar-in-bukkit|Server Jar in bukkit]]
+- [[2026-12-24-server-type-from-mclibs|Server Type From MCLibs]]

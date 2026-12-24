@@ -17,7 +17,7 @@ This skill reads what a project on GitHub, GitLab, Modrinth, Hangar or SpigotMC 
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.14.0 or newer with MCLibs 0.5.0 or newer. MCPackage ships switched off: set
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer. MCPackage ships switched off: set
   `enable: true` in `plugins/MCPackage/config.yml`.
 - `plugin.yml` of your plugin:
 
