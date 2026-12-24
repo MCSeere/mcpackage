@@ -4,7 +4,7 @@ description: Steps for adding a new plugin source next to GitHub, GitLab, Modrin
 metadata:
   tags: agents/skill area/providers
   related: "package-platforms module-boundaries"
-  updated: "2026-12-23"
+  updated: "2026-12-24"
 ---
 
 # Add a Package Platform
@@ -17,16 +17,17 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
 
 ## Steps
 
-1. **Add the platform type.** Add a constant to `api/model/PlatformType` with its id, display
+1. **Add the platform type.** Add a constant to `api/src/main/java/io/github/mcseere/mcpackage/api/model/PlatformType.java` with its id, display
    name, default API base URL and state file name. `fromId`, `Arguments`, `SearchReport`,
    `PackageStateStore`, `CentralPackageStates` and `PackageConfig` read `values()`, so they
    follow without edits.
-2. **Write the provider.** Create `common/provider/{Name}Provider` extending
+2. **Write the provider.** Create `common/src/main/java/io/github/mcseere/mcpackage/common/provider/{Name}Provider.java` extending
    `AbstractHttpProvider`. Implement the remaining `IPlatformProvider` methods and
    `fetchFile`, override `authenticate` when the platform takes a token header, and raise
    `ProviderException` with a `Reason` on failure. The base class owns file choice and
-   writing the jar.
-   Module limits: [[module-boundaries|Module Boundaries]].
+   writing the jar. `common` is pure Java: no Bukkit, Paper, Folia or MCAgents type. HTTP, JSON
+   and version comparison come from MCLibs (`compileOnly`), never shaded or copied. A token goes
+   only to addresses under the platform's `base_url`. `MCPackageProvider` needs no change.
 3. **Register the provider.** Add a `case` for the new constant to the switch in
    `ProviderRegistry.create`; the switch is exhaustive, so the build fails until it is there.
 4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`, `token`) to
@@ -46,10 +47,11 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
 ## Verification
 
 ```bash
-./gradlew :common:test
+./gradlew build
 ```
 
-`ProviderTest` covers the provider and `PackageToolsTest` the tool count.
+`ProviderTest` covers the provider and `PackageToolsTest` the tool count. The build needs
+`GITHUB_ACTOR` and `GITHUB_TOKEN` set, for the MCLibs libraries on GitHub Packages.
 
 ## Related
 

@@ -30,3 +30,8 @@ One class holds the whole API of MCPackage, for its own commands and tools and f
 ## Verification
 
 - The full build passes. Not run on a live server.
+
+## Skills (branch `docs/agent-skill`)
+
+- Added seven skills in `skills/` for developers of other plugins; every Java example compiled against the built modules.
+- Added `add-provider-function`; the other repository skills now stand alone.

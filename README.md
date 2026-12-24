@@ -55,6 +55,11 @@ Bukkit's `ServicesManager`: search the platforms, read versions and dependencies
 uninstall and update plugins, and read the installed records. It checks no permission, so a
 plugin that changes something for a player must check that player.
 
+## Skills
+
+[`skills/`](skills/) holds one short guide for each job another plugin has with MCPackage, such as
+installing a plugin. Each file is complete on its own, for developers and AI agents.
+
 ## License
 
 MCPackage is open core. You may use, change and sell it under the

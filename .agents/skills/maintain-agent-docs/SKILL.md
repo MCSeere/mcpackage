@@ -4,7 +4,7 @@ description: How the agent docs of mcpackage are organized and how to keep them 
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status open-work history-index"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Maintain Agent Docs
@@ -19,7 +19,8 @@ Keeps `AGENTS.md` and `.agents/**` accurate whenever this repository changes.
 ## Prerequisites
 
 - Audience: `AGENTS.md` and everything under `.agents/` are written for AI agents. Human documentation stays in `README.md` and `wiki/` (`commands.md`, `configuration.md`, `ai-tools.md`, `platforms.md`, `installation.md`, `logs/`). Do not copy it into `.agents/`.
-- Scope: these docs cover only `mcpackage`. The MCAgents integration is documented at contract level in [[module-boundaries]], with no links into another repository.
+- Scope: these docs cover only `mcpackage`. Describe the MCAgents integration only at contract level, with no links into another repository.
+- `skills/{skill-id}/SKILL.md` holds the guides for developers of other plugins. The docs website publishes every file there, so only the public contract goes in.
 
 ## Folder Map
 
@@ -38,6 +39,8 @@ Keeps `AGENTS.md` and `.agents/**` accurate whenever this repository changes.
 
 ## Rules
 
+- Every skill, in `skills/` and `.agents/skills/`, does one job and can be followed with only its own `SKILL.md`: facts are written in it, and links are optional extras under "Related".
+- When a function of `MCPackageProvider` is added, changed or removed, the `skills/` file that shows it changes in the same commit.
 - File names are lowercase kebab-case and unique across all of `.agents/`.
 - Inside `.agents/` link with wikilinks by file name, such as `[[module-boundaries]]`. In `AGENTS.md` use relative Markdown links only.
 - Every file starts on line 1 with frontmatter: `name`, then `description`, then optional `tags`, `related` (quoted wikilinks), `source-paths`, `updated`, plus `date` and `status` for history and decisions.
