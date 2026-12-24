@@ -11,6 +11,7 @@ permission defaults to `op`. `/package` alone runs `help`.
 | `/package uninstall <platform> <project>` | `mcseere.mcpackage.uninstall` | Uninstalls a plugin MCPackage recorded: its record goes now, its jar when the server stops. |
 | `/package update [check]` | `mcseere.mcpackage.update` | Downloads newer versions of every recorded plugin into the update folder, the AI choosing the jar where there are several; `check` only reports them. |
 | `/package reload` | `mcseere.mcpackage.reload` | Rereads `config.yml`. |
+| `/package version check` | `mcseere.mcpackage.version` | Checks for a newer version of MCPackage itself, see [Version check](#version-check). |
 
 `mcseere.mcpackage.*` grants all of them. The command itself declares
 `mcseere.mcpackage.command` (default `op`), which every node above grants as a child, so a
@@ -27,6 +28,7 @@ same nodes for the calling player.
 | `mcseere.mcpackage.uninstall` | `op` | Removes a plugin from the next restart. |
 | `mcseere.mcpackage.update` | `op` | Replaces running plugins on the next restart. |
 | `mcseere.mcpackage.reload` | `op` | Rereads the server's configuration. |
+| `mcseere.mcpackage.version` | `op` | Asks GitHub for the newest version of MCPackage. |
 
 `{platform}` is `github`, `gitlab`, `modrinth`, `hangar` (or `papermc`) or `spigotmc`. How
 each one names a project is in [Platforms](platforms.md). SpigotMC searches by numeric
@@ -97,3 +99,10 @@ number.
 The sender gets the run's summary and one line per item, up to thirty lines. MCPackage
 keeps no log of its own; server-wide logging is [MCLog](https://github.com/MCVassago/mclog)'s
 job.
+
+## Version check
+
+`/mcpackage version check` compares the running version with the newest `v{version}` tag of
+[MCSeere/mcpackage](https://github.com/MCSeere/mcpackage) and tells you the result. The plugin does the same
+once after every server start, and writes the result to the server log. A `/reload` does not
+repeat it. The command needs `mcseere.mcpackage.version`, which operators have by default.

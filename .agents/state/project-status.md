@@ -21,6 +21,7 @@ updated: 2026-12-24
 - Installed package records in files or on the central server: complete, see [[package-platforms]]
 - AI file choice, `/package uninstall` and the update folder swap: complete, see the history entries listed in [[history-index]]
 - Publish and Release workflows: complete, see [[release-workflows]]
+- `/mcpackage version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 
