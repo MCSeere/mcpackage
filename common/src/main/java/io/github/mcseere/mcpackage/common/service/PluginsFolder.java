@@ -3,6 +3,7 @@ package io.github.mcseere.mcpackage.common.service;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -12,7 +13,7 @@ import java.util.Optional;
 final class PluginsFolder {
 
     /**
-     * Prevents instantiation: this class is a holder of a static move.
+     * Prevents instantiation: this class is a holder of static helpers.
      */
     private PluginsFolder() {
     }
@@ -38,5 +39,16 @@ final class PluginsFolder {
         } catch (IOException e) {
             return Optional.of("could not move " + fileName + " into the plugins folder: " + e.getMessage());
         }
+    }
+
+    /**
+     * Tells whether a recorded file name is a bare jar name, with no folder in it.
+     *
+     * @param fileName The name.
+     * @return True for a plain {@code .jar} name.
+     */
+    static boolean isPlainJarName(String fileName) {
+        return fileName != null && !fileName.isBlank() && !fileName.contains("/") && !fileName.contains("\\")
+                && !fileName.equals("..") && fileName.toLowerCase(Locale.ROOT).endsWith(".jar");
     }
 }

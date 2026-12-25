@@ -8,6 +8,7 @@ import io.github.mcseere.mcpackage.common.service.UpdateReport.Entry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Status;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -54,6 +55,16 @@ public final class UpdateService {
     private final PackageStates store;
 
     /**
+     * The server's plugins folder.
+     */
+    private final Path pluginsDirectory;
+
+    /**
+     * The update folder.
+     */
+    private final Path updateDirectory;
+
+    /**
      * Compares each record with its jar before the check.
      */
     private final RecordSync sync;
@@ -77,8 +88,10 @@ public final class UpdateService {
                          Clock clock, FileSelector selector) {
         this.registry = registry;
         this.store = store;
+        this.pluginsDirectory = pluginsDirectory;
+        this.updateDirectory = updateDirectory;
         this.sync = new RecordSync(store, pluginsDirectory, updateDirectory);
-        this.applier = new UpdateApplier(store, updateDirectory, clock, selector);
+        this.applier = new UpdateApplier(store, pluginsDirectory, updateDirectory, clock, selector);
     }
 
     /**
@@ -106,6 +119,11 @@ public final class UpdateService {
         List<InstalledPackage> synced = new ArrayList<>(records.size());
         List<String> notes = new ArrayList<>(records.size());
         for (InstalledPackage record : records) {
+            if (!isHere(record)) {
+                synced.add(record);
+                notes.add("");
+                continue;
+            }
             RecordSync.Synced result = this.sync.sync(record);
             synced.add(result.record());
             notes.add(result.note());
@@ -113,12 +131,27 @@ public final class UpdateService {
         List<UpdateCheck> checks = new ArrayList<>();
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
         for (InstalledPackage record : synced) {
-            chain = chain.thenCompose(ignored -> UpdateCheck.of(record, this.registry)).thenAccept(checks::add);
+            chain = chain.thenCompose(ignored -> isHere(record) ? UpdateCheck.of(record, this.registry)
+                    : CompletableFuture.completedFuture(UpdateCheck.missing(record))).thenAccept(checks::add);
         }
         return chain.thenCompose(done -> apply ? this.applier.apply(checks) : CompletableFuture.completedFuture(checks.stream()
                         .map(c -> c.outdated() ? new Entry(c.record(), c.latest().version(), Status.AVAILABLE, "") : c.entry())
                         .toList()))
                 .thenApply(entries -> new UpdateReport(apply, withNotes(entries, notes), ""));
+    }
+
+    /**
+     * Tells whether the recorded jar is on this server. A record alone, such as
+     * one another server wrote to the central server, never brings a jar here.
+     *
+     * @param record The record.
+     * @return True when the jar is in the plugins folder or staged in the update folder.
+     */
+    private boolean isHere(InstalledPackage record) {
+        String fileName = record.fileName();
+        return PluginsFolder.isPlainJarName(fileName)
+                && (Files.isRegularFile(this.pluginsDirectory.resolve(fileName))
+                || Files.isRegularFile(this.updateDirectory.resolve(fileName)));
     }
 
     /**

@@ -19,7 +19,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * An offline {@link HttpTransport}: each request is answered by the first rule
- * whose text the URI contains, and a request no rule matches gets a 404.
+ * whose text the {@code Accept} header, a space and the URI contain, and a request no rule matches gets a 404.
  */
 public final class FakeTransport implements HttpTransport {
 
@@ -72,7 +72,7 @@ public final class FakeTransport implements HttpTransport {
     @Override
     public CompletableFuture<HttpResult> send(HttpCall call) {
         this.calls.add(call);
-        String uri = call.uri().toString();
+        String uri = call.headers().getOrDefault("Accept", "") + " " + call.uri();
         for (Map.Entry<String, HttpResult> rule : this.rules.entrySet()) {
             if (uri.contains(rule.getKey())) {
                 HttpResult r = rule.getValue();

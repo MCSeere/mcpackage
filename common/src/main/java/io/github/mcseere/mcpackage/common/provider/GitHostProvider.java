@@ -6,6 +6,8 @@ import io.github.mcengine.mclibs.api.git.GitRelease;
 import io.github.mcengine.mclibs.api.git.GitRepository;
 import io.github.mcengine.mclibs.common.MCLibsGitProvider;
 import io.github.mcengine.mclibs.common.http.HttpTransport;
+import io.github.mcengine.mclibs.common.http.RestClient;
+import io.github.mcengine.mclibs.common.json.Json;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.PackageDependency;
@@ -18,8 +20,10 @@ import io.github.mcseere.mcpackage.common.descriptor.PluginDescriptorParser;
 import io.github.mcseere.mcpackage.common.descriptor.ReadmeDependencyParser;
 import io.github.mcseere.mcpackage.common.http.HttpErrors;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -55,14 +59,21 @@ public final class GitHostProvider extends AbstractProvider {
     private final GitHost host;
 
     /**
+     * Reads the checksum GitHub keeps per asset; null for GitLab, which has none.
+     */
+    private final ProviderRequests assets;
+
+    /**
      * Builds the provider.
      *
      * @param platform The platform served, {@code GITHUB} or {@code GITLAB}.
      * @param host     Reads the repositories.
+     * @param assets   Reads the checksum of an asset; null when the platform has none.
      */
-    private GitHostProvider(PlatformType platform, GitHost host) {
+    private GitHostProvider(PlatformType platform, GitHost host, ProviderRequests assets) {
         super(platform);
         this.host = host;
+        this.assets = assets;
     }
 
     /**
@@ -75,7 +86,9 @@ public final class GitHostProvider extends AbstractProvider {
      */
     public static GitHostProvider github(HttpTransport transport, ProviderSettings settings, String userAgent) {
         return new GitHostProvider(PlatformType.GITHUB,
-                MCLibsGitProvider.gitHub(transport, settings.baseUrl(), settings.token(), userAgent));
+                MCLibsGitProvider.gitHub(transport, settings.baseUrl(), settings.token(), userAgent),
+                new ProviderRequests(PlatformType.GITHUB.displayName(), new RestClient(transport, settings.baseUrl(), userAgent,
+                        () -> settings.hasToken() ? Map.of("Authorization", "Bearer " + settings.token()) : Map.of())));
     }
 
     /**
@@ -89,7 +102,7 @@ public final class GitHostProvider extends AbstractProvider {
      */
     public static GitHostProvider gitlab(HttpTransport transport, ProviderSettings settings, String userAgent) {
         return new GitHostProvider(PlatformType.GITLAB,
-                MCLibsGitProvider.gitLab(transport, settings.baseUrl(), settings.token(), userAgent));
+                MCLibsGitProvider.gitLab(transport, settings.baseUrl(), settings.token(), userAgent), null);
     }
 
     @Override
@@ -146,6 +159,19 @@ public final class GitHostProvider extends AbstractProvider {
     }
 
     /**
+     * Reads the asset's {@code digest}, which the MCLibs asset does not carry.
+     */
+    @Override
+    protected CompletableFuture<String> publishedHash(PackageFile file) {
+        if (this.assets == null) {
+            return super.publishedHash(file);
+        }
+        return HttpErrors.explained(name(), "the checksum of " + file.name(),
+                () -> this.assets.get(URI.create(file.url()), "application/json", "the checksum of " + file.name())
+                        .thenApply(result -> Json.parse(result.text()).get("digest").text()));
+    }
+
+    /**
      * Reads a release that has to exist.
      *
      * @param project The project.
@@ -170,7 +196,7 @@ public final class GitHostProvider extends AbstractProvider {
     private PackageVersion toVersion(String project, GitRelease release) {
         List<PackageFile> files = new ArrayList<>();
         for (GitAsset asset : release.assets()) {
-            files.add(new PackageFile(asset.name(), asset.url(), asset.size()));
+            files.add(new PackageFile(asset.name(), asset.url(), asset.size(), ""));
         }
         return new PackageVersion(platform(), project, release.tag(), release.tag(), release.publishedAt(), files);
     }

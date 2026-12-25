@@ -6,8 +6,10 @@ package io.github.mcseere.mcpackage.api.model;
  * @param name The file name.
  * @param url  Where the file is downloaded from.
  * @param size The size in bytes; {@code -1} when unknown.
+ * @param hash The checksum the platform lists with the file, as {@code sha256:hex} or {@code sha512:hex};
+ *             empty when it lists none.
  */
-public record PackageFile(String name, String url, long size) {
+public record PackageFile(String name, String url, long size, String hash) {
 
     /**
      * Normalizes text fields so they are never null.
@@ -15,6 +17,7 @@ public record PackageFile(String name, String url, long size) {
     public PackageFile {
         name = Text.orEmpty(name);
         url = Text.orEmpty(url);
+        hash = Text.orEmpty(hash);
     }
 
     /**

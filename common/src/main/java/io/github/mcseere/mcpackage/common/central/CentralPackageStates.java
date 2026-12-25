@@ -25,8 +25,8 @@ import java.util.concurrent.ExecutionException;
  *
  * <p>Records live under {@code /api/mcpackage/servers/{serverId}/packages}, one set per game
  * server, so the network has one place listing what every server runs. The server id is this
- * server's own, generated once by {@link ServerId}. Each request carries
- * {@code central_server.token} as a Bearer token and gives up after
+ * server's own, generated once by {@link ServerId}. An issued
+ * {@code central_server.token} signs each request, and a request gives up after
  * {@code central_server.timeout_seconds}. Like the state files, nothing but the record is sent —
  * never a platform token.</p>
  */
@@ -46,10 +46,10 @@ public final class CentralPackageStates implements PackageStates {
      * Builds the store.
      *
      * @param baseUrl        The base URL of the central server.
-     * @param apiToken       The Bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
+     * @param apiToken       A key the central server issued, or its master key.
      * @param timeoutSeconds How long one request may take; zero or less falls back to 120 seconds.
      * @param serverId       This game server's id.
-     * @throws IllegalArgumentException When the base URL is not an HTTP URL.
+     * @throws IllegalArgumentException When the base URL is not https, except http to this machine.
      */
     public CentralPackageStates(String baseUrl, String apiToken, int timeoutSeconds, UUID serverId) {
         this.path = "/api/mcpackage/servers/" + serverId + "/packages";

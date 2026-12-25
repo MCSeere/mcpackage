@@ -19,6 +19,7 @@ import io.github.mcseere.mcpackage.common.state.PackageStates;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
@@ -100,7 +101,7 @@ class ServiceTest {
     void installPlacesRecordsAndChecksDependencies(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"));
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
         assertTrue(report.success(), report.message());
         assertTrue(Files.exists(root.resolve("plugins/Econ.jar")));
@@ -121,7 +122,7 @@ class ServiceTest {
         FakeTransport http = modrinthBuilds("2.0");
         ScriptedSelector ai = new ScriptedSelector(choice -> choice.files().get(1));
         InstallService install = new InstallService(modrinthOnly(http), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK, ai);
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, ai);
 
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
 
@@ -137,7 +138,7 @@ class ServiceTest {
         Files.write(plugins.resolve("Econ.jar"), FakeTransport.jar("name: Econ\nversion: 0.9\n"));
         store.record(new InstalledPackage(PlatformType.GITHUB, "Owner/econ", "v0.9", "0.9", "Econ.jar", "then"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, plugins,
-                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"));
 
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
 
@@ -157,7 +158,7 @@ class ServiceTest {
         Files.write(plugins.resolve("econ-old.jar"), FakeTransport.jar("name: ECON\n"));
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, plugins,
-                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"));
 
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
 
@@ -171,7 +172,7 @@ class ServiceTest {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         ScriptedSelector ai = new ScriptedSelector(choice -> "econ-folia-2.0.jar");
         InstallService install = new InstallService(modrinthOnly(modrinthBuilds("2.0")), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK, ai);
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, ai);
 
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
 
@@ -187,7 +188,7 @@ class ServiceTest {
     void installTakesTheFirstJarWhenTheAiCannotChoose(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinthBuilds("2.0")), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK, FileSelector.none("no key"));
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no key"));
 
         InstallReport report = install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
 
@@ -200,7 +201,7 @@ class ServiceTest {
     void installAsksNoAiForASingleJar(@TempDir Path root) {
         ScriptedSelector ai = new ScriptedSelector(choice -> "");
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), new PackageStateStore(root.resolve("state")),
-                root.resolve("plugins"), root.resolve("staging"), CLOCK, ai);
+                root.resolve("plugins"), root.resolve("staging"), root.resolve("uninstall"), CLOCK, ai);
 
         assertTrue(install.install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join().success());
         assertTrue(ai.asked.isEmpty());
@@ -210,7 +211,7 @@ class ServiceTest {
     void installFetchesTheNamedFileOrSaysWhichExist(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         InstallService install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK, FileSelector.none("no AI"));
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"));
         InstallReport wrong = install.install(PlatformType.MODRINTH, "econ", "1.0", "missing.jar", false, name -> false).join();
         assertFalse(wrong.success());
         assertTrue(wrong.message().contains("econ-1.0.jar"), wrong.message());
@@ -257,7 +258,9 @@ class ServiceTest {
     }
 
     @Test
-    void updateAsksTheAiOnceAndOnlyAboutOutdatedPackages(@TempDir Path root) {
+    void updateAsksTheAiOnceAndOnlyAboutOutdatedPackages(@TempDir Path root) throws Exception {
+        plugin(root, "Econ-Folia.jar", "name: Econ\nversion: 1.0\n");
+        plugin(root, "Chat.jar", "name: Chat\nversion: 2.0\n");
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ-Folia.jar", "x"));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "chat", "chat-2.0", "2.0", "Chat.jar", "x"));
@@ -290,7 +293,9 @@ class ServiceTest {
     }
 
     @Test
-    void updateStagesNewerJarsUnderTheInstalledName(@TempDir Path root) {
+    void updateStagesNewerJarsUnderTheInstalledName(@TempDir Path root) throws Exception {
+        plugin(root, "Econ.jar", "name: Econ\nversion: 1.0\n");
+        plugin(root, "X.jar", "name: X\nversion: 1\n");
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ.jar", "x"));
         store.record(new InstalledPackage(PlatformType.GITHUB, "acme/x", "v1", "v1", "X.jar", "x"));
@@ -307,6 +312,96 @@ class ServiceTest {
         assertTrue(Files.exists(root.resolve("update/Econ.jar")));
         assertEquals("1.1", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
         assertEquals(1, update.update(true).join().count(UpdateReport.Status.UP_TO_DATE));
+    }
+
+    private static Path plugin(Path root, String fileName, String pluginYml) throws IOException {
+        return Files.write(Files.createDirectories(root.resolve("plugins")).resolve(fileName), FakeTransport.jar(pluginYml));
+    }
+
+    private static PackageStates failingToRecord() {
+        return (PackageStates) Proxy.newProxyInstance(PackageStates.class.getClassLoader(), new Class<?>[] {PackageStates.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("record")) {
+                        throw new IllegalStateException("server down");
+                    }
+                    return method.isDefault() ? InvocationHandler.invokeDefault(proxy, method, args) : List.of();
+                });
+    }
+
+    private static UpdateReport.Entry updated(Path root, PackageStates store, FakeTransport http) {
+        return new UpdateService(modrinthOnly(http), store, root.resolve("plugins"), root.resolve("update"), CLOCK,
+                FileSelector.none("no AI")).update(true).join().entries().get(0);
+    }
+
+    @Test
+    void installTellsWhenAJarHasNoChecksum(@TempDir Path root) {
+        InstallReport report = new InstallService(modrinthOnly(modrinth("1.0")), new PackageStateStore(root.resolve("state")),
+                root.resolve("plugins"), root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"))
+                .install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
+        assertTrue(report.message().contains("NOT VERIFIED"), report.message());
+    }
+
+    @Test
+    void installTakesTheJarBackWhenItCannotBeRecorded(@TempDir Path root) throws Exception {
+        PackageStates store = failingToRecord();
+        InstallReport report = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"))
+                .install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
+        assertTrue(report.hasFailures());
+        assertFalse(Files.exists(root.resolve("plugins/Econ.jar")), "a failed install leaves nothing that loads");
+    }
+
+    @Test
+    void installClearsAnOldUninstallMarkerOfThatName(@TempDir Path root) throws Exception {
+        Path marker = Files.writeString(Files.createDirectories(root.resolve("uninstall")).resolve("Econ.jar"), "Econ.jar");
+        InstallReport report = new InstallService(modrinthOnly(modrinth("1.0")), new PackageStateStore(root.resolve("state")),
+                root.resolve("plugins"), root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"))
+                .install(PlatformType.MODRINTH, "econ", null, null, true, name -> true).join();
+        assertTrue(report.success(), report.message());
+        assertFalse(Files.exists(marker));
+    }
+
+    @Test
+    void updateNeverBringsAJarOnlyARecordNames(@TempDir Path root) {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ.jar", "x"));
+        FakeTransport http = modrinth("1.1");
+        assertEquals(UpdateReport.Status.SKIPPED, updated(root, store, http).status());
+        assertTrue(http.calls.isEmpty(), http.uris().toString());
+    }
+
+    @Test
+    void updateRefusesAJarOfAnotherPlugin(@TempDir Path root) throws Exception {
+        plugin(root, "X.jar", "name: X\nversion: 1.0\n");
+        Files.write(Files.createDirectories(root.resolve("update")).resolve("Econ.jar"), FakeTransport.jar("name: Econ\nversion: 7\n"));
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "X.jar", "x"));
+
+        UpdateReport.Entry entry = updated(root, store, modrinth("1.1"));
+
+        assertEquals(UpdateReport.Status.FAILED, entry.status());
+        assertTrue(entry.message().contains("Econ instead of X"), entry.message());
+        assertEquals("7", JarDescriptorReader.version(root.resolve("update/Econ.jar")).orElseThrow(),
+                "the update staged for the other plugin stays");
+        assertEquals("X.jar", store.find(PlatformType.MODRINTH, "econ").orElseThrow().fileName());
+    }
+
+    @Test
+    void updateDoesNotRepeatForAJarThatOnlyAddsAWord(@TempDir Path root) throws Exception {
+        plugin(root, "Econ.jar", "name: Econ\nversion: 1.1-SNAPSHOT\n");
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.1", "1.1", "Econ.jar", "x"));
+        assertEquals(UpdateReport.Status.UP_TO_DATE, updated(root, store, modrinth("1.1")).status());
+        assertEquals("1.1", store.find(PlatformType.MODRINTH, "econ").orElseThrow().version());
+    }
+
+    @Test
+    void updateNeverGoesBackBehindAJarPutThereByHand(@TempDir Path root) throws Exception {
+        plugin(root, "Econ.jar", "name: Econ\nversion: 1.3\n");
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.2", "release-1.2", "Econ.jar", "x"));
+        assertEquals(UpdateReport.Status.UP_TO_DATE, updated(root, store, modrinth("release-1.2")).status());
+        assertEquals(UpdateReport.Status.UPDATED, updated(root, store, modrinth("release-1.4")).status());
     }
 
     /** Fails the call when the records are read on the thread that started the run, which is the game thread. */
@@ -331,7 +426,7 @@ class ServiceTest {
         assertFalse(update.hasFailures(), update.summary());
 
         InstallReport install = new InstallService(modrinthOnly(modrinth("1.0")), store, root.resolve("plugins"),
-                root.resolve("staging"), CLOCK, FileSelector.none("no AI"))
+                root.resolve("staging"), root.resolve("uninstall"), CLOCK, FileSelector.none("no AI"))
                 .install(PlatformType.MODRINTH, "econ", null, null, true, name -> false).join();
         assertTrue(install.success(), install.message());
     }

@@ -28,8 +28,7 @@ import static io.github.mcseere.mcpackage.common.provider.ProviderCalls.require;
  * <p>A project is a numeric resource id. The simple API has no free-text
  * search, so discovery lists one author's resources by numeric author id, and
  * it reports only a resource's current version. SpigotMC has no download API at
- * all: {@link SpigotMCDownloads} fetches the jar from the resource's download page, following one link
- * to a {@code .jar} when the page answers with HTML. A resource hosted elsewhere,
+ * all: {@link SpigotMCDownloads} fetches the jar from the resource's download page. A resource hosted elsewhere,
  * or a page behind a browser check, fails with a message naming the page so an
  * operator can fetch it by hand. Dependencies are read from the downloaded jar's
  * own descriptor, since SpigotMC publishes none.</p>
@@ -97,7 +96,7 @@ public final class SpigotMCProvider extends AbstractHttpProvider {
                 String version = json.get("current_version").text();
                 String published = json.get("last_update").isMissing() ? json.get("update_date").text() : json.get("last_update").text();
                 String fileName = slug(json.get("title").text(), id) + "-" + version + ".jar";
-                List<PackageFile> files = List.of(new PackageFile(fileName, WEB + "/resources/" + id + "/download", -1));
+                List<PackageFile> files = List.of(new PackageFile(fileName, WEB + "/resources/" + id + "/download", -1, ""));
                 // The simple API has no version ids, so the readable version stands in for one.
                 return new PackageVersion(platform(), id, version, version, published, files);
             });

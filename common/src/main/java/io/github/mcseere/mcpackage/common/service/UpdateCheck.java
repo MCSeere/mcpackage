@@ -44,6 +44,17 @@ record UpdateCheck(InstalledPackage record, IPlatformProvider provider, PackageV
     }
 
     /**
+     * Builds the check of a record whose jar is not on this server.
+     *
+     * @param record The record.
+     * @return The finished check.
+     */
+    static UpdateCheck missing(InstalledPackage record) {
+        return done(new Entry(record, "", Status.SKIPPED, "its jar " + record.fileName()
+                + " is not in the plugins folder; uninstall it to remove the record"));
+    }
+
+    /**
      * Builds a finished check.
      *
      * @param entry The entry.
@@ -65,10 +76,6 @@ record UpdateCheck(InstalledPackage record, IPlatformProvider provider, PackageV
     /**
      * Decides whether a version replaces the installed one.
      *
-     * <p>When both versions read as version numbers the newer number wins.
-     * Otherwise any different version id counts as newer, since the platform
-     * lists it as its latest.</p>
-     *
      * @param latest The newest version the platform lists.
      * @param record The installed record.
      * @return True when it should be offered.
@@ -77,7 +84,6 @@ record UpdateCheck(InstalledPackage record, IPlatformProvider provider, PackageV
         if (latest.versionId().equals(record.versionId()) || VersionComparator.same(latest.version(), record.version())) {
             return false;
         }
-        boolean numbered = latest.version().matches("(?i)v?\\d.*") && record.version().matches("(?i)v?\\d.*");
-        return !numbered || VersionComparator.isNewer(latest.version(), record.version());
+        return VersionNumbers.isNewer(latest.version(), record.version());
     }
 }

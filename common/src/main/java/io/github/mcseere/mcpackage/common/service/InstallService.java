@@ -70,6 +70,11 @@ public final class InstallService {
     private final Path stagingDirectory;
 
     /**
+     * Where markers of jars to delete wait for the server to stop.
+     */
+    private final Path uninstallDirectory;
+
+    /**
      * The clock install times are read from.
      */
     private final Clock clock;
@@ -82,19 +87,21 @@ public final class InstallService {
     /**
      * Builds the service.
      *
-     * @param registry         The providers in use.
-     * @param store            The state files.
-     * @param pluginsDirectory The server's plugins folder.
-     * @param stagingDirectory Where downloads wait before they are moved into place.
-     * @param clock            The clock install times are read from.
-     * @param selector         Asks the AI which of a version's jars to take when no file is named.
+     * @param registry           The providers in use.
+     * @param store              The state files.
+     * @param pluginsDirectory   The server's plugins folder.
+     * @param stagingDirectory   Where downloads wait before they are moved into place.
+     * @param uninstallDirectory Where markers of jars to delete wait for the server to stop.
+     * @param clock              The clock install times are read from.
+     * @param selector           Asks the AI which of a version's jars to take when no file is named.
      */
     public InstallService(ProviderRegistry registry, PackageStates store, Path pluginsDirectory,
-                          Path stagingDirectory, Clock clock, FileSelector selector) {
+                          Path stagingDirectory, Path uninstallDirectory, Clock clock, FileSelector selector) {
         this.registry = registry;
         this.store = store;
         this.pluginsDirectory = pluginsDirectory;
         this.stagingDirectory = stagingDirectory;
+        this.uninstallDirectory = uninstallDirectory;
         this.clock = clock;
         this.selector = selector;
     }
@@ -176,16 +183,37 @@ public final class InstallService {
         InstalledPackage installed = new InstalledPackage(download.platform(), download.projectId(), download.versionId(),
                 download.version(), fileName, Instant.now(this.clock).toString());
         if (record) {
-            this.store.record(installed);
+            try {
+                this.store.record(installed);
+            } catch (RuntimeException e) {
+                return done(InstallReport.failed(download.platform(), download.projectId(), undo(fileName, e)));
+            }
         }
+        // An earlier uninstall of this name must not delete the new jar when the server stops.
+        deleteQuietly(this.uninstallDirectory.resolve(fileName));
         String message = "installed " + download.version() + " as " + fileName
-                + (choice.isEmpty() ? "" : " (" + choice + ")") + "; it loads on the next restart"
+                + (choice.isEmpty() ? "" : " (" + choice + ")") + DownloadCheck.describe(download) + "; it loads on the next restart"
                 + (record ? "." : ". It is not recorded yet, so /package update does not track it until it is.");
         return provider.dependencies(download.projectId(), download.versionId())
                 .thenApply(dependencies -> new InstallReport(download.platform(), download.projectId(), true, message,
                         dependencies, missingRequired(dependencies, pluginInstalled), "", installed, record))
                 .exceptionally(failure -> new InstallReport(download.platform(), download.projectId(), true, message,
                         List.of(), List.of(), "Dependencies could not be read: " + Failures.message(failure), installed, record));
+    }
+
+    /**
+     * Takes a jar out of the plugins folder again after its record could not be written.
+     *
+     * @param fileName The jar's file name.
+     * @param failure  Why the record failed.
+     * @return What happened, for the report.
+     */
+    private String undo(String fileName, RuntimeException failure) {
+        Path jar = this.pluginsDirectory.resolve(fileName);
+        deleteQuietly(jar);
+        return "the record could not be written (" + Failures.message(failure) + "), so "
+                + (Files.exists(jar) ? fileName + " must be deleted from the plugins folder by hand; it loads on the next restart otherwise."
+                : "nothing was installed.");
     }
 
     /**
@@ -203,15 +231,15 @@ public final class InstallService {
     }
 
     /**
-     * Deletes a discarded download, leaving it when it cannot be deleted.
+     * Deletes a file, leaving it when it cannot be deleted.
      *
-     * @param file The download.
+     * @param file The file.
      */
     private static void deleteQuietly(Path file) {
         try {
             Files.deleteIfExists(file);
         } catch (IOException | SecurityException e) {
-            // Left in the staging folder; the next download of that name replaces it.
+            // A staged download is replaced by the next one of that name; undo reports a jar that stays.
         }
     }
 

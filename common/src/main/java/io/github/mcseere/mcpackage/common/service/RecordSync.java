@@ -1,6 +1,5 @@
 package io.github.mcseere.mcpackage.common.service;
 
-import io.github.mcengine.mclibs.common.version.VersionComparator;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
@@ -33,7 +32,9 @@ record RecordSync(PackageStates store, Path pluginsDirectory, Path updateDirecto
      * <p>When they differ, the jar was replaced without MCPackage, so the
      * record is rewritten to the jar's version — and that version as its
      * version id, so the check compares version numbers — before the update
-     * check runs. A jar that is missing, unreadable or declares no version, or
+     * check runs. A jar that only adds or drops a word, such as
+     * {@code 1.7.3-SNAPSHOT} for the release {@code 1.7.3}, is the recorded
+     * one. A jar that is missing, unreadable or declares no version, or
      * one with an update already staged under its name, is left alone.</p>
      *
      * @param record The record.
@@ -44,7 +45,7 @@ record RecordSync(PackageStates store, Path pluginsDirectory, Path updateDirecto
             return new Synced(record, "");
         }
         Optional<String> onDisk = JarDescriptorReader.version(this.pluginsDirectory.resolve(record.fileName()));
-        if (onDisk.isEmpty() || VersionComparator.same(onDisk.get(), record.version())) {
+        if (onDisk.isEmpty() || VersionNumbers.same(onDisk.get(), record.version())) {
             return new Synced(record, "");
         }
         InstalledPackage actual = new InstalledPackage(record.platform(), record.projectId(), onDisk.get(), onDisk.get(),

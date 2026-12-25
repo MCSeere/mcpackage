@@ -72,7 +72,8 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
         FileSelector selector = createSelector(plugin, ServerType.current().displayName() + " "
                 + plugin.getServer().getBukkitVersion(), config, userAgent);
         return new MCPackageRuntime(config, new PackageServices(new PlatformQueries(registry), new SearchService(registry),
-                new InstallService(registry, store, plugins, data.resolve("downloads"), clock, selector),
+                new InstallService(registry, store, plugins, data.resolve("downloads"),
+                        data.resolve(UNINSTALL_FOLDER), clock, selector),
                 new UninstallService(store, plugins, updateFolder, data.resolve(UNINSTALL_FOLDER)),
                 new UpdateService(registry, store, plugins, updateFolder, clock, selector),
                 new RecordService(store, plugins)));
@@ -127,8 +128,14 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
         }
         UUID serverId = ServerId.load(data);
         String url = config.getString("central_server.url", "");
-        plugin.getLogger().info("Keeping package records on the central server at " + url + " as server " + serverId);
-        return new CentralPackageStates(url, config.getString("central_server.token", ""),
-                config.getInt("central_server.timeout_seconds", 120), serverId);
+        try {
+            PackageStates central = new CentralPackageStates(url, config.getString("central_server.token", ""),
+                    config.getInt("central_server.timeout_seconds", 120), serverId);
+            plugin.getLogger().info("Keeping package records on the central server at " + url + " as server " + serverId);
+            return central;
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().severe("The central server is not used, package records are kept in files: " + e.getMessage());
+            return new PackageStateStore(data);
+        }
     }
 }

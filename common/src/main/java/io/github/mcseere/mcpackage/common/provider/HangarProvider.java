@@ -148,7 +148,9 @@ public final class HangarProvider extends AbstractHttpProvider {
         List<PackageFile> files = new ArrayList<>();
         String fileName = paper.get("fileInfo").get("name").text();
         if (!fileName.isEmpty()) {
-            files.add(new PackageFile(fileName, paper.get("downloadUrl").text(), paper.get("fileInfo").get("sizeBytes").asLong(-1)));
+            String sha256 = paper.get("fileInfo").get("sha256Hash").text();
+            files.add(new PackageFile(fileName, paper.get("downloadUrl").text(), paper.get("fileInfo").get("sizeBytes").asLong(-1),
+                    sha256.isEmpty() ? "" : "sha256:" + sha256));
         }
         String name = json.get("name").text();
         return new PackageVersion(platform(), project, name, name, json.get("createdAt").text(), files);

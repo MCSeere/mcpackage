@@ -1,6 +1,5 @@
 package io.github.mcseere.mcpackage.common.descriptor;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -9,10 +8,9 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
 
 /**
- * Reads the plugin descriptor out of a jar's bytes.
+ * Reads the plugin descriptor of a jar.
  */
 public final class JarDescriptorReader {
 
@@ -91,38 +89,5 @@ public final class JarDescriptorReader {
      */
     public static Optional<String> name(Path jar) {
         return read(jar).map(PluginDescriptorParser::name).filter(v -> !v.isEmpty());
-    }
-
-    /**
-     * Reads the descriptor at the jar's root.
-     *
-     * @param jar The jar's bytes.
-     * @return The descriptor text; {@code paper-plugin.yml} when both exist,
-     *         empty when neither does or the bytes are not a jar.
-     */
-    public static Optional<String> read(byte[] jar) {
-        if (!isJar(jar)) {
-            return Optional.empty();
-        }
-        String[] found = new String[DESCRIPTORS.length];
-        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(jar))) {
-            ZipEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
-                for (int i = 0; i < DESCRIPTORS.length; i++) {
-                    if (DESCRIPTORS[i].equals(entry.getName())) {
-                        byte[] bytes = zip.readNBytes(MAX_DESCRIPTOR_BYTES);
-                        found[i] = new String(bytes, StandardCharsets.UTF_8);
-                    }
-                }
-            }
-        } catch (IOException e) {
-            return Optional.empty();
-        }
-        for (String text : found) {
-            if (text != null) {
-                return Optional.of(text);
-            }
-        }
-        return Optional.empty();
     }
 }

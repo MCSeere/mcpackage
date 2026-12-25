@@ -43,6 +43,22 @@ class UninstallServiceTest {
     }
 
     @Test
+    void marksTheOldJarOfARenamingUpdate(@TempDir Path root) throws Exception {
+        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.1", "1.1", "NewName.jar", "then"));
+        Path plugins = Files.createDirectories(root.resolve("plugins"));
+        Files.write(plugins.resolve("OldName.jar"), FakeTransport.jar("name: Econ\n"));
+        Path update = Files.createDirectories(plugins.resolve("MCPackage/update"));
+        Files.write(update.resolve("NewName.jar"), FakeTransport.jar("name: Econ\nversion: 1.1\n"));
+
+        UninstallReport report = service(root, store).uninstallNow(PlatformType.MODRINTH, "econ");
+
+        assertTrue(report.summary().contains("OldName.jar is deleted"), report.summary());
+        assertTrue(Files.exists(plugins.resolve("MCPackage/uninstall/OldName.jar")));
+        assertFalse(Files.exists(update.resolve("NewName.jar")));
+    }
+
+    @Test
     void refusesAProjectNotRecordedOnThatPlatformAndNamesTheOneItIsOn(@TempDir Path root) {
         PackageStateStore store = new PackageStateStore(root.resolve("state"));
         store.record(new InstalledPackage(PlatformType.GITHUB, "Owner/econ", "v1", "1.0", "Econ.jar", "then"));
