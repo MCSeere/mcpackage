@@ -31,4 +31,3 @@ jobs:
       contents: write
       packages: write
     uses: MCEngine/actions/.github/workflows/publish.yml@master
-    secrets: inherit
