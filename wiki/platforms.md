@@ -19,10 +19,25 @@ list, or a file that is not a `.jar`, is refused with the list of files it has.
 * `/package install` and `/package update` have no agent, so they take the version's
   first `.jar` (on Modrinth the primary file) and name it themselves.
 
+## How a jar is checked
+
+A jar is only downloaded over `https`, and at most 256 MB. Its size and checksum are
+compared with what the platform lists, and a file that differs is never written.
+
+| Platform | Checksum |
+|---|---|
+| Modrinth | SHA-512 |
+| Hangar | SHA-256 |
+| GitHub | SHA-256, for assets GitHub keeps a digest of |
+| GitLab, SpigotMC | None |
+
+Without a checksum the report says `NOT VERIFIED` and shows the SHA-256 of the jar, so you
+can compare it with what the author publishes.
+
 ## Limits worth knowing
 
-* **SpigotMC** has no download API. MCPackage fetches the download page and follows one
-  link to a jar. A resource hosted elsewhere, or a page behind a browser check, fails with
+* **SpigotMC** has no download API. MCPackage asks the download page for the jar and never
+  follows a link inside a web page. A resource hosted elsewhere, or a page behind a browser check, fails with
   a message naming the page, so the jar can be fetched by hand.
 * **SpigotMC** reports only a resource's current version, so a named older version
   cannot be installed from it.
@@ -34,5 +49,5 @@ list, or a file that is not a `.jar`, is refused with the list of files it has.
 * **Rate limits.** Anonymous GitHub calls are limited to 60 an hour. A rate-limited call
   says so and when to retry; add a token to raise the limit.
 * **Versions.** An update is offered when the platform's newest version is a higher
-  version number than the recorded one, or, where either is not a number, simply a
-  different version.
+  version number than the recorded one. Between two tags that do not start with a number,
+  any other tag counts as newer.

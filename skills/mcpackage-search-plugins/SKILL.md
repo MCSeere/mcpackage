@@ -19,7 +19,7 @@ Not for reading the versions of a project you already know.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

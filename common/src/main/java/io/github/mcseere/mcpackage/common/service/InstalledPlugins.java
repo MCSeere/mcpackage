@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -44,34 +45,35 @@ final class InstalledPlugins {
         if (declared.isEmpty() || !Files.isDirectory(pluginsDirectory)) {
             return Optional.empty();
         }
-        Optional<Path> existing = findJar(declared, pluginsDirectory);
+        List<Path> existing = jarsNamed(declared, pluginsDirectory);
         if (existing.isEmpty()) {
             return Optional.empty();
         }
-        String fileName = existing.get().getFileName().toString();
+        String fileName = existing.get(0).getFileName().toString();
         return Optional.of(declared + " is already installed " + origin(fileName, store) + " as " + fileName);
     }
 
     /**
-     * Finds the jar in the plugins folder that declares a plugin name.
+     * Finds the jars in the plugins folder that declare a plugin name.
      *
      * @param declared         The plugin name.
      * @param pluginsDirectory The server's plugins folder.
-     * @return The jar, if there is one.
+     * @return The jars; empty when there is none or the folder cannot be read.
      */
-    private static Optional<Path> findJar(String declared, Path pluginsDirectory) {
+    static List<Path> jarsNamed(String declared, Path pluginsDirectory) {
+        List<Path> found = new ArrayList<>();
         try (DirectoryStream<Path> files = Files.newDirectoryStream(pluginsDirectory)) {
             for (Path file : files) {
                 if (file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar") && Files.isRegularFile(file)
                         && declared.equalsIgnoreCase(JarDescriptorReader.name(file).orElse(""))) {
-                    return Optional.of(file);
+                    found.add(file);
                 }
             }
         } catch (IOException | SecurityException e) {
             // An unreadable folder hides nothing new: moving the download in fails the same way.
-            return Optional.empty();
+            return List.of();
         }
-        return Optional.empty();
+        return found;
     }
 
     /**

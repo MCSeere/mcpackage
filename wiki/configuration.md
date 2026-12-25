@@ -9,7 +9,7 @@
 | `agents.{modality}` | `global` | The OpenRouter model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`; see [The agent's key and models](#the-agents-key-and-models). |
 | `agents.token` | `global` | The OpenRouter API key the agent spends; see below. |
 | `platforms.{id}.enabled` | `true` | `false` switches a platform off for the commands and the tools. |
-| `platforms.{id}.base_url` | the platform's API | Point a platform at another API base URL, such as a self-hosted GitLab. |
+| `platforms.{id}.base_url` | the platform's API | Point a platform at another API base URL, such as a self-hosted GitLab. It must be `https`, except for a server on this machine; otherwise the platform is switched off and the log says so. |
 | `platforms.{id}.token` | `""` | The platform's token; see below. |
 
 `{id}` is `github`, `gitlab`, `modrinth`, `hangar` or `spigotmc`.
@@ -95,10 +95,15 @@ database:
   type: "central"        # file (default) or central
 
 central_server:
-  url: "https://api.server.com"
-  token: ""              # the central server's MCCENTRAL_SERVER_API_KEY
+  url: "https://central.example.com"
+  token: ""              # an issued key (mcc_...), or MCCENTRAL_SERVER_API_KEY
   timeout_seconds: 120
 ```
+
+Use a key the central server issued, one for each game server, with the scope `mcpackage`.
+It signs each request and is never sent. The master key works too, but it opens everything.
+The address must be `https`, except for a server on this machine. With any other address, or
+none, the log says so and the records are kept in files.
 
 With `central`, the records live on the central server
 ([`MCEngine/server-axum`](https://github.com/MCEngine/server-axum), 1.0.0 or

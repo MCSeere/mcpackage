@@ -1,5 +1,5 @@
 // Pure Java: no server or MCAgents type may appear here.
 dependencies {
     compileOnly project(':common')
-    compileOnly 'io.github.mcengine:plugin-libs-common:0.6.0'
+    compileOnly 'io.github.mcengine:mclibs-common:0.8.0'
 }

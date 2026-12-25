@@ -3,7 +3,7 @@ name: mcpackage-read-versions
 description: Lets another plugin read the newest or a named version of a plugin project, its files and its dependencies through MCPackage. Use it before installing, or to tell whether a newer version exists.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Read Versions and Dependencies with MCPackage
@@ -17,7 +17,7 @@ This skill reads what a project on GitHub, GitLab, Modrinth, Hangar or SpigotMC 
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -144,7 +144,7 @@ a slug or id on Modrinth, `author/slug` on Hangar, a numeric resource id on Spig
 
 - `io.github.mcseere.mcpackage.api.model.PackageVersion(PlatformType platform, String projectId, String versionId, String version, String publishedAt, List<PackageFile> files)`.
   `versionId` is what the platform calls the version, `version` is what people read.
-- `io.github.mcseere.mcpackage.api.model.PackageFile(String name, String url, long size)`, with `boolean isJar()`. `size` is `-1` when unknown.
+- `io.github.mcseere.mcpackage.api.model.PackageFile(String name, String url, long size, String hash)`, with `boolean isJar()`. `size` is `-1` when unknown. `hash` is `sha256:` or `sha512:` and the checksum in hexadecimal, and empty when the platform lists none.
 - `io.github.mcseere.mcpackage.api.model.PackageDependency(String name, String projectId, DependencyKind kind)`.
   `projectId` is empty when the platform names only the plugin.
 - `io.github.mcseere.mcpackage.api.model.DependencyKind`: `REQUIRED`, `OPTIONAL`, `INCOMPATIBLE`, `EMBEDDED`.

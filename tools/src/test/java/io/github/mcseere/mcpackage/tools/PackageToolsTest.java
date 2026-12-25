@@ -78,7 +78,7 @@ class PackageToolsTest {
                 return CompletableFuture.failedFuture(new ProviderException(Reason.RATE_LIMITED, "Rate limit reached."));
             }
             return CompletableFuture.completedFuture(new PackageVersion(this.platform, projectId, "2.0", "2.0", "2026-01-01",
-                    List.of(new PackageFile("Econ-2.0.jar", "u", 10), new PackageFile("Econ-2.0-sources.zip", "s", -1))));
+                    List.of(new PackageFile("Econ-2.0.jar", "u", 10, ""), new PackageFile("Econ-2.0-sources.zip", "s", -1, ""))));
         }
 
         @Override
@@ -100,7 +100,7 @@ class PackageToolsTest {
                 Files.createDirectories(directory);
                 Path jar = Files.createFile(directory.resolve(targetFile));
                 return CompletableFuture.completedFuture(
-                        new DownloadResult(this.platform, projectId, "2.0", "2.0", jar, 0));
+                        new DownloadResult(this.platform, projectId, "2.0", "2.0", jar, 0, "", true));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -164,7 +164,7 @@ class PackageToolsTest {
                 .collect(Collectors.toMap(p -> p, p -> new FixedProvider(p, this.installs))));
         Path plugins = this.folder.resolve("plugins");
         PackageServices services = new PackageServices(new PlatformQueries(registry), new SearchService(registry),
-                new InstallService(registry, this.store, plugins, this.folder.resolve("downloads"), Clock.systemUTC(), null),
+                new InstallService(registry, this.store, plugins, this.folder.resolve("downloads"), this.folder.resolve("uninstall"), Clock.systemUTC(), null),
                 null, null, new RecordService(this.store, plugins));
         return PackageTools.all(new MCPackageProvider(() -> services, port::isPluginInstalled), port);
     }
@@ -182,6 +182,7 @@ class PackageToolsTest {
             assertTrue(t.getName().matches("mcpackage_(github|gitlab|modrinth|hangar|spigotmc)_(discovery|check_version|dependency|download|record)"), t.getName());
             assertEquals(List.of(PackageTools.CATEGORY_ID), t.getCategories());
             assertTrue(t.getParametersJsonSchema().startsWith("{\"type\": \"object\""));
+            assertEquals(t.getName().matches(".*_(download|record)"), t.needsConfirmation(), t.getName());
             assertEquals(t.getName().endsWith("_download"), t.getParametersJsonSchema().contains("\"required\": [\"project\", \"target_file\"]"));
         }
     }

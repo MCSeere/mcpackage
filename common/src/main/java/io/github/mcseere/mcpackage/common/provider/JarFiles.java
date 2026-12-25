@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Writes downloaded jars to disk safely.
@@ -64,7 +65,7 @@ public final class JarFiles {
      * @return A safe {@code .jar} file name with no version in it.
      */
     public static String staticName(byte[] bytes, String suggested, String fallback) {
-        String declared = JarDescriptorReader.read(bytes).map(PluginDescriptorParser::name).orElse("");
+        String declared = descriptor(bytes).map(PluginDescriptorParser::name).orElse("");
         if (!declared.isBlank()) {
             return safeName(declared, fallback);
         }
@@ -133,6 +134,41 @@ public final class JarFiles {
             return target;
         } catch (IOException e) {
             throw new ProviderException(Reason.STORAGE, "Could not write " + fileName + ": " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Reads the descriptor of a downloaded jar.
+     *
+     * @param jar The jar's bytes.
+     * @return The descriptor text; {@code paper-plugin.yml} when both exist,
+     *         empty when neither does or the bytes are not a jar.
+     * @throws ProviderException When the temporary folder cannot be written.
+     */
+    public static Optional<String> descriptor(byte[] jar) {
+        if (!JarDescriptorReader.isJar(jar)) {
+            return Optional.empty();
+        }
+        // The zip directory on disk is read, so no other entry of a hostile jar is ever unpacked.
+        Path temp = null;
+        try {
+            temp = Files.createTempFile("mcpackage-", ".jar");
+            Files.write(temp, jar);
+            return JarDescriptorReader.read(temp);
+        } catch (IOException e) {
+            throw new ProviderException(Reason.STORAGE, "Could not check the jar in the temporary folder: " + e.getMessage(), e);
+        } finally {
+            deleteQuietly(temp);
+        }
+    }
+
+    private static void deleteQuietly(Path file) {
+        try {
+            if (file != null) {
+                Files.deleteIfExists(file);
+            }
+        } catch (IOException e) {
+            // Left in the temporary folder, which the system empties.
         }
     }
 }

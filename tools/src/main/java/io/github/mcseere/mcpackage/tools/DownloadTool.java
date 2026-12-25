@@ -50,6 +50,11 @@ final class DownloadTool extends PlatformTool {
     }
 
     @Override
+    public boolean needsConfirmation() {
+        return true;
+    }
+
+    @Override
     public String getDescription() {
         return "Downloads one file of a " + platform().displayName() + " project's newest (or named) version into the "
                 + "server's plugins folder. Pick the file yourself: call mcpackage_" + platform().id() + "_check_version "

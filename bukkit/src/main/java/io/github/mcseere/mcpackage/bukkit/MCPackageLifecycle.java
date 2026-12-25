@@ -66,7 +66,7 @@ final class MCPackageLifecycle {
         plugin.saveDefaultConfig();
 
         this.scheduler = PlatformSchedulers.create(plugin);
-        this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig()));
+        this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig(), plugin.getLogger()));
         MCPackageProvider provider = new MCPackageProvider(() -> this.runtime.services(), ServerPlugins::isInstalled);
         plugin.getServer().getServicesManager().register(MCPackageProvider.class, provider, plugin, ServicePriority.Normal);
 
@@ -88,7 +88,7 @@ final class MCPackageLifecycle {
     private boolean reloadRuntime() {
         try {
             plugin.reloadConfig();
-            this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig()));
+            this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig(), plugin.getLogger()));
             return true;
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Could not reload config.yml.", e);

@@ -11,7 +11,7 @@ source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/model/PlatformType.java
   - common/src/main/java/io/github/mcseere/mcpackage/common/provider/
   - bukkit/src/main/resources/config.yml
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Package Platforms
@@ -39,5 +39,9 @@ MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` c
 ## Rules and Invariants
 
 - Modrinth's latest version is taken from `release` versions only, never beta or alpha ([[0005-take-only-modrinth-release-versions]]).
+- A jar is only written after `JarIntegrity` compared it with the size and checksum of the platform. GitLab and SpigotMC list none, and `DownloadCheck` tells the person. The digest of a GitHub asset is read by `GitHostProvider.publishedHash`, because the MCLibs `GitAsset` has no field for it.
+- A jar is only fetched over `https`, and a link inside a web page is never followed.
+- A downloaded jar is read through its zip directory, never as a stream, so a zip bomb is not unpacked.
+- `UpdateApplier` checks a download in `update/incoming/` first. A jar of another plugin never reaches `update/`.
 - A token is never logged or shown, and goes only to addresses under the platform's `base_url`.
 - Adding a platform follows [Add a Package Platform](../skills/add-package-platform/SKILL.md).

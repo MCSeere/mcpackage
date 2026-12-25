@@ -3,7 +3,7 @@ name: mcpackage-install-plugin
 description: Lets another plugin download a server plugin into the plugins folder through MCPackage, to load on the next restart. Use it when your plugin installs plugins for an administrator.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Install a Plugin with MCPackage
@@ -19,7 +19,7 @@ Not for updating a plugin MCPackage already recorded.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -111,7 +111,7 @@ public final class PluginInstaller {
 3. `io.github.mcseere.mcpackage.common.service.InstallReport`: failures complete the future normally.
 
 - `boolean success()`: the jar is in the plugins folder. `boolean skipped()`: already installed, nothing changed.
-- `String message()`, `String summary()`, `List<String> lines()`.
+- `String message()` also says whether the jar matched the checksum the platform lists, or `NOT VERIFIED` when it lists none. `String summary()`, `List<String> lines()`.
 - `Optional<InstalledPackage> record()`: what was installed, empty otherwise. `boolean recorded()`: whether it was written.
 - `List<String> missing()`: required plugins the server does not have. `List<PackageDependency> dependencies()`.
 

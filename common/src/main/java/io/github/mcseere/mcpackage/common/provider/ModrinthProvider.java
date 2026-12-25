@@ -210,7 +210,8 @@ public final class ModrinthProvider extends AbstractHttpProvider {
     private PackageVersion toVersion(String project, JsonNode json) {
         List<PackageFile> files = new ArrayList<>();
         for (JsonNode file : json.get("files").elements()) {
-            PackageFile entry = new PackageFile(file.get("filename").text(), file.get("url").text(), file.get("size").asLong(-1));
+            PackageFile entry = new PackageFile(file.get("filename").text(), file.get("url").text(), file.get("size").asLong(-1),
+                    hash(file.get("hashes").get("sha512").text()));
             if (file.get("primary").asBoolean(false)) {
                 files.add(0, entry);
             } else {
@@ -219,6 +220,16 @@ public final class ModrinthProvider extends AbstractHttpProvider {
         }
         return new PackageVersion(platform(), project, json.get("id").text(), json.get("version_number").text(),
                 json.get("date_published").text(), files);
+    }
+
+    /**
+     * Names the checksum Modrinth lists.
+     *
+     * @param sha512 The hexadecimal text; empty when it lists none.
+     * @return The checksum with its algorithm.
+     */
+    private static String hash(String sha512) {
+        return sha512.isEmpty() ? "" : "sha512:" + sha512;
     }
 
     /**

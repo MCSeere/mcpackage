@@ -30,7 +30,7 @@ updated: 2026-12-24
   the MCLibs `AgentService` that MCAgents provides, and only when it runs (`softdepend`).
   Threading differences between servers are behind the MCLibs `PlatformScheduler`.
 * `common` reads JSON with the MCLibs `Json`; Gson is `compileOnly` because every server ships it.
-* MCLibs (`io.github.mcengine:plugin-libs-*`) is `compileOnly` and `depend` in
+* MCLibs (`io.github.mcengine:mclibs-*`) is `compileOnly` and `depend` in
   `plugin.yml`: the server loads it once for every plugin. `common` uses its central
   client, HTTP, JSON, version comparison and the GitHub and GitLab clients, `tools` its agent contract, `bukkit` its scheduler, `agents` settings and agent
   lookup. Nothing is shaded: [[0006-shared-code-from-mclibs]].

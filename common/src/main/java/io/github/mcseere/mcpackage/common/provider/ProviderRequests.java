@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.common.http.RestClient;
 import io.github.mcengine.mclibs.common.json.Json;
 import io.github.mcengine.mclibs.common.json.JsonNode;
 import io.github.mcseere.mcpackage.api.ProviderException;
+import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.common.http.HttpErrors;
 
 import java.net.URI;
@@ -52,7 +53,7 @@ final class ProviderRequests {
     }
 
     /**
-     * Fetches an address. One outside the base URL gets no token.
+     * Fetches an address. One outside the base URL gets no token and must be https.
      *
      * @param uri    The address.
      * @param accept The {@code Accept} header; null for none.
@@ -60,6 +61,10 @@ final class ProviderRequests {
      * @return A future completing with the successful response.
      */
     CompletableFuture<HttpResult> get(URI uri, String accept, String what) {
+        if (!"https".equalsIgnoreCase(uri.getScheme()) && !this.rest.isApi(uri)) {
+            return ProviderCalls.failed(Reason.UNSUPPORTED, this.name + " offers " + what
+                    + " only at an address that is not https, so it is not downloaded.");
+        }
         return HttpErrors.explained(this.name, what, () -> this.rest.get(uri, accept));
     }
 

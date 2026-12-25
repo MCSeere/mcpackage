@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.common.service;
 
+import io.github.mcseere.mcpackage.api.ProviderException;
+import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.common.Failures;
@@ -9,9 +11,13 @@ import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.ai.JarChoices;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Entry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Status;
+import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -21,12 +27,20 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Downloads the new jar of every outdated package into the update folder.
  *
- * @param store           Where the records are kept.
- * @param updateDirectory The update folder.
- * @param clock           The clock update times are read from.
- * @param selector        Asks the AI which of a new version's jars to download.
+ * @param store            Where the records are kept.
+ * @param pluginsDirectory The server's plugins folder.
+ * @param updateDirectory  The update folder.
+ * @param clock            The clock update times are read from.
+ * @param selector         Asks the AI which of a new version's jars to download.
  */
-record UpdateApplier(PackageStates store, Path updateDirectory, Clock clock, FileSelector selector) {
+record UpdateApplier(PackageStates store, Path pluginsDirectory, Path updateDirectory, Clock clock,
+                     FileSelector selector) {
+
+    /**
+     * The folder inside the update folder where a download is checked. Only jars directly in the update
+     * folder are swapped in.
+     */
+    private static final String INCOMING = "incoming";
 
     /**
      * Asks the AI once about every outdated package with several jars,
@@ -92,18 +106,57 @@ record UpdateApplier(PackageStates store, Path updateDirectory, Clock clock, Fil
             file = jars.get(0);
             how = "the AI did not choose (" + (note.isEmpty() ? "no answer" : note) + "), so " + file + " was taken; ";
         }
+        String installedName = installedName(record);
         // A null file name lets the provider give the jar its static, version-free name.
-        return check.provider().download(record.projectId(), latest.versionId(), file, this.updateDirectory, null)
+        return check.provider().download(record.projectId(), latest.versionId(), file, this.updateDirectory.resolve(INCOMING), null)
                 .thenApply(download -> {
-                    String fileName = download.file().getFileName().toString();
+                    String fileName = stage(download.file(), installedName);
                     this.store.record(new InstalledPackage(record.platform(), record.projectId(),
                             download.versionId(), download.version(), fileName,
                             Instant.now(this.clock).toString()));
                     String renamed = fileName.equals(record.fileName()) ? ""
                             : "renamed from " + record.fileName() + " to " + fileName + "; ";
                     return new Entry(record, latest.version(), Status.UPDATED,
-                            how + renamed + "staged in the update folder, applies on the next restart");
+                            how + renamed + "staged in the update folder"
+                            + DownloadCheck.describe(download) + "; applies on the next restart");
                 })
                 .exceptionally(failure -> new Entry(record, latest.version(), Status.FAILED, Failures.message(failure)));
+    }
+
+    /**
+     * Reads the plugin name the recorded jar declares, in the plugins folder or still staged.
+     *
+     * @param record The package's record.
+     * @return The name; empty when it cannot be read.
+     */
+    private String installedName(InstalledPackage record) {
+        return JarDescriptorReader.name(this.pluginsDirectory.resolve(record.fileName()))
+                .or(() -> JarDescriptorReader.name(this.updateDirectory.resolve(record.fileName())))
+                .orElse("");
+    }
+
+    /**
+     * Moves a checked download into the update folder. A jar of another plugin is refused, because the swap
+     * would delete that plugin's own jar.
+     *
+     * @param download      The downloaded jar.
+     * @param installedName The plugin it has to be; empty when unknown.
+     * @return The jar's file name.
+     */
+    private String stage(Path download, String installedName) {
+        String declared = JarDescriptorReader.name(download).orElse("");
+        String fileName = download.getFileName().toString();
+        try {
+            if (!installedName.isEmpty() && !installedName.equalsIgnoreCase(declared)) {
+                Files.delete(download);
+                throw new ProviderException(Reason.INVALID_RESPONSE, "the new jar holds "
+                        + (declared.isEmpty() ? "no plugin" : "the plugin " + declared) + " instead of " + installedName
+                        + ", so it was discarded");
+            }
+            Files.move(download, this.updateDirectory.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+            return fileName;
+        } catch (IOException e) {
+            throw new ProviderException(Reason.STORAGE, "Could not stage " + fileName + ": " + e.getMessage(), e);
+        }
     }
 }

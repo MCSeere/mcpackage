@@ -3,7 +3,7 @@
 ## Requirements
 
 * A SpigotMC, PaperMC or FoliaMC server on Minecraft 26.3 or 26.4, running Java 25.
-* [MCLibs](https://github.com/MCEngine/plugin-libs) 0.6.0 or newer, which holds the code
+* [MCLibs](https://github.com/MCEngine/mclibs) 0.8.0 or newer, which holds the code
   MCEngine family plugins share.
 * Optional: [MCAgents](https://github.com/MCPaimon/mcagents) 7.0.0 or newer. With it, the
   twenty-five [AI tools](ai-tools.md) are registered. Without it,

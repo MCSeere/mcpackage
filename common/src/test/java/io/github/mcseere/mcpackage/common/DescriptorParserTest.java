@@ -5,6 +5,7 @@ import io.github.mcseere.mcpackage.api.model.PackageDependency;
 import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.descriptor.PluginDescriptorParser;
 import io.github.mcseere.mcpackage.common.descriptor.ReadmeDependencyParser;
+import io.github.mcseere.mcpackage.common.provider.JarFiles;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -80,8 +81,8 @@ class DescriptorParserTest {
     void readsDescriptorFromJar() {
         byte[] jar = FakeTransport.jar("name: X\ndepend: [Vault]\n");
         assertTrue(JarDescriptorReader.isJar(jar));
-        assertEquals("name: X\ndepend: [Vault]\n", JarDescriptorReader.read(jar).orElseThrow());
-        assertTrue(JarDescriptorReader.read("<html>".getBytes()).isEmpty());
+        assertEquals("name: X\ndepend: [Vault]\n", JarFiles.descriptor(jar).orElseThrow());
+        assertTrue(JarFiles.descriptor("<html>".getBytes()).isEmpty());
     }
 
     @Test

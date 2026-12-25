@@ -31,6 +31,10 @@ registered and the commands keep working.
   the player's own thread.
 * **Anyone else**, such as an unknown caller type, is refused.
 
+The download and record tools change what the server runs, so MCAgents asks the person to
+confirm each call first. Text the AI read somewhere, such as chat or a project description,
+can therefore not install a plugin on its own.
+
 ## What they do
 
 * Discovery, check version and dependency only read. Check version lists every file

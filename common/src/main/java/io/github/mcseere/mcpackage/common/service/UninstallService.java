@@ -2,15 +2,17 @@ package io.github.mcseere.mcpackage.common.service;
 
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -100,25 +102,45 @@ public final class UninstallService {
         }
         List<String> notes = new ArrayList<>();
         String fileName = installed.fileName();
-        if (!isPlainJarName(fileName)) {
+        if (!PluginsFolder.isPlainJarName(fileName)) {
             notes.add("The record named no plain jar file (" + fileName + "), so no jar is deleted; remove it from the "
                     + "plugins folder yourself.");
             return new UninstallReport(platform, installed.projectId(), true, "removed the record of "
                     + installed.version() + ".", notes);
         }
+        Set<String> jars = jarsOf(fileName);
         discardStagedUpdate(fileName, notes);
-        String message;
-        if (!Files.exists(this.pluginsDirectory.resolve(fileName))) {
-            message = "removed the record of " + installed.version() + "; no " + fileName
-                    + " was in the plugins folder, so nothing else was left to delete.";
-        } else if (mark(fileName, notes)) {
-            message = "removed the record of " + installed.version() + "; " + fileName
+        List<String> marked = jars.stream().filter(jar -> mark(jar, notes)).toList();
+        String message = "removed the record of " + installed.version();
+        if (jars.isEmpty()) {
+            message += "; no " + fileName + " was in the plugins folder, so nothing else was left to delete.";
+        } else if (marked.size() == jars.size()) {
+            message += "; " + String.join(", ", marked)
                     + " is deleted when the server stops, so the plugin is gone from the next start.";
         } else {
-            message = "removed the record of " + installed.version() + ", but " + fileName
-                    + " could not be marked for deletion.";
+            message += ", but " + String.join(", ", jars) + " could not be marked for deletion.";
         }
         return new UninstallReport(platform, installed.projectId(), true, message, notes);
+    }
+
+    /**
+     * Lists the jars in the plugins folder that hold the plugin. A renaming
+     * update already gave the record the new name while the server still runs the
+     * old jar, so the plugin's own name is compared too.
+     *
+     * @param fileName The recorded file name.
+     * @return The file names.
+     */
+    private Set<String> jarsOf(String fileName) {
+        Set<String> jars = new LinkedHashSet<>();
+        Path installed = this.pluginsDirectory.resolve(fileName);
+        if (Files.exists(installed)) {
+            jars.add(fileName);
+        }
+        JarDescriptorReader.name(installed).or(() -> JarDescriptorReader.name(this.updateDirectory.resolve(fileName)))
+                .ifPresent(name -> InstalledPlugins.jarsNamed(name, this.pluginsDirectory)
+                        .forEach(jar -> jars.add(jar.getFileName().toString())));
+        return jars;
     }
 
     /**
@@ -176,16 +198,5 @@ public final class UninstallService {
                     + e.getMessage() + ").");
             return false;
         }
-    }
-
-    /**
-     * Tells whether a recorded file name is a bare jar name, with no folder in it.
-     *
-     * @param fileName The name.
-     * @return True for a plain {@code .jar} name.
-     */
-    private static boolean isPlainJarName(String fileName) {
-        return fileName != null && !fileName.isBlank() && !fileName.contains("/") && !fileName.contains("\\")
-                && !fileName.equals("..") && fileName.toLowerCase(Locale.ROOT).endsWith(".jar");
     }
 }

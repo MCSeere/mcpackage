@@ -47,6 +47,11 @@ final class RecordTool extends PlatformTool {
     }
 
     @Override
+    public boolean needsConfirmation() {
+        return true;
+    }
+
+    @Override
     public String getDescription() {
         return "Records a " + platform().displayName() + " plugin jar already in the server's plugins folder in "
                 + platform().stateFile() + ", so /package update keeps it current. Call it after mcpackage_"

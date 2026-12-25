@@ -2,6 +2,7 @@ package io.github.mcseere.mcpackage.bukkit.config;
 
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.common.central.config.CentralUrlPolicy;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import org.bukkit.configuration.ConfigurationSection;
@@ -11,6 +12,7 @@ import java.time.Duration;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.logging.Logger;
 
 /**
  * The settings read from {@code config.yml}, once per enable or reload.
@@ -37,9 +39,10 @@ public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Durat
      * Reads the settings, falling back to safe defaults for anything missing.
      *
      * @param config The loaded {@code config.yml}.
+     * @param logger Where a platform with an unsafe address is reported.
      * @return The settings.
      */
-    public static PackageConfig from(FileConfiguration config) {
+    public static PackageConfig from(FileConfiguration config, Logger logger) {
         Map<PlatformType, ProviderSettings> providers = new EnumMap<>(PlatformType.class);
         for (PlatformType platform : PlatformType.values()) {
             ConfigurationSection section = config.getConfigurationSection("platforms." + platform.id());
@@ -48,8 +51,14 @@ public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Durat
             }
             String baseUrl = (section == null) ? "" : section.getString("base_url", "");
             String token = (section == null) ? "" : section.getString("token", "");
-            providers.put(platform, new ProviderSettings(
-                    (baseUrl == null || baseUrl.isBlank()) ? platform.defaultBaseUrl() : baseUrl, token));
+            String address = (baseUrl == null || baseUrl.isBlank()) ? platform.defaultBaseUrl() : baseUrl;
+            // The address rule is the same as for the central server: https, or http to this machine.
+            if (CentralUrlPolicy.problem(address).isPresent()) {
+                logger.severe("platforms." + platform.id() + ".base_url must start with https://, so "
+                        + platform.displayName() + " is switched off.");
+                continue;
+            }
+            providers.put(platform, new ProviderSettings(address, token));
         }
         long timeoutSeconds = Math.max(5, config.getLong("http.timeout_seconds", 30));
         int limit = Math.max(1, Math.min(25, config.getInt("search.limit", 5)));

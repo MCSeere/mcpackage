@@ -25,7 +25,7 @@ The root build applies the MCEngine convention plugin and the `bukkit` module pr
 
 | Path | Role |
 |------|------|
-| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.5.0 and sets `pluginName` and, for the MCLibs libraries, `packageRepositories` in `mcengineBuild`. The plugin supplies group and version, Maven Central and the server repositories, the Java 25 toolchain, UTF-8, the server API and test dependencies, `plugin.yml` expansion, GitHub Packages publishing and the shaded server jar. |
+| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.5.1 and sets `pluginName` and, for the MCLibs libraries, `packageRepositories` in `mcengineBuild`. The plugin supplies group and version, Maven Central and the server repositories, the Java 25 toolchain, UTF-8, the server API and test dependencies, `plugin.yml` expansion, GitHub Packages publishing and the shaded server jar. |
 | `settings.gradle` | Includes `:api`, `:common`, `:tools` and `:bukkit`. The convention plugin comes from the Gradle Plugin Portal. |
 | `common`, `tools`, `bukkit` `build.gradle` | Only the dependencies that module adds. `api` needs no build file. |
 | `gradle.properties` | Identity keys `project-group`, `git-org-name`, `git-repository` and the single `project-version`. |
@@ -35,6 +35,6 @@ The root build applies the MCEngine convention plugin and the `bukkit` module pr
 - `project-version` is the only version carrier; change it only with the owner's approval ([Publish a Release](../skills/publish-release/SKILL.md)).
 - Only `bukkit` bundles the other modules ([[module-boundaries]]).
 - `api`, `common` and `bukkit` publish as `mcpackage-api`, `mcpackage-common` and `mcpackage-bukkit`. `tools` never publishes.
-- The MCLibs libraries resolve from the GitHub Packages of `MCEngine/plugin-libs`, so a build needs `GITHUB_ACTOR` and `GITHUB_TOKEN`.
+- The MCLibs libraries resolve from the GitHub Packages of `MCEngine/mclibs`, so a build needs `GITHUB_ACTOR` and `GITHUB_TOKEN`.
 - The universal jar is `build/libs/MCPackage-{version}.jar`.
 - Configuration cache, parallel execution and the build cache are on in `gradle.properties`.
