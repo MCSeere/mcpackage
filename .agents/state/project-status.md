@@ -32,8 +32,8 @@ updated: 2026-12-25
 ## Versions and Environment
 
 - Project version 0.18.0: `project-version` in `gradle.properties`.
-- Convention plugin `io.github.mcengine.build-logic` 0.5.0: `build.gradle`.
-- Shared code from MCLibs 0.7.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- Convention plugin `io.github.mcengine.build-logic` 0.5.1: `build.gradle`.
+- Shared code from MCLibs 0.8.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change

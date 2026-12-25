@@ -19,7 +19,7 @@ Compiles all four modules, runs every JUnit 5 test and builds the universal shad
 ## Prerequisites
 
 - The committed wrapper `./gradlew`; never a system `gradle`.
-- `GITHUB_ACTOR` and `GITHUB_TOKEN` set: the MCLibs libraries come from the GitHub Packages of `MCEngine/plugin-libs`.
+- `GITHUB_ACTOR` and `GITHUB_TOKEN` set: the MCLibs libraries come from the GitHub Packages of `MCEngine/mclibs`.
 
 ## Steps
 
