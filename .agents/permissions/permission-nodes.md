@@ -10,7 +10,7 @@ related:
 source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/Permissions.java
   - bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/Permissions.java
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # Permission Nodes
@@ -27,5 +27,7 @@ updated: 2026-12-22
   tools need `mcseere.mcpackage.search`; download tools need `mcseere.mcpackage.install`.
 * Every tool names its node, because `AgentTool.getPermission()` has no default. MCAgents
   filters a player's tools by it.
+* A tool that installs or records returns `true` from `AgentTool.needsConfirmation()`, so
+  MCAgents asks the person first. Text the AI reads must never change `plugins/` alone.
 * Adding a node is a step of [Add a Subcommand](../skills/add-subcommand/SKILL.md) and
   [Add a Tool Operation](../skills/add-tool-operation/SKILL.md).

@@ -64,12 +64,19 @@ number.
   installed from another platform, or put there by hand — the install is skipped, the
   report names where the plugin came from, the download is deleted and nothing is
   recorded. To switch platforms, `/package uninstall` the old one first.
+* **A download is checked.** The report says whether the jar matched the checksum the
+  platform lists, see [Platforms](platforms.md#how-a-jar-is-checked).
+* **An install is all or nothing.** When the record cannot be written, the jar is taken out
+  of `plugins/` again and the install fails.
+* **An update stays with its plugin.** A new jar that declares another plugin name is
+  discarded. A record whose jar is neither in `plugins/` nor staged is skipped, so a record
+  alone never brings a jar.
 * **An uninstall takes effect on the next start.** `/package uninstall` only accepts a
   project recorded on the platform named (it says which platform records it when another
   one does). The record is removed first — if that fails, nothing else changes — then any
   update staged for the jar is discarded and a marker is written to
   `plugins/MCPackage/uninstall/`. The server holds every plugin jar open while it runs, so
-  the jar is deleted by the same passes that apply updates: when the server stops, and
+  the jar is deleted, together with every other jar that declares the same plugin name, by the same passes that apply updates: when the server stops, and
   again when MCPackage loads. The plugin keeps running until then. Tab completion offers
   the recorded projects when records are kept in files. A plugin installed by hand is not
   MCPackage's to uninstall.
@@ -80,7 +87,7 @@ number.
   the model answers nothing usable, the first jar is taken and the report says why. See
   [Configuration](configuration.md#the-agents-key-and-models).
 * **An update trusts the jar over the record.** Before anything is checked, each recorded
-  jar in `plugins/` is opened and its `version:` read. When it differs from the record —
+  jar in `plugins/` is opened and its `version:` read. When its number differs from the record —
   the jar was replaced by hand — the record is rewritten to the jar's version and the
   report says so, then the check runs from there. A jar with an update already staged is
   left alone. `check` does this too.

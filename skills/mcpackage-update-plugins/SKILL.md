@@ -19,7 +19,7 @@ Not for a plugin MCPackage has no record of.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.6.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.7.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

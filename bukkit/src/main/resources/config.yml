@@ -22,9 +22,14 @@ database:
 # "central". Every game server on the network, and every plugin on it, points
 # at the same deployment.
 central_server:
-  # Base URL of the central server (no trailing slash)
-  url: "https://api.server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # Base URL of the central server (no trailing slash). It must be https, except
+  # for a server on this machine. Without a usable address the records are kept
+  # in files.
+  url: ""
+  # An API key the central server issued (mcc_...), recommended: one for each
+  # game server, with the scope "mcpackage". It signs each request and is never
+  # sent. The master key (MCCENTRAL_SERVER_API_KEY) works too, but opens
+  # everything.
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 120
@@ -55,8 +60,10 @@ agents:
   audio: global
 
 # Each platform can be switched off, pointed at another API base URL, or given
-# a token. Every token is optional: public projects read without one, a token
-# raises rate limits and reaches private projects.
+# a token. A base URL must be https, except for a server on this machine;
+# otherwise the platform is switched off and the log says so. Every token is
+# optional: public projects read without one, a token raises rate limits and
+# reaches private projects.
 platforms:
   github:
     enabled: true

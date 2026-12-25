@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcpackage repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Project Status
@@ -27,15 +27,15 @@ updated: 2026-12-24
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-24 |
+| Build and tests | `./gradlew build` | passed | 2026-12-25 |
 
 ## Versions and Environment
 
 - Project version 0.18.0: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.0: `build.gradle`.
-- Shared code from MCLibs 0.6.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- Shared code from MCLibs 0.7.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change
 
-- [[2026-12-24-run-by-default|Run by Default]]
+- [[2026-12-25-security-audit|Security Audit]]
