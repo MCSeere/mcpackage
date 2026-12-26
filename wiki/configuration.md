@@ -24,7 +24,6 @@ explains how servers share settings, the key file, and settings of one server on
 | `agents.token` | `global` | The API key the agent spends; see below. |
 | `platforms.{id}.enabled` | `true` | `false` switches a platform off for the commands and the tools. |
 | `platforms.{id}.base_url` | the platform's API | Point a platform at another API base URL, such as a self-hosted GitLab. It must be `https`, except for a server on this machine; otherwise the platform is switched off and the log says so. |
-| `platforms.{id}.token` | `""` | The platform's token; see below. |
 
 `{id}` is `github`, `gitlab`, `modrinth`, `hangar` or `spigotmc`.
 
@@ -32,6 +31,18 @@ explains how servers share settings, the key file, and settings of one server on
 
 Every token is optional: public projects are read without one. A token raises the
 platform's rate limit and reaches private projects.
+
+MCLibs keeps the tokens once for all plugins, encrypted in its database. Set one for a whole platform, or for one
+project only, which then wins. MCLibs asks for the token after the command, so never type it in the command itself:
+
+```
+/mclibs token set github global
+/mclibs token set github MCEngine/repoA
+/mclibs token set modrinth AANobbMI
+```
+
+Name a project as you name it to MCPackage. A token counts at once. `/mclibs token list` shows what is set, and
+`/mclibs token remove` removes one.
 
 | Platform | Token | Sent as |
 |---|---|---|
@@ -41,8 +52,7 @@ platform's rate limit and reaches private projects.
 | Hangar | An API key. MCPackage exchanges it for a short-lived token and renews it. | `Authorization: HangarAuth …` |
 | SpigotMC | None; the API takes no token. | — |
 
-A token is sent to its own platform only. It is never logged, shown in chat, written to a
-file, or handed to an AI.
+A token is sent to its own platform only. It is never logged, shown in chat or handed to an AI.
 
 ## The agent's key and models
 
@@ -76,10 +86,11 @@ Model ids are lower-cased.
 
 ## Which versions this server runs
 
-Servers can share one database and still run different versions of a plugin. So what a server runs is in files of that
-server, and the database holds only the newest version of each plugin.
+Servers can share one database and still run different versions of a plugin. So what a server runs is in texts of that
+server, in `plugins/MCLibs/local.db`, and the database holds only the newest version of each plugin.
 
-`plugins/MCPackage/installed/` has one text file per plugin, such as `installed/MCEconomy.md`:
+There is one text file per plugin, such as `installed/MCEconomy.md`. `/mclibs files list MCPackage` shows their names and
+`/mclibs files read MCPackage installed/MCEconomy.md` shows one:
 
 ```
 # MCEconomy
@@ -92,27 +103,28 @@ server, and the database holds only the newest version of each plugin.
 
 A file gets there in one of these ways:
 
-* **You tell the AI.** Write your versions in `/package chat` or `/package ask`, such as "we run MCEconomy 3.6.0 and
+* **You tell the AI.** Write your versions, in any words, in `/package chat` or `/package ask`, such as "we run MCEconomy 3.6.0 and
   LuckPerms 5.5.0". The AI saves one file per plugin. When nobody knows yet where a plugin comes from, the AI looks for it
   or asks you.
 * **MCPackage does it** after every install, and after every update that worked.
-* **You write it,** in any words. The lines above are only how MCPackage writes them.
 
 `/package update` reads these files, asks each platform for the newest version, saves that in the database and compares
-the two. A file in your own words is read by the AI first, and MCPackage then writes the lines into it. The AI only
+the two. A file in other words than the lines above is read by the AI first, and MCPackage then writes the lines into it. The AI only
 counts when the file really says it, so it can never make up a version or a project. A plugin
 whose version or project is still missing is not updated, and the report names it.
 
 When a platform does not answer, the report says when another server already found a newer version. When the jar in
 `plugins/` has another version than the file, the jar is right and the file is corrected.
 
-`/package uninstall` removes the file together with the jar. Deleting a file by hand only stops MCPackage tracking that
+`/package uninstall` removes the file together with the jar. `/mclibs files delete` only stops MCPackage tracking that
 plugin.
 
-## Other folders
+## Folders
+
+MCPackage has no folder of its own. A jar has to be a real file, so jars that wait are in the folder of MCLibs:
 
 | Folder | Holds |
 |---|---|
-| `plugins/MCPackage/downloads/` | Installs waiting to be moved into `plugins/`; a jar is left here when its name is already taken. |
-| `plugins/MCPackage/uninstall/` | One marker per jar `/package uninstall` removed from the records, named after the jar (since 0.9.0). MCPackage deletes `plugins/{name}` and the marker when the server stops and when it next loads; a locked jar keeps its marker for the next pass. |
-| `plugins/MCPackage/update/` | Where `/package update` stages newer jars (since 0.8.0; before, the server's `plugins/update/`). MCPackage moves them into `plugins/` itself — see [Commands](commands.md#how-a-run-behaves). |
+| `plugins/MCLibs/mcpackage/downloads/` | Installs waiting to be moved into `plugins/`; a jar is left here when its name is already taken. |
+| `plugins/MCLibs/mcpackage/uninstall/` | One marker per jar `/package uninstall` removed from the records, named after the jar. MCPackage deletes `plugins/{name}` and the marker when the server stops and when it next loads; a locked jar keeps its marker for the next pass. |
+| `plugins/MCLibs/mcpackage/update/` | Where `/package update` stages newer jars. MCPackage moves them into `plugins/` itself — see [Commands](commands.md#how-a-run-behaves). |

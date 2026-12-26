@@ -59,8 +59,8 @@ Changing settings also needs `mcseere.mcpackage.settings`, which operators have.
   `Econ.jar`). Which version is installed is known only from the
   [file of the plugin](configuration.md#which-versions-this-server-runs).
 * **It never touches a running plugin.** An install that would overwrite a file in
-  `plugins/` is refused and the jar is left in `plugins/MCPackage/downloads/`. An update
-  is written to `plugins/MCPackage/update/` under the plugin's static name. A record still
+  `plugins/` is refused and the jar is left in `plugins/MCLibs/mcpackage/downloads/`. An update
+  is written to `plugins/MCLibs/mcpackage/update/` under the plugin's static name. A record still
   named after an older, versioned file is renamed by the same update.
 * **MCPackage swaps its own updates.** Bukkit only applies jars from `plugins/update/`, so
   MCPackage moves each staged jar into `plugins/` itself, replacing the file of that name
@@ -87,7 +87,7 @@ Changing settings also needs `mcseere.mcpackage.settings`, which operators have.
   project recorded on the platform named (it says which platform records it when another
   one does). The record is removed first — if that fails, nothing else changes — then any
   update staged for the jar is discarded and a marker is written to
-  `plugins/MCPackage/uninstall/`. The server holds every plugin jar open while it runs, so
+  `plugins/MCLibs/mcpackage/uninstall/`. The server holds every plugin jar open while it runs, so
   the jar is deleted, together with every other jar that declares the same plugin name, by the same passes that apply updates: when the server stops, and
   again when MCPackage loads. The plugin keeps running until then. Tab completion offers
   the recorded projects. A plugin installed by hand is not

@@ -19,6 +19,7 @@ updated: 2026-12-26
 - `/mcpackage` command (alias `/package`) with one permission node per subcommand: complete, see [[permission-nodes]]
 - AI tools offered through the MCLibs agent contract, each with a permission node: complete, see [[module-boundaries]]
 - Versions of this server in text files, newest versions in the shared database: complete, see [[0011-version-files-and-newest-versions]]
+- Tokens from the shared table of MCLibs, for a platform or one project: complete, see [[0012-tokens-and-files-in-mclibs]]
 - AI file choice, `/package uninstall` and the update folder swap: complete, see the history entries listed in [[history-index]]
 - Publish and Release workflows: complete, see [[release-workflows]]
 - `/mcpackage version check` and one check after every server start, through `PluginVersions` of MCLibs.
@@ -28,15 +29,15 @@ updated: 2026-12-26
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | 72 tests passed on Java 21 without the build; the full build runs in Publish | 2026-12-26 |
+| Build and tests | `./gradlew build` | 75 tests passed on Java 21 without the build; the full build runs in Publish | 2026-12-26 |
 
 ## Versions and Environment
 
 - Project version 0.21.0: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.6.0: `build.gradle`.
-- Shared code from MCLibs 0.12.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- Shared code from MCLibs 0.13.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change
 
-- [[2026-12-26-version-files|Version Files]]
+- [[2026-12-26-tokens-and-files-in-mclibs|Tokens and Files in MCLibs]]

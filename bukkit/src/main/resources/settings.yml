@@ -1,7 +1,7 @@
 # The settings of MCPackage.
 #
-# Platform tokens are read from here only. Each is sent to its own platform and
-# nothing else: it is never logged, shown in chat, or handed to an AI.
+# The tokens of GitHub, GitLab, Modrinth and Hangar are not here. MCLibs keeps
+# them for every plugin: /mclibs token set <platform> <global|project>.
 
 http:
   # How long one request to a platform may take, in seconds (at least 5).
@@ -12,8 +12,8 @@ search:
   limit: 5
 
 # The newest version of each plugin that /package update found on any server.
-# MCPackage writes it. What this server runs is not here: it is in one text file
-# per plugin in plugins/MCPackage/installed.
+# MCPackage writes it. What this server runs is not here: it is in one text per
+# plugin, see /mclibs files list MCPackage.
 latest: {}
 
 # -----------------------------------------------------------------------------
@@ -41,35 +41,22 @@ agents:
   transcription: global
   audio: global
 
-# Each platform can be switched off, pointed at another API base URL, or given
-# a token. A base URL must be https, except for a server on this machine;
-# otherwise the platform is switched off and the log says so. Every token is
-# optional: public projects read without one, a token raises rate limits and
-# reaches private projects.
+# Each platform can be switched off or pointed at another API base URL. A base
+# URL must be https, except for a server on this machine; otherwise the
+# platform is switched off and the log says so.
 platforms:
   github:
     enabled: true
     base_url: https://api.github.com
-    # A personal access token (fine-grained, read-only "Contents" is enough).
-    token: ""
   gitlab:
     enabled: true
     base_url: https://gitlab.com/api/v4
-    # A personal access token with read_api. GitLab's global search needs one;
-    # without it, search uses the public project listing.
-    token: ""
   modrinth:
     enabled: true
     base_url: https://api.modrinth.com/v2
-    # A Modrinth personal access token.
-    token: ""
   hangar:
     enabled: true
     base_url: https://hangar.papermc.io/api/v1
-    # A Hangar API key; it is exchanged for a short-lived token automatically.
-    token: ""
   spigotmc:
     enabled: true
     base_url: https://api.spigotmc.org/simple/0.2/index.php
-    # SpigotMC's API takes no token.
-    token: ""

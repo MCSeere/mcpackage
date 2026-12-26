@@ -8,7 +8,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * {@code /package reload}: reads the settings again and rebuilds the
- * providers, so a new token or a disabled platform takes effect without a
+ * providers, so another address or a disabled platform takes effect without a
  * restart.
  */
 public final class HandleReload implements Subcommand {

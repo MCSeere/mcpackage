@@ -32,9 +32,9 @@ resolves their dependencies and downloads them from GitHub, GitLab, Modrinth, Ha
 
 The system separates authentication from state management.
 
-*   The settings hold the platform authentication tokens (for example GitHub personal
-    access tokens or Modrinth API keys). Tokens are only ever sent to their own platform.
-*   **What a server runs** is in one text file per plugin in `plugins/MCPackage/installed/`. Tell the AI your
+*   MCLibs holds the tokens of GitHub, GitLab, Modrinth and Hangar for all plugins: `/mclibs token set`. Tokens are only
+    ever sent to their own platform.
+*   **What a server runs** is in one text file per plugin, kept in the database of MCLibs on that server. Tell the AI your
     versions in `/package chat` and it writes them. The database holds only the newest version of each plugin, so
     one server that updated never hides the old version of another.
 

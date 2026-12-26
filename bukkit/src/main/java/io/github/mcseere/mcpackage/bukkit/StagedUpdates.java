@@ -22,8 +22,8 @@ final class StagedUpdates {
     }
 
     /**
-     * Deletes the jars marked in {@code plugins/MCPackage/uninstall/}, applies
-     * the updates staged in {@code plugins/MCPackage/update/}, and arms the
+     * Deletes the jars marked in {@code plugins/MCLibs/mcpackage/uninstall/}, applies
+     * the updates staged in {@code plugins/MCLibs/mcpackage/update/}, and arms the
      * shutdown hook that does both for what is marked or staged while the
      * server runs.
      *
@@ -35,10 +35,10 @@ final class StagedUpdates {
      * @param jar    The jar of MCPackage.
      */
     static void apply(JavaPlugin plugin, File jar) {
-        Path data = plugin.getDataFolder().toPath();
-        Path updateFolder = data.resolve(MCPackageRuntime.UPDATE_FOLDER);
-        Path uninstallFolder = data.resolve(MCPackageRuntime.UNINSTALL_FOLDER);
-        Path plugins = data.getParent();
+        Path plugins = plugin.getDataFolder().toPath().getParent();
+        Path jars = MCPackageRuntime.jarFolder(plugins);
+        Path updateFolder = jars.resolve(MCPackageRuntime.UPDATE_FOLDER);
+        Path uninstallFolder = jars.resolve(MCPackageRuntime.UNINSTALL_FOLDER);
         Logger logger = plugin.getLogger();
         UpdateFolderSwap.preload(jar.toPath());
         UpdateFolderSwap.removeUninstalled(uninstallFolder, plugins, logger);

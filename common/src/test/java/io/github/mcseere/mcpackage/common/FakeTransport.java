@@ -9,11 +9,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -31,7 +31,7 @@ public final class FakeTransport implements HttpTransport {
     /**
      * Every request sent, in order.
      */
-    public final List<HttpCall> calls = new ArrayList<>();
+    public final List<HttpCall> calls = new CopyOnWriteArrayList<>();
 
     /**
      * Answers matching requests with a 200 and a text body.
