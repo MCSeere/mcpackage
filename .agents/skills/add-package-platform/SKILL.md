@@ -4,7 +4,7 @@ description: Steps for adding a new plugin source next to GitHub, GitLab, Modrin
 metadata:
   tags: agents/skill area/providers
   related: "package-platforms module-boundaries"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Package Platform
@@ -31,7 +31,7 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
 3. **Register the provider.** Add a `case` for the new constant to the switch in
    `ProviderRegistry.create`; the switch is exhaustive, so the build fails until it is there.
 4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`, `token`) to
-   `bukkit/src/main/resources/config.yml`.
+   `bukkit/src/main/resources/settings.yml`.
 5. **Add the tools.** Add a `Hints` row to `PackageTools.PLATFORMS`: how the platform
    addresses a project, what a search query means and where dependencies come from. The five
    tools follow from it.

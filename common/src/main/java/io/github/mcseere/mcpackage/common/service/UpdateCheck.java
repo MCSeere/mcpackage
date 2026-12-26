@@ -34,7 +34,7 @@ record UpdateCheck(InstalledPackage record, IPlatformProvider provider, PackageV
         Optional<IPlatformProvider> provider = registry.get(record.platform());
         if (provider.isEmpty()) {
             return CompletableFuture.completedFuture(done(new Entry(record, "", Status.SKIPPED,
-                    record.platform().displayName() + " is disabled in config.yml")));
+                    record.platform().displayName() + " is disabled in the settings")));
         }
         return provider.get().latestVersion(record.projectId())
                 .thenApply(latest -> isNewer(latest, record)

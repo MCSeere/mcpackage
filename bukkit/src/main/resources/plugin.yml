@@ -16,7 +16,7 @@ softdepend: [MCAgents, MCMultiverse, MCRealm]
 commands:
   mcpackage:
     description: Search, install, uninstall and update plugins from GitHub, GitLab, Modrinth, Hangar and SpigotMC.
-    usage: /mcpackage <help|search|install|uninstall|update|reload|version check>
+    usage: /mcpackage <help|search|install|uninstall|update|reload|ask|chat|version check>
     aliases: [package]
     permission: mcseere.mcpackage.command
 
@@ -37,6 +37,9 @@ permissions:
       mcseere.mcpackage.update: true
       mcseere.mcpackage.reload: true
       mcseere.mcpackage.version: true
+      mcseere.mcpackage.ask: true
+      mcseere.mcpackage.chat: true
+      mcseere.mcpackage.settings: true
   mcseere.mcpackage.command:
     description: Run /mcpackage (alias /package) at all; granted by every node below.
     default: op
@@ -66,7 +69,7 @@ permissions:
     children:
       mcseere.mcpackage.command: true
   mcseere.mcpackage.reload:
-    description: Reread config.yml with /package reload.
+    description: Read the settings again with /package reload.
     default: op
     children:
       mcseere.mcpackage.command: true
@@ -75,3 +78,16 @@ permissions:
     default: op
     children:
       mcseere.mcpackage.command: true
+  mcseere.mcpackage.ask:
+    description: Ask the AI about MCPackage with /mcpackage ask. Needs MCAgentsChat.
+    default: true
+    children:
+      mcseere.mcpackage.command: true
+  mcseere.mcpackage.chat:
+    description: Talk to the AI about MCPackage with /mcpackage chat. Needs MCAgentsChat.
+    default: true
+    children:
+      mcseere.mcpackage.command: true
+  mcseere.mcpackage.settings:
+    description: Let the AI read and change the settings of MCPackage for you.
+    default: op

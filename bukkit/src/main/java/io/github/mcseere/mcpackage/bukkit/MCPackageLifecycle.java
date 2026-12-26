@@ -1,8 +1,10 @@
 package io.github.mcseere.mcpackage.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.bukkit.report.RunReporter;
@@ -63,7 +65,7 @@ final class MCPackageLifecycle {
      */
     void start() {
         Logger logger = plugin.getLogger();
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         this.scheduler = PlatformSchedulers.create(plugin);
         this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig(), plugin.getLogger()));
@@ -81,17 +83,17 @@ final class MCPackageLifecycle {
     }
 
     /**
-     * Rereads {@code config.yml} and rebuilds the runtime.
+     * Reads the settings again and rebuilds the runtime.
      *
      * @return True when the new settings are in use, false when the old ones stay.
      */
     private boolean reloadRuntime() {
         try {
-            plugin.reloadConfig();
+            PluginSettings.load(plugin);
             this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig(), plugin.getLogger()));
             return true;
         } catch (RuntimeException e) {
-            plugin.getLogger().log(Level.SEVERE, "Could not reload config.yml.", e);
+            plugin.getLogger().log(Level.SEVERE, "Could not reload the settings.", e);
             return false;
         }
     }
@@ -117,6 +119,7 @@ final class MCPackageLifecycle {
         registered.setExecutor(command);
         registered.setTabCompleter(new PackageTabCompleter(command));
         PluginVersions.enable(plugin, "mcpackage", Permissions.VERSION);
+        AgentCommands.enable(plugin, "mcpackage", "mcseere.mcpackage");
     }
 
     /**

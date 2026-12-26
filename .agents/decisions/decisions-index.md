@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for mcpackage, with their status.
 tags:
   - agents/decision
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Decisions Index
@@ -17,3 +17,4 @@ updated: 2026-12-24
 - 0007: [[0007-one-api-file|One API File]] (accepted)
 - 0008: [[0008-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)
 - 0009: [[0009-runs-by-default|Runs by Default]] (accepted)
+- 0010: [[0010-settings-from-mclibs|Settings From MCLibs]] (accepted)

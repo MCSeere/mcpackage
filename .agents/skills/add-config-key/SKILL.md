@@ -1,15 +1,15 @@
 ---
 name: add-config-key
-description: Steps for adding a new config.yml setting to MCPackage and reading it into PackageConfig.
+description: Steps for adding a new setting to MCPackage and reading it into PackageConfig.
 metadata:
   tags: agents/skill area/config
   related: "repository-map"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Config Key
 
-Adds a `config.yml` setting and reads it into `PackageConfig`.
+Adds a setting and reads it into `PackageConfig`.
 
 ## When to Use
 
@@ -18,7 +18,7 @@ Adds a `config.yml` setting and reads it into `PackageConfig`.
 ## Steps
 
 1. **Write the key.** Add it with a comment to
-   `bukkit/src/main/resources/config.yml`.
+   `bukkit/src/main/resources/settings.yml`.
 2. **Read it.** Add a component to the `PackageConfig` record in `bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/config/PackageConfig.java` and read it in
    `PackageConfig.from` with a default and bounds, as `http.timeout_seconds` and
    `search.limit` are. The `agents` block is read by
