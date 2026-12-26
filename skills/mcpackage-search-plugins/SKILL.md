@@ -42,8 +42,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcseere:mcpackage-api:0.21.0'
-    compileOnly 'io.github.mcseere:mcpackage-common:0.21.0'
+    compileOnly 'io.github.mcseere:mcpackage-api:0.22.0'
+    compileOnly 'io.github.mcseere:mcpackage-common:0.22.0'
 }
 ```
 
