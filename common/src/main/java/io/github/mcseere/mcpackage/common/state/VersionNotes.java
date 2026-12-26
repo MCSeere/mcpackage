@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The versions of the plugins on this server, one text file per plugin in {@code installed/} of MCPackage's folder.
+ * The versions of the plugins on this server, one text file per plugin in the folder {@code installed}.
  *
- * <p>They are files of this server and not rows of the database, because servers that share a database run different
- * versions. A person or an agent may write a file too, in any words.</p>
+ * <p>They belong to this server and not to the shared database, because servers that share one run different versions.
+ * A person or an agent may write one too, in any words.</p>
  */
 public final class VersionNotes implements PackageStates {
 
@@ -24,7 +24,7 @@ public final class VersionNotes implements PackageStates {
     private static final String ENDING = ".md";
 
     /**
-     * A note as it is on the disk.
+     * A note as it was written.
      *
      * @param note What MCPackage can read in it.
      * @param text The whole text.
@@ -38,7 +38,7 @@ public final class VersionNotes implements PackageStates {
     /**
      * Opens the notes.
      *
-     * @param folder MCPackage's folder.
+     * @param folder The text files of MCPackage.
      */
     public VersionNotes(DiskFolder folder) {
         this.folder = folder;

@@ -7,8 +7,9 @@ import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.server.ServerType;
+import io.github.mcengine.mclibs.bukkit.settings.LocalData;
+import io.github.mcengine.mclibs.bukkit.settings.PlatformTokens;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
-import io.github.mcengine.mclibs.common.disk.PluginFolder;
 import io.github.mcengine.mclibs.common.http.JdkHttpTransport;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
 import io.github.mcseere.mcpackage.bukkit.config.SettingsLatestVersions;
@@ -49,12 +50,18 @@ import java.util.concurrent.CompletableFuture;
 public record MCPackageRuntime(PackageConfig config, PackageServices services) {
 
     /**
-     * The folder, inside MCPackage's data folder, that updates are staged in.
+     * The folder of the jars the server has to find as files, inside the data folder of MCLibs. No other plugin of
+     * the family has files of its own.
+     */
+    private static final String JAR_FOLDER = "MCLibs/mcpackage";
+
+    /**
+     * The folder, inside the jar folder, that updates are staged in.
      */
     public static final String UPDATE_FOLDER = "update";
 
     /**
-     * The folder, inside MCPackage's data folder, that {@code /package uninstall}
+     * The folder, inside the jar folder, that {@code /package uninstall}
      * marks the jars to delete in.
      */
     public static final String UNINSTALL_FOLDER = "uninstall";
@@ -68,23 +75,34 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
      */
     public static MCPackageRuntime create(JavaPlugin plugin, PackageConfig config) {
         String userAgent = "MCSeere/mcpackage/" + plugin.getDescription().getVersion() + " (github.com/MCSeere/mcpackage)";
-        ProviderRegistry registry = ProviderRegistry.create(new JdkHttpTransport(config.timeout()), config.providers(), userAgent);
-        Path data = plugin.getDataFolder().toPath();
-        Path plugins = data.getParent();
+        ProviderRegistry registry = ProviderRegistry.create(new JdkHttpTransport(config.timeout()), config.providers(),
+                (platform, project) -> PlatformTokens.find(platform.id(), project).orElse(""), userAgent);
+        Path plugins = plugin.getDataFolder().toPath().getParent();
+        Path jars = jarFolder(plugins);
         // MCPackage's own update folder; StagedUpdates swaps it in, not Bukkit.
-        Path updateFolder = data.resolve(UPDATE_FOLDER);
-        VersionNotes store = new VersionNotes(new PluginFolder(data));
+        Path updateFolder = jars.resolve(UPDATE_FOLDER);
+        VersionNotes store = new VersionNotes(LocalData.files(plugin));
         LatestVersions latest = new SettingsLatestVersions(PluginSettings.of(plugin.getName()).orElseThrow());
         NoteService notes = new NoteService(store, latest, createReader(plugin, config), plugins);
         Clock clock = Clock.systemDefaultZone();
         FileSelector selector = createSelector(plugin, ServerType.current().displayName() + " "
                 + plugin.getServer().getBukkitVersion(), config, userAgent);
         return new MCPackageRuntime(config, new PackageServices(new PlatformQueries(registry), new SearchService(registry),
-                new InstallService(registry, store, plugins, data.resolve("downloads"),
-                        data.resolve(UNINSTALL_FOLDER), clock, selector),
-                new UninstallService(store, plugins, updateFolder, data.resolve(UNINSTALL_FOLDER)),
+                new InstallService(registry, store, plugins, jars.resolve("downloads"),
+                        jars.resolve(UNINSTALL_FOLDER), clock, selector),
+                new UninstallService(store, plugins, updateFolder, jars.resolve(UNINSTALL_FOLDER)),
                 new UpdateService(registry, store, plugins, updateFolder, clock, selector, notes, latest),
                 new RecordService(store, plugins), notes));
+    }
+
+    /**
+     * Finds the folder of the staged jars.
+     *
+     * @param plugins The server's plugins folder.
+     * @return The folder, which may not exist yet.
+     */
+    static Path jarFolder(Path plugins) {
+        return plugins.resolve(JAR_FOLDER);
     }
 
     /**

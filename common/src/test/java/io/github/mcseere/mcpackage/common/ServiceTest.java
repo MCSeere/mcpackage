@@ -3,11 +3,11 @@ package io.github.mcseere.mcpackage.common;
 import io.github.mcengine.mclibs.common.disk.PluginFolder;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import io.github.mcseere.mcpackage.common.ai.FileChoice;
 import io.github.mcseere.mcpackage.common.ai.FileSelection;
 import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.descriptor.JarDescriptorReader;
+import io.github.mcseere.mcpackage.common.provider.PlatformTokenSource;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import io.github.mcseere.mcpackage.common.service.InstallService;
@@ -30,7 +30,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -44,9 +43,8 @@ class ServiceTest {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-25T12:30:00Z"), ZoneOffset.UTC);
 
     private static ProviderRegistry modrinthOnly(FakeTransport http) {
-        Map<PlatformType, ProviderSettings> settings = new EnumMap<>(PlatformType.class);
-        settings.put(PlatformType.MODRINTH, ProviderSettings.defaults(PlatformType.MODRINTH));
-        return ProviderRegistry.create(http, settings, "test");
+        return ProviderRegistry.create(http, Map.of(PlatformType.MODRINTH, PlatformType.MODRINTH.defaultBaseUrl()),
+                PlatformTokenSource.NONE, "test");
     }
 
     private static FakeTransport modrinth(String version) {

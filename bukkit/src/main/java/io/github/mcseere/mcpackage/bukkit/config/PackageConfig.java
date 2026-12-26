@@ -4,7 +4,6 @@ import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.common.central.config.CentralUrlPolicy;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -17,15 +16,14 @@ import java.util.logging.Logger;
 /**
  * The values of the settings, once per enable or reload.
  *
- * <p>This is the central place platform tokens are read from: each platform's
- * {@code token} is handed to its provider only, and never logged or shown.</p>
+ * <p>The tokens of the platforms are not here: MCLibs keeps them for every plugin.</p>
  *
- * @param providers   Each enabled platform's base URL and token.
+ * @param providers   Each enabled platform's API base URL.
  * @param timeout     How long one HTTP request may take.
  * @param searchLimit The most results per platform a search shows.
  * @param agents      The key and per-modality models agent work runs on; {@code global} defers to MCAgents.
  */
-public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Duration timeout, int searchLimit,
+public record PackageConfig(Map<PlatformType, String> providers, Duration timeout, int searchLimit,
                             AgentsSettings agents) {
 
     /**
@@ -43,14 +41,13 @@ public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Durat
      * @return The settings.
      */
     public static PackageConfig from(FileConfiguration config, Logger logger) {
-        Map<PlatformType, ProviderSettings> providers = new EnumMap<>(PlatformType.class);
+        Map<PlatformType, String> providers = new EnumMap<>(PlatformType.class);
         for (PlatformType platform : PlatformType.values()) {
             ConfigurationSection section = config.getConfigurationSection("platforms." + platform.id());
             if (section != null && !section.getBoolean("enabled", true)) {
                 continue;
             }
             String baseUrl = (section == null) ? "" : section.getString("base_url", "");
-            String token = (section == null) ? "" : section.getString("token", "");
             String address = (baseUrl == null || baseUrl.isBlank()) ? platform.defaultBaseUrl() : baseUrl;
             // The address rule is the same as for the central server: https, or http to this machine.
             if (CentralUrlPolicy.problem(address).isPresent()) {
@@ -58,7 +55,7 @@ public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Durat
                         + platform.displayName() + " is switched off.");
                 continue;
             }
-            providers.put(platform, new ProviderSettings(address, token));
+            providers.put(platform, address);
         }
         long timeoutSeconds = Math.max(5, config.getLong("http.timeout_seconds", 30));
         int limit = Math.max(1, Math.min(25, config.getInt("search.limit", 5)));

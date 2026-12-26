@@ -10,6 +10,7 @@ updated: 2026-12-26
 
 ## 2026
 
+- 2026-12-26: [[2026-12-26-tokens-and-files-in-mclibs|Tokens and Files in MCLibs]]
 - 2026-12-26: [[2026-12-26-version-files|Version Files]]
 - 2026-12-26: [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]
 - 2026-12-25: [[2026-12-25-security-audit|Security Audit]]

@@ -15,7 +15,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Moves the jars staged in {@code plugins/MCPackage/update/} into
+ * Moves the jars staged in {@code plugins/MCLibs/mcpackage/update/} into
  * {@code plugins/}.
  *
  * <p>For each staged {@code .jar}: any other jar in {@code plugins/} that
@@ -37,7 +37,7 @@ import java.util.logging.Logger;
  * up front.</p>
  *
  * <p>The same passes delete the jars {@code /package uninstall} marked in
- * {@code plugins/MCPackage/uninstall/}, see {@link #removeUninstalled}.</p>
+ * {@code plugins/MCLibs/mcpackage/uninstall/}, see {@link #removeUninstalled}.</p>
  */
 public final class UpdateFolderSwap {
 

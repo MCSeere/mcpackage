@@ -43,7 +43,7 @@ updated: 2026-12-24
 
 ## External Integrations
 
-- MCLibs, hard dependency (0.12.0 or newer): the agent contract, the scheduler, the server type, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- MCLibs, hard dependency (0.13.0 or newer): the agent contract, the scheduler, the server type, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Plugin sources GitHub, GitLab, Modrinth, Hangar and SpigotMC over HTTP: [Package Platforms](.agents/providers/package-platforms.md).
 
 ## Documentation

@@ -15,7 +15,7 @@ The owner wants the state out of JSON files. A shared record cannot describe two
 
 ## Decision
 
-- `VersionNotes` keeps one Markdown file per plugin in `plugins/MCPackage/installed/`, through the `PluginFolder` of MCLibs. `SaveVersionsTool` writes what a person names; an install and an update write it too.
+- `VersionNotes` keeps one Markdown file per plugin in `installed/`, through `LocalData.files` of MCLibs, so it is in `local.db` of that server and not on the disk. `SaveVersionsTool` writes what a person names; an install and an update write it too.
 - `LatestVersions` holds the newest version of each plugin with its platform and project, in the settings of MCPackage (`latest`), so it needs no table and follows the database of MCLibs.
 - The agent reads text, the code compares versions. `AgentNoteReader` sends only notes that lack a version or a source, in one request, and its answer counts only when the note holds the value.
 - The rule of one subject per file is in the file tool of MCLibs, for every plugin.

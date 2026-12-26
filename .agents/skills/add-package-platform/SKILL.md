@@ -30,7 +30,7 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
    only to addresses under the platform's `base_url`. `MCPackageProvider` needs no change.
 3. **Register the provider.** Add a `case` for the new constant to the switch in
    `ProviderRegistry.create`; the switch is exhaustive, so the build fails until it is there.
-4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`, `token`) to
+4. **Configure it.** Add a `platforms.{id}` block (`enabled`, `base_url`) to
    `bukkit/src/main/resources/settings.yml`.
 5. **Add the tools.** Add a `Hints` row to `PackageTools.PLATFORMS`: how the platform
    addresses a project, what a search query means and where dependencies come from. The five

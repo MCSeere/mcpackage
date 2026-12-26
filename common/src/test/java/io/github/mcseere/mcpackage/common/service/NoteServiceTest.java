@@ -3,11 +3,11 @@ package io.github.mcseere.mcpackage.common.service;
 import io.github.mcengine.mclibs.common.disk.PluginFolder;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.api.model.PluginNote;
-import io.github.mcseere.mcpackage.api.model.ProviderSettings;
 import io.github.mcseere.mcpackage.common.FakeLatestVersions;
 import io.github.mcseere.mcpackage.common.FakeTransport;
 import io.github.mcseere.mcpackage.common.ai.AgentNoteReader;
 import io.github.mcseere.mcpackage.common.ai.FileSelector;
+import io.github.mcseere.mcpackage.common.provider.PlatformTokenSource;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.state.LatestVersion;
 import io.github.mcseere.mcpackage.common.state.VersionNotes;
@@ -122,7 +122,7 @@ class NoteServiceTest {
 
     private UpdateReport update(String server, boolean apply, FakeTransport http) {
         ProviderRegistry registry = ProviderRegistry.create(http,
-                Map.of(PlatformType.MODRINTH, ProviderSettings.defaults(PlatformType.MODRINTH)), "test");
+                Map.of(PlatformType.MODRINTH, PlatformType.MODRINTH.defaultBaseUrl()), PlatformTokenSource.NONE, "test");
         return new UpdateService(registry, store(server), this.root.resolve(server), this.root.resolve(server).resolve("MCPackage/update"),
                 Clock.systemUTC(), FileSelector.none("no AI"), notes(server), this.latest).update(apply).join();
     }

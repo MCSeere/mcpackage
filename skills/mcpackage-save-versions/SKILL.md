@@ -19,7 +19,7 @@ To record one jar whose project you know, `recordPackage` fits better.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.21.0 or newer with MCLibs 0.12.0 or newer.
+- The server runs MCPackage 0.21.0 or newer with MCLibs 0.13.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -117,5 +117,5 @@ public final class VersionReporter {
 
 ## Verification
 
-1. Call `report` on a test server. `plugins/MCPackage/installed/MCEconomy.md` holds the version.
+1. Call `report` on a test server. `/mclibs files read MCPackage installed/MCEconomy.md` shows the version.
 2. Run `/package update check`. The report lists MCEconomy.
