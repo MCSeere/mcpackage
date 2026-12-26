@@ -18,8 +18,8 @@ Adds a plugin source next to GitHub, GitLab, Modrinth, Hangar and SpigotMC, from
 ## Steps
 
 1. **Add the platform type.** Add a constant to `api/src/main/java/io/github/mcseere/mcpackage/api/model/PlatformType.java` with its id, display
-   name, default API base URL and state file name. `fromId`, `Arguments`, `SearchReport`,
-   `PackageStateStore`, `CentralPackageStates` and `PackageConfig` read `values()`, so they
+   name, and default API base URL. `fromId`, `Arguments`, `SearchReport`
+   and `PackageConfig` read `values()`, so they
    follow without edits.
 2. **Write the provider.** Create `common/src/main/java/io/github/mcseere/mcpackage/common/provider/{Name}Provider.java` extending
    `AbstractHttpProvider`. Implement the remaining `IPlatformProvider` methods and

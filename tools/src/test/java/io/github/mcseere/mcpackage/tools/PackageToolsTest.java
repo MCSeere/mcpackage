@@ -2,6 +2,7 @@ package io.github.mcseere.mcpackage.tools;
 
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.disk.PluginFolder;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.ProviderException;
@@ -21,7 +22,11 @@ import io.github.mcseere.mcpackage.common.service.PackageServices;
 import io.github.mcseere.mcpackage.common.service.PlatformQueries;
 import io.github.mcseere.mcpackage.common.service.RecordService;
 import io.github.mcseere.mcpackage.common.service.SearchService;
+import io.github.mcseere.mcpackage.common.service.NoteService;
+import io.github.mcseere.mcpackage.common.state.LatestVersion;
+import io.github.mcseere.mcpackage.common.state.LatestVersions;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
+import io.github.mcseere.mcpackage.common.state.VersionNotes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -151,6 +156,18 @@ class PackageToolsTest {
         }
     }
 
+    private static final LatestVersions NO_VERSIONS = new LatestVersions() {
+        @Override
+        public Map<String, LatestVersion> all() {
+            return Map.of();
+        }
+
+        @Override
+        public void save(LatestVersion latest) {
+            throw new AssertionError("only an update finds the newest version");
+        }
+    };
+
     @TempDir
     Path folder;
 
@@ -165,7 +182,8 @@ class PackageToolsTest {
         Path plugins = this.folder.resolve("plugins");
         PackageServices services = new PackageServices(new PlatformQueries(registry), new SearchService(registry),
                 new InstallService(registry, this.store, plugins, this.folder.resolve("downloads"), this.folder.resolve("uninstall"), Clock.systemUTC(), null),
-                null, null, new RecordService(this.store, plugins));
+                null, null, new RecordService(this.store, plugins), new NoteService(new VersionNotes(new PluginFolder(this.folder)),
+                        NO_VERSIONS, pages -> null, plugins));
         return PackageTools.all(new MCPackageProvider(() -> services, port::isPluginInstalled), port);
     }
 
@@ -174,11 +192,14 @@ class PackageToolsTest {
     }
 
     @Test
-    void registersTwentyFiveDistinctToolsWithValidSchemas() {
+    void registersDistinctToolsWithValidSchemas() {
         List<AgentTool> tools = tools(new FakePort());
-        assertEquals(25, tools.size());
-        assertEquals(25, tools.stream().map(AgentTool::getName).distinct().count());
+        assertEquals(26, tools.size());
+        assertEquals(26, tools.stream().map(AgentTool::getName).distinct().count());
         for (AgentTool t : tools) {
+            if (t.getName().equals("mcpackage_save_versions")) {
+                continue;
+            }
             assertTrue(t.getName().matches("mcpackage_(github|gitlab|modrinth|hangar|spigotmc)_(discovery|check_version|dependency|download|record)"), t.getName());
             assertEquals(List.of(PackageTools.CATEGORY_ID), t.getCategories());
             assertTrue(t.getParametersJsonSchema().startsWith("{\"type\": \"object\""));
@@ -258,7 +279,7 @@ class PackageToolsTest {
         assertTrue(this.store.records.isEmpty());
 
         String answer = record.execute(args, SERVER).join();
-        assertEquals("GitHub acme/econ: recorded v2 as Econ-2.jar in github.json; /package update now keeps it current.", answer);
+        assertEquals("GitHub acme/econ: recorded v2 as Econ-2.jar; /package update now keeps it current.", answer);
         record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Econ-3.jar"), SERVER).join();
         assertFalse(this.store.recordingThreads.contains(Thread.currentThread()), "a tool never writes on the calling thread");
         assertEquals(1, this.store.records.size());
@@ -270,5 +291,23 @@ class PackageToolsTest {
                 .contains("'file_name' argument is required"));
         assertTrue(record.execute(Map.of("project", "acme/econ", "version", "v3", "file_name", "Missing.jar"), SERVER).join()
                 .startsWith("Error: There is no Missing.jar"));
+    }
+
+    @Test
+    void savesTheVersionsAPersonNamesInOneFileEach() throws IOException {
+        FakePort port = new FakePort();
+        AgentTool save = tool(tools(port), "mcpackage_save_versions");
+        Map<String, Object> args = Map.of("plugins", List.of(Map.of("name", "Econ", "version", "1.0"),
+                Map.of("name", "Chat", "version", "2.0", "platform", "github", "project", "acme/chat")));
+        assertTrue(save.execute(args, new ToolCaller("player", PLAYER.toString())).join().contains(Permissions.UPDATE));
+
+        String answer = save.execute(args, SERVER).join();
+        assertTrue(answer.startsWith("Saved the versions of 2 plugin(s). Not known where these come from: Econ."), answer);
+        assertTrue(Files.readString(this.folder.resolve("installed/Chat.md")).contains("- Project: acme/chat"));
+        assertTrue(Files.exists(this.folder.resolve("installed/Econ.md")));
+        assertTrue(save.execute(Map.of("plugins", List.of(Map.of("name", "Econ"))), SERVER).join().startsWith("Error:"));
+        assertTrue(save.execute(Map.of("plugins", List.of(Map.of("name", "../../evil", "version", "1"))), SERVER).join().startsWith("Saved"));
+        assertFalse(Files.exists(this.folder.resolve("../evil.md")));
+        assertTrue(save.execute(Map.of(), SERVER).join().startsWith("Error:"));
     }
 }

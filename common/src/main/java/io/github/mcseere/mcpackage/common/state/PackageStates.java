@@ -9,12 +9,8 @@ import java.util.Optional;
 /**
  * Where the records of what MCPackage installed are kept.
  *
- * <p>{@link PackageStateStore} keeps them in one JSON file per platform in the
- * plugin's data folder ({@code database.type: file}, the default).
- * {@code io.github.mcseere.mcpackage.common.central.CentralPackageStates} keeps
- * them on the central server ({@code database.type: central}). The calls block,
- * so they are made off the server thread, as the install and update services
- * already do.</p>
+ * <p>{@link VersionNotes} keeps them in text files of this server. The calls block, so they are made off the
+ * server thread, as the install and update services already do.</p>
  */
 public interface PackageStates {
 
@@ -34,6 +30,16 @@ public interface PackageStates {
      * @throws IllegalStateException When records exist but cannot be read.
      */
     List<InstalledPackage> all();
+
+    /**
+     * Gets the records as last read, for uses that ask often.
+     *
+     * @return The records.
+     * @throws IllegalStateException When records exist but cannot be read.
+     */
+    default List<InstalledPackage> known() {
+        return all();
+    }
 
     /**
      * Finds the record of one project.

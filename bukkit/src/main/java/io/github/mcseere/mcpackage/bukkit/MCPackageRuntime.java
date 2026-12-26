@@ -1,35 +1,41 @@
 package io.github.mcseere.mcpackage.bukkit;
 
+import io.github.mcengine.mclibs.api.agent.AgentReply;
+import io.github.mcengine.mclibs.api.agent.AgentRequest;
 import io.github.mcengine.mclibs.api.agent.AgentService;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.server.ServerType;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
+import io.github.mcengine.mclibs.common.disk.PluginFolder;
 import io.github.mcengine.mclibs.common.http.JdkHttpTransport;
 import io.github.mcseere.mcpackage.bukkit.config.PackageConfig;
+import io.github.mcseere.mcpackage.bukkit.config.SettingsLatestVersions;
+import io.github.mcseere.mcpackage.common.ai.AgentNoteReader;
 import io.github.mcseere.mcpackage.common.ai.AiSettings;
 import io.github.mcseere.mcpackage.common.ai.FileSelector;
+import io.github.mcseere.mcpackage.common.ai.NoteReader;
 import io.github.mcseere.mcpackage.common.ai.OpenRouterFileSelector;
-import io.github.mcseere.mcpackage.common.central.CentralPackageStates;
-import io.github.mcseere.mcpackage.common.central.ServerId;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallService;
+import io.github.mcseere.mcpackage.common.service.NoteService;
 import io.github.mcseere.mcpackage.common.service.PackageServices;
 import io.github.mcseere.mcpackage.common.service.PlatformQueries;
 import io.github.mcseere.mcpackage.common.service.RecordService;
 import io.github.mcseere.mcpackage.common.service.SearchService;
 import io.github.mcseere.mcpackage.common.service.UninstallService;
 import io.github.mcseere.mcpackage.common.service.UpdateService;
-import io.github.mcseere.mcpackage.common.state.PackageStateStore;
-import io.github.mcseere.mcpackage.common.state.PackageStates;
-import org.bukkit.configuration.file.FileConfiguration;
+import io.github.mcseere.mcpackage.common.state.LatestVersions;
+import io.github.mcseere.mcpackage.common.state.VersionNotes;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
-import java.util.Locale;
+import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Everything built from one reading of the settings.
@@ -67,7 +73,9 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
         Path plugins = data.getParent();
         // MCPackage's own update folder; StagedUpdates swaps it in, not Bukkit.
         Path updateFolder = data.resolve(UPDATE_FOLDER);
-        PackageStates store = createStore(plugin, data);
+        VersionNotes store = new VersionNotes(new PluginFolder(data));
+        LatestVersions latest = new SettingsLatestVersions(PluginSettings.of(plugin.getName()).orElseThrow());
+        NoteService notes = new NoteService(store, latest, createReader(plugin, config), plugins);
         Clock clock = Clock.systemDefaultZone();
         FileSelector selector = createSelector(plugin, ServerType.current().displayName() + " "
                 + plugin.getServer().getBukkitVersion(), config, userAgent);
@@ -75,8 +83,8 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
                 new InstallService(registry, store, plugins, data.resolve("downloads"),
                         data.resolve(UNINSTALL_FOLDER), clock, selector),
                 new UninstallService(store, plugins, updateFolder, data.resolve(UNINSTALL_FOLDER)),
-                new UpdateService(registry, store, plugins, updateFolder, clock, selector),
-                new RecordService(store, plugins)));
+                new UpdateService(registry, store, plugins, updateFolder, clock, selector, notes, latest),
+                new RecordService(store, plugins), notes));
     }
 
     /**
@@ -107,35 +115,18 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
     }
 
     /**
-     * Builds the store the installed package records are kept in, from {@code database.type}.
+     * Builds what reads the notes a person or an agent wrote in their own words.
      *
-     * <p>{@code file} (the default) keeps one JSON file per platform in the data folder.
-     * {@code central} keeps them on the central server named by the top-level
-     * {@code central_server} block, under this server's own id from {@code server-id.txt}.</p>
-     *
-     * @param plugin The plugin, for its configuration and logger.
-     * @param data   The plugin's data folder.
-     * @return The store.
+     * @param plugin The plugin.
+     * @param config The settings, for the model and the key.
+     * @return The reader.
      */
-    private static PackageStates createStore(JavaPlugin plugin, Path data) {
-        FileConfiguration config = plugin.getConfig();
-        String type = config.getString("database.type", "file").trim().toLowerCase(Locale.ROOT);
-        if (!type.equals("central")) {
-            if (!type.equals("file")) {
-                plugin.getLogger().warning("Unknown database.type '" + type + "'; keeping package records in files.");
-            }
-            return new PackageStateStore(data);
-        }
-        UUID serverId = ServerId.load(data);
-        String url = config.getString("central_server.url", "");
-        try {
-            PackageStates central = new CentralPackageStates(url, config.getString("central_server.token", ""),
-                    config.getInt("central_server.timeout_seconds", 120), serverId);
-            plugin.getLogger().info("Keeping package records on the central server at " + url + " as server " + serverId);
-            return central;
-        } catch (IllegalArgumentException e) {
-            plugin.getLogger().severe("The central server is not used, package records are kept in files: " + e.getMessage());
-            return new PackageStateStore(data);
-        }
+    private static NoteReader createReader(JavaPlugin plugin, PackageConfig config) {
+        return new AgentNoteReader(prompt -> AgentServices.find(plugin)
+                .map(service -> service.send(AgentRequest.of(ToolCaller.SERVER,
+                                config.agents().resolveModel(Modality.TEXT, Optional.of(service)), prompt)
+                        .withToken(config.agents().resolveToken(Optional.of(service))).withTools(List.of()))
+                        .thenApply(AgentReply::content))
+                .orElseGet(() -> CompletableFuture.failedFuture(new IllegalStateException("MCAgents is not installed"))));
     }
 }

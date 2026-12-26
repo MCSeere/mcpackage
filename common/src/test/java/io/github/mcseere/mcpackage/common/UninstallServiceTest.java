@@ -1,10 +1,11 @@
 package io.github.mcseere.mcpackage.common;
 
+import io.github.mcengine.mclibs.common.disk.PluginFolder;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.service.UninstallReport;
 import io.github.mcseere.mcpackage.common.service.UninstallService;
-import io.github.mcseere.mcpackage.common.state.PackageStateStore;
+import io.github.mcseere.mcpackage.common.state.VersionNotes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -16,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UninstallServiceTest {
 
-    private static UninstallService service(Path root, PackageStateStore store) {
+    private static UninstallService service(Path root, VersionNotes store) {
         return new UninstallService(store, root.resolve("plugins"), root.resolve("plugins/MCPackage/update"),
                 root.resolve("plugins/MCPackage/uninstall"));
     }
 
     @Test
     void removesTheRecordDiscardsTheUpdateAndMarksTheJar(@TempDir Path root) throws Exception {
-        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        VersionNotes store = new VersionNotes(new PluginFolder(root.resolve("state")));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.0", "1.0", "Econ.jar", "then"));
         Path plugins = Files.createDirectories(root.resolve("plugins"));
         Files.write(plugins.resolve("Econ.jar"), FakeTransport.jar("name: Econ\n"));
@@ -44,7 +45,7 @@ class UninstallServiceTest {
 
     @Test
     void marksTheOldJarOfARenamingUpdate(@TempDir Path root) throws Exception {
-        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        VersionNotes store = new VersionNotes(new PluginFolder(root.resolve("state")));
         store.record(new InstalledPackage(PlatformType.MODRINTH, "econ", "id-1.1", "1.1", "NewName.jar", "then"));
         Path plugins = Files.createDirectories(root.resolve("plugins"));
         Files.write(plugins.resolve("OldName.jar"), FakeTransport.jar("name: Econ\n"));
@@ -60,7 +61,7 @@ class UninstallServiceTest {
 
     @Test
     void refusesAProjectNotRecordedOnThatPlatformAndNamesTheOneItIsOn(@TempDir Path root) {
-        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        VersionNotes store = new VersionNotes(new PluginFolder(root.resolve("state")));
         store.record(new InstalledPackage(PlatformType.GITHUB, "Owner/econ", "v1", "1.0", "Econ.jar", "then"));
 
         UninstallReport report = service(root, store).uninstallNow(PlatformType.MODRINTH, "owner/econ");
@@ -73,7 +74,7 @@ class UninstallServiceTest {
 
     @Test
     void removesARecordWhoseJarIsAlreadyGone(@TempDir Path root) {
-        PackageStateStore store = new PackageStateStore(root.resolve("state"));
+        VersionNotes store = new VersionNotes(new PluginFolder(root.resolve("state")));
         store.record(new InstalledPackage(PlatformType.HANGAR, "Vault", "", "1.7", "Vault.jar", ""));
 
         UninstallReport report = service(root, store).uninstallNow(PlatformType.HANGAR, "vault");

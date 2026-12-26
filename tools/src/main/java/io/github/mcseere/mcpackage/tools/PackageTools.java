@@ -22,7 +22,7 @@ public final class PackageTools {
      */
     public static final String CATEGORY_DESCRIPTION =
             "Tools for managing this server's plugins with MCPackage: discover plugins, check their versions, resolve "
-                    + "their dependencies, download them and record them, on GitHub, GitLab, Modrinth, Hangar and SpigotMC.";
+                    + "their dependencies, download them, record them and save the versions this server runs, on GitHub, GitLab, Modrinth, Hangar and SpigotMC.";
 
     /**
      * What the AI is told about each platform, in registration order.
@@ -66,14 +66,15 @@ public final class PackageTools {
      *
      * @param packages MCPackage's API.
      * @param port The server side the tools work through.
-     * @return The twenty-five tools, platform by platform, in registration order.
+     * @return The tools, platform by platform, in registration order.
      */
     public static List<AgentTool> all(MCPackageProvider packages, PackageToolPort port) {
-        return PLATFORMS.stream().flatMap(hints -> Stream.<AgentTool>of(
+        return Stream.concat(PLATFORMS.stream().flatMap(hints -> Stream.<AgentTool>of(
                 new DiscoveryTool(packages, port, hints.platform(), hints.project(), hints.query()),
                 new CheckVersionTool(packages, port, hints.platform(), hints.project()),
                 new DependencyTool(packages, port, hints.platform(), hints.project(), hints.dependencySource()),
                 new DownloadTool(packages, port, hints.platform(), hints.project()),
-                new RecordTool(packages, port, hints.platform(), hints.project()))).toList();
+                new RecordTool(packages, port, hints.platform(), hints.project()))),
+                Stream.of(new SaveVersionsTool(packages, port))).toList();
     }
 }

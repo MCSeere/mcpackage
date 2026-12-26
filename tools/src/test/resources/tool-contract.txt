@@ -25,7 +25,7 @@ Downloads one file of a GitHub project's newest (or named) version into the serv
 mcpackage_github_record
 mcseere.mcpackage.install
 [mcpackage]
-Records a GitHub plugin jar already in the server's plugins folder in github.json, so /package update keeps it current. Call it after mcpackage_github_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+Records a GitHub plugin jar already in the server's plugins folder, so /package update keeps it current. Call it after mcpackage_github_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
 {"type": "object", "properties": {"project": {"type": "string", "description": "The GitHub project: the repository as owner/repo."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
 
 mcpackage_gitlab_discovery
@@ -55,7 +55,7 @@ Downloads one file of a GitLab project's newest (or named) version into the serv
 mcpackage_gitlab_record
 mcseere.mcpackage.install
 [mcpackage]
-Records a GitLab plugin jar already in the server's plugins folder in gitlab.json, so /package update keeps it current. Call it after mcpackage_gitlab_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+Records a GitLab plugin jar already in the server's plugins folder, so /package update keeps it current. Call it after mcpackage_gitlab_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
 {"type": "object", "properties": {"project": {"type": "string", "description": "The GitLab project: its numeric id or group/project path."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
 
 mcpackage_modrinth_discovery
@@ -85,7 +85,7 @@ Downloads one file of a Modrinth project's newest (or named) version into the se
 mcpackage_modrinth_record
 mcseere.mcpackage.install
 [mcpackage]
-Records a Modrinth plugin jar already in the server's plugins folder in modrinth.json, so /package update keeps it current. Call it after mcpackage_modrinth_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+Records a Modrinth plugin jar already in the server's plugins folder, so /package update keeps it current. Call it after mcpackage_modrinth_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
 {"type": "object", "properties": {"project": {"type": "string", "description": "The Modrinth project: its slug or id, such as luckperms."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
 
 mcpackage_hangar_discovery
@@ -115,7 +115,7 @@ Downloads one file of a Hangar project's newest (or named) version into the serv
 mcpackage_hangar_record
 mcseere.mcpackage.install
 [mcpackage]
-Records a Hangar plugin jar already in the server's plugins folder in papermc.json, so /package update keeps it current. Call it after mcpackage_hangar_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+Records a Hangar plugin jar already in the server's plugins folder, so /package update keeps it current. Call it after mcpackage_hangar_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
 {"type": "object", "properties": {"project": {"type": "string", "description": "The Hangar project: author/slug, such as GeyserMC/Geyser."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
 
 mcpackage_spigotmc_discovery
@@ -145,5 +145,11 @@ Downloads one file of a SpigotMC project's newest (or named) version into the se
 mcpackage_spigotmc_record
 mcseere.mcpackage.install
 [mcpackage]
-Records a SpigotMC plugin jar already in the server's plugins folder in spigotmc.json, so /package update keeps it current. Call it after mcpackage_spigotmc_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
+Records a SpigotMC plugin jar already in the server's plugins folder, so /package update keeps it current. Call it after mcpackage_spigotmc_download with the project, version and file name that answer gives. Recording a project again replaces its earlier record.
 {"type": "object", "properties": {"project": {"type": "string", "description": "The SpigotMC project: its numeric resource id."}, "version": {"type": "string", "description": "The version that was installed."}, "file_name": {"type": "string", "description": "The jar's file name in the plugins folder."}}, "required": ["project", "version", "file_name"]}
+
+mcpackage_save_versions
+mcseere.mcpackage.update
+[mcpackage]
+Saves which version of each plugin this server runs now, one text file per plugin, so /package update can compare it with the newest version. Call it when a person names plugin versions, with all of them at once. Use only versions the person named.
+{"type": "object", "properties": {"plugins": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string", "description": "The plugin name."}, "version": {"type": "string", "description": "The version on this server."}, "platform": {"type": "string", "enum": ["github", "gitlab", "modrinth", "hangar", "spigotmc"], "description": "Where it comes from. Leave it out when it is not known."}, "project": {"type": "string", "description": "Its project there, such as owner/repo on GitHub."}}, "required": ["name", "version"]}}}, "required": ["plugins"]}

@@ -1,7 +1,7 @@
 package io.github.mcseere.mcpackage.api.model;
 
 /**
- * A plugin MCPackage installed, as its platform's state file records it.
+ * A plugin MCPackage installed, as the note of this server records it.
  *
  * @param platform    The platform it came from.
  * @param projectId   The project it belongs to.

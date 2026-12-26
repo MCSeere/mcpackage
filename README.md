@@ -34,9 +34,9 @@ The system separates authentication from state management.
 
 *   The settings hold the platform authentication tokens (for example GitHub personal
     access tokens or Modrinth API keys). Tokens are only ever sent to their own platform.
-*   **State files (`*.json`)** only record the plugins MCPackage installed: the project,
-    the version, the jar's file name and the platform it came from — `github.json`,
-    `gitlab.json`, `modrinth.json`, `spigotmc.json` and `papermc.json` (Hangar).
+*   **What a server runs** is in one text file per plugin in `plugins/MCPackage/installed/`. Tell the AI your
+    versions in `/package chat` and it writes them. The database holds only the newest version of each plugin, so
+    one server that updated never hides the old version of another.
 
 ## Ask the AI
 
@@ -49,10 +49,10 @@ may use, so an answer costs few tokens. Operators can change settings this way t
 | Page | Covers |
 |---|---|
 | [Installation](wiki/installation.md) | Requirements, the jar to install, building from source. |
-| [Configuration](wiki/configuration.md) | Every setting and the state files. |
+| [Configuration](wiki/configuration.md) | Every setting and the version files. |
 | [Commands](wiki/commands.md) | `/package` subcommands, permissions and reports. |
 | [Platforms](wiki/platforms.md) | How each platform addresses a project and what it supports. |
-| [AI tools](wiki/ai-tools.md) | The twenty-five MCAgents tools and who may use them. |
+| [AI tools](wiki/ai-tools.md) | The MCAgents tools and who may use them. |
 
 ## Developer API
 

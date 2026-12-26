@@ -9,7 +9,7 @@ folia-supported: true
 
 # MCLibs holds the code MCEngine family plugins share.
 depend: [MCLibs]
-# MCAgents is optional: when present it receives the twenty-five AI tools, so
+# MCAgents is optional: when present it receives the AI tools, so
 # it loads first.
 softdepend: [MCAgents, MCMultiverse, MCRealm]
 
@@ -40,6 +40,7 @@ permissions:
       mcseere.mcpackage.ask: true
       mcseere.mcpackage.chat: true
       mcseere.mcpackage.settings: true
+      mcseere.mcpackage.files: true
   mcseere.mcpackage.command:
     description: Run /mcpackage (alias /package) at all; granted by every node below.
     default: op
@@ -90,4 +91,7 @@ permissions:
       mcseere.mcpackage.command: true
   mcseere.mcpackage.settings:
     description: Let the AI read and change the settings of MCPackage for you.
+    default: op
+  mcseere.mcpackage.files:
+    description: Let the AI read and change text files in the folder of MCPackage for you.
     default: op

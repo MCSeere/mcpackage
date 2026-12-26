@@ -20,8 +20,8 @@ import java.util.Optional;
  * @param dependencies What the installed version depends on.
  * @param missing      Required dependencies not installed on this server.
  * @param note         Why dependencies could not be read; empty when they were.
- * @param installed    What a state file record of the jar holds; null when nothing was installed.
- * @param recorded     True when that record was written to the state file.
+ * @param installed    What a record of the jar holds; null when nothing was installed.
+ * @param recorded     True when that record was written.
  * @param skipped      True when nothing was done because the project is already installed.
  */
 public record InstallReport(PlatformType platform, String projectId, boolean success, String message,
@@ -47,8 +47,8 @@ public record InstallReport(PlatformType platform, String projectId, boolean suc
      * @param dependencies What the installed version depends on.
      * @param missing      Required dependencies not installed on this server.
      * @param note         Why dependencies could not be read; empty when they were.
-     * @param installed    What a state file record of the jar holds; null when nothing was installed.
-     * @param recorded     True when that record was written to the state file.
+     * @param installed    What a record of the jar holds; null when nothing was installed.
+     * @param recorded     True when that record was written.
      */
     public InstallReport(PlatformType platform, String projectId, boolean success, String message,
                          List<PackageDependency> dependencies, List<String> missing, String note,
@@ -57,7 +57,7 @@ public record InstallReport(PlatformType platform, String projectId, boolean suc
     }
 
     /**
-     * Gets what a state file record of the installed jar holds.
+     * Gets what a record of the installed jar holds.
      *
      * @return The record, or empty when nothing was installed.
      */

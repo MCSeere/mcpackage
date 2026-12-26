@@ -1,6 +1,6 @@
 ---
 name: Package Platforms
-description: The five plugin sources MCPackage can search and download from, the provider class for each, and where their settings and state files live.
+description: The five plugin sources MCPackage can search and download from, the provider class for each, and where their settings live.
 tags:
   - agents/domain
   - area/providers
@@ -20,20 +20,20 @@ MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` c
 
 ## Structure
 
-| Platform id | Provider | Default API base URL | State file |
-|---|---|---|---|
-| `github` | `GitHostProvider` | `https://api.github.com` | `github.json` |
-| `gitlab` | `GitHostProvider` | `https://gitlab.com/api/v4` | `gitlab.json` |
-| `modrinth` | `ModrinthProvider` | `https://api.modrinth.com/v2` | `modrinth.json` |
-| `hangar` | `HangarProvider` | `https://hangar.papermc.io/api/v1` | `papermc.json` |
-| `spigotmc` | `SpigotMCProvider` | `https://api.spigotmc.org/simple/0.2/index.php` | `spigotmc.json` |
+| Platform id | Provider | Default API base URL |
+|---|---|---|
+| `github` | `GitHostProvider` | `https://api.github.com` |
+| `gitlab` | `GitHostProvider` | `https://gitlab.com/api/v4` |
+| `modrinth` | `ModrinthProvider` | `https://api.modrinth.com/v2` |
+| `hangar` | `HangarProvider` | `https://hangar.papermc.io/api/v1` |
+| `spigotmc` | `SpigotMCProvider` | `https://api.spigotmc.org/simple/0.2/index.php` |
 
 ## Key Concepts
 
 - `AbstractProvider` owns file choice and writing the jar. `AbstractHttpProvider` adds the settings and requests of a platform read over its own API. `GitHostProvider` serves GitHub and GitLab through the MCLibs `GitHost`.
 - `ProviderRegistry.create` switches over `PlatformType` exhaustively, so a new constant fails the build until it is registered.
 - A provider raises `ProviderException` with a `Reason` on failure; `HttpErrors.explained` converts the failures of the MCLibs clients.
-- Installed package records are kept per platform in the state files above. With `database.type: central` they go to the central server through `CentralPackageStates`; the default is `file`. `PackageStates` blocks, so `InstallService`, `UpdateService`, `UninstallService`, `RecordService` and `ToolAccess` leave the calling thread before anything reads it.
+- What a server runs is in `VersionNotes`, one text file per plugin; the newest versions are in the shared database behind `LatestVersions`: [[0011-version-files-and-newest-versions]]. `PackageStates` blocks, so `InstallService`, `UpdateService`, `UninstallService`, `RecordService`, `NoteService` and `ToolAccess` leave the calling thread before anything reads it.
 - Each platform has a `platforms.{id}` block (`enabled`, `base_url`, `token`) in `settings.yml`.
 
 ## Rules and Invariants

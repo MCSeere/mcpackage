@@ -18,8 +18,8 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Uninstalls one package MCPackage recorded.
  *
- * <p>The record is removed first, so if that fails — the central server is
- * unreachable, say — nothing else changes. Then any update staged for the
+ * <p>The record is removed first, so if that fails, on a full disk
+ * for example, nothing else changes. Then any update staged for the
  * jar is discarded, and a marker of the same name is written to the uninstall
  * folder. The jar itself is not touched here: the server holds every plugin
  * jar open while it runs, so the platform layer deletes each marked jar when
@@ -65,7 +65,7 @@ public final class UninstallService {
 
     /**
      * Uninstalls a package, away from the calling thread, since the records
-     * may be kept on the central server.
+     * are files.
      *
      * @param platform  The platform it was recorded on.
      * @param projectId The project, compared ignoring case.

@@ -31,8 +31,8 @@ updated: 2026-12-26
   Threading differences between servers are behind the MCLibs `PlatformScheduler`.
 * `common` reads JSON with the MCLibs `Json`; Gson is `compileOnly` because every server ships it.
 * MCLibs (`io.github.mcengine:mclibs-*`) is `compileOnly` and `depend` in
-  `plugin.yml`: the server loads it once for every plugin. `common` uses its central
-  client, HTTP, JSON, version comparison and the GitHub and GitLab clients, `tools` its agent contract, `bukkit` its scheduler, `agents` settings and agent
+  `plugin.yml`: the server loads it once for every plugin. `common` uses its
+  HTTP, JSON, version comparison and the GitHub and GitLab clients, `tools` its agent contract, `bukkit` its scheduler, `agents` settings and agent
   lookup. Nothing is shaded: [[0006-shared-code-from-mclibs]].
 * The convention plugin gives `bukkit` the `api` and `common` modules, and bundles every
   module into its server jar.

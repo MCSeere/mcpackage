@@ -1,10 +1,11 @@
 package io.github.mcseere.mcpackage.common.service;
 
+import io.github.mcengine.mclibs.common.disk.PluginFolder;
 import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
-import io.github.mcseere.mcpackage.common.state.PackageStateStore;
+import io.github.mcseere.mcpackage.common.state.VersionNotes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,7 +30,7 @@ class RecordServiceTest {
         Path plugins = Files.createDirectories(this.data.resolve("plugins"));
         Files.createFile(this.data.resolve("outside.jar"));
         Files.createFile(plugins.resolve("Econ.jar"));
-        RecordService records = new RecordService(new PackageStateStore(this.data), plugins);
+        RecordService records = new RecordService(new VersionNotes(new PluginFolder(this.data)), plugins);
 
         for (String name : List.of("../outside.jar", "Missing.jar", "")) {
             CompletionException refused = assertThrows(CompletionException.class,

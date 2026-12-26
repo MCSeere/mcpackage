@@ -4,7 +4,6 @@ import io.github.mcseere.mcpackage.api.ProviderException;
 import io.github.mcseere.mcpackage.api.ProviderException.Reason;
 import io.github.mcseere.mcpackage.api.model.InstalledPackage;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
-import io.github.mcseere.mcpackage.common.state.PackageStateStore;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
 import java.io.UncheckedIOException;
@@ -16,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Reads and writes the records of installed packages off the calling thread,
- * since the records may be on the central server.
+ * since the records are files.
  */
 public final class RecordService {
 
@@ -49,17 +48,14 @@ public final class RecordService {
     }
 
     /**
-     * Reads one platform's records only when that needs no network request.
+     * Gets one platform's records as last read, without waiting.
      *
      * @param platform The platform.
-     * @return The records; empty when they are on the central server or cannot be read.
+     * @return The records; empty when they cannot be read.
      */
     public List<InstalledPackage> local(PlatformType platform) {
-        if (!(this.store instanceof PackageStateStore files)) {
-            return List.of();
-        }
         try {
-            return files.load(platform);
+            return this.store.known().stream().filter(record -> record.platform() == platform).toList();
         } catch (IllegalStateException e) {
             return List.of();
         }

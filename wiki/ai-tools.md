@@ -1,7 +1,7 @@
 # AI tools
 
-When MCAgents is running, MCPackage registers twenty-five tools with it under the
-category `mcpackage`: five operations on each of five platforms. MCPackage uses
+When MCAgents is running, MCPackage registers its tools under the
+category `mcpackage`: five operations on each of five platforms, and one that saves the versions this server runs. MCPackage uses
 MCAgents 9.0.0 or newer through the interface MCLibs defines; without MCAgents nothing is
 registered and the commands keep working.
 
@@ -12,9 +12,10 @@ registered and the commands keep working.
 | `DependencyTool` | `mcpackage_{platform}_dependency` | `mcseere.mcpackage.search` |
 | `DownloadTool` | `mcpackage_{platform}_download` | `mcseere.mcpackage.install` |
 | `RecordTool` | `mcpackage_{platform}_record` | `mcseere.mcpackage.install` |
+| `SaveVersionsTool` | `mcpackage_save_versions` | `mcseere.mcpackage.update` |
 
 `{platform}` is `github`, `gitlab`, `modrinth`, `hangar` or `spigotmc`. The classes live in
-`io.github.mcseere.mcpackage.tools`, one per operation, and are built once per platform. Arguments:
+`io.github.mcseere.mcpackage.tools`, one per operation, and those with `{platform}` are built once per platform. Arguments:
 
 | Operation | Arguments |
 |---|---|
@@ -22,6 +23,7 @@ registered and the commands keep working.
 | Check version, dependency | `project` (required), as [Platforms](platforms.md) describes; `version`, left out for the newest. |
 | Download | As check version, plus `target_file` (required): the exact name of one file the check-version tool listed. |
 | Record | `project`, `version` and `file_name` (all required): the values the download answer gives. |
+| Save versions | `plugins` (required), a list with `name` and `version`, and `platform` and `project` when they are known. |
 
 ## Who may use them
 
@@ -44,12 +46,14 @@ can therefore not install a plugin on its own.
   places it as `/package install` does: into `plugins/`, loaded on the next restart,
   never over an existing file, and never when a jar in `plugins/` already declares the
   same plugin name, whichever platform it came from. A name the version does not list is answered with the
-  files it has. It does **not** write the state file; its answer ends with the values to
+  files it has. It does **not** write a record; its answer ends with the values to
   pass to the record tool.
-* Record writes the jar into the platform's state file so `/package update` keeps it
+* Record writes the file of the plugin in `installed/` so `/package update` keeps it
   current. The jar must already be in `plugins/` and `file_name` must be a plain `.jar`
   name. A project already recorded is replaced, not added again, so recording twice
   never duplicates an entry.
+* Save versions writes the versions a person names, one [file per plugin](configuration.md#which-versions-this-server-runs).
+  It takes the platform and project from the earlier file or from another server when nobody names them, and its answer lists the plugins that still lack them.
 * A failure — a missing project, a rate limit, a disabled platform, a download that is
   not a jar — is answered as `Error: …`, so the AI can tell the player what happened.
 
@@ -71,3 +75,4 @@ restricted.
 | `mcpackage_<platform>_dependency` | `mcseere.mcpackage.search` | `op` |
 | `mcpackage_<platform>_download` | `mcseere.mcpackage.install` | `op` |
 | `mcpackage_<platform>_record` | `mcseere.mcpackage.install` | `op` |
+| `mcpackage_save_versions` | `mcseere.mcpackage.update` | `op` |

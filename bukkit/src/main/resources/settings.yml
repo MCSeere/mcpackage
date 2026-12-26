@@ -11,28 +11,10 @@ search:
   # The most results per platform /package search shows (1 to 25).
   limit: 5
 
-# Where the records of what MCPackage installed are kept.
-#   file     (default) one JSON file per platform in this folder.
-#   central  on the central server in 'central_server' below, under this
-#            server's own id (server-id.txt in this folder, written once).
-database:
-  type: "file"
-
-# Central server (MCEngine/server-axum), used when database.type is
-# "central". Every game server on the network, and every plugin on it, points
-# at the same deployment.
-central_server:
-  # Base URL of the central server (no trailing slash). It must be https, except
-  # for a server on this machine. Without a usable address the records are kept
-  # in files.
-  url: ""
-  # An API key the central server issued (mcc_...), recommended: one for each
-  # game server, with the scope "mcpackage". It signs each request and is never
-  # sent. The master key (MCCENTRAL_SERVER_API_KEY) works too, but opens
-  # everything.
-  token: ""
-  # HTTP request timeout in seconds
-  timeout_seconds: 120
+# The newest version of each plugin that /package update found on any server.
+# MCPackage writes it. What this server runs is not here: it is in one text file
+# per plugin in plugins/MCPackage/installed.
+latest: {}
 
 # -----------------------------------------------------------------------------
 #  AI agent

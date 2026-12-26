@@ -24,6 +24,7 @@ Outcome: one new function in `MCPackageProvider` that other plugins, commands an
    |---|---|
    | asks one platform | `PlatformQueries` |
    | reads or writes install records | `RecordService` |
+   | saves or completes the versions a person names | `NoteService` |
    | searches, installs, uninstalls or updates | `SearchService`, `InstallService`, `UninstallService`, `UpdateService` |
    | needs the live server | a JDK functional interface or a small interface in `common`, given to the provider's constructor by `MCPackageLifecycle`, as `pluginInstalled` is |
    | anything else | a new class there, added to the `PackageServices` record and built in `MCPackageRuntime.create` |

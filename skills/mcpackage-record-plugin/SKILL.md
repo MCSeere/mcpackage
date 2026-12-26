@@ -19,7 +19,7 @@ Not needed after an install that asked MCPackage to record it.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.12.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
