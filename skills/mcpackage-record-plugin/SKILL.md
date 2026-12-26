@@ -3,7 +3,7 @@ name: mcpackage-record-plugin
 description: Lets another plugin record a jar that is already in the plugins folder, so MCPackage updates and uninstalls it. Use it when your plugin put the jar there itself, or installed it without a record.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Record an Installed Jar with MCPackage
@@ -19,7 +19,7 @@ Not needed after an install that asked MCPackage to record it.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

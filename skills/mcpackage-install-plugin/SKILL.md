@@ -3,7 +3,7 @@ name: mcpackage-install-plugin
 description: Lets another plugin download a server plugin into the plugins folder through MCPackage, to load on the next restart. Use it when your plugin installs plugins for an administrator.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-25"
+  updated: "2026-12-26"
 ---
 
 # Install a Plugin with MCPackage
@@ -19,7 +19,7 @@ Not for updating a plugin MCPackage already recorded.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

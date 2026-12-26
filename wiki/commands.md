@@ -1,7 +1,7 @@
 # Commands
 
 `/mcpackage`, alias `/package`. Every subcommand needs its own permission, and every
-permission defaults to `op`. `/package` alone runs `help`.
+permission but those of `ask` and `chat` defaults to `op`. `/package` alone runs `help`.
 
 | Command | Permission | Does |
 |---|---|---|
@@ -10,7 +10,7 @@ permission defaults to `op`. `/package` alone runs `help`.
 | `/package install <platform> <project> [version]` | `mcseere.mcpackage.install` | Installs a plugin into `plugins/`; it loads on the next restart. |
 | `/package uninstall <platform> <project>` | `mcseere.mcpackage.uninstall` | Uninstalls a plugin MCPackage recorded: its record goes now, its jar when the server stops. |
 | `/package update [check]` | `mcseere.mcpackage.update` | Downloads newer versions of every recorded plugin into the update folder, the AI choosing the jar where there are several; `check` only reports them. |
-| `/package reload` | `mcseere.mcpackage.reload` | Rereads `config.yml`. |
+| `/package reload` | `mcseere.mcpackage.reload` | Rereads the settings. |
 | `/package version check` | `mcseere.mcpackage.version` | Checks for a newer version of MCPackage itself, see [Version check](#version-check). |
 
 `mcseere.mcpackage.*` grants all of them. The command itself declares
@@ -34,6 +34,18 @@ same nodes for the calling player.
 each one names a project is in [Platforms](platforms.md). SpigotMC searches by numeric
 author id only, so a search across every platform asks it only when the query is a
 number.
+
+## Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/mcpackage ask <text>` | `mcseere.mcpackage.ask` | Asks the AI one question or gives it one task. |
+| `/mcpackage chat [text]` | `mcseere.mcpackage.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions, but the AI installs or removes plugins only for a player who may do it.
+Changing settings also needs `mcseere.mcpackage.settings`, which operators have.
 
 ## How a run behaves
 

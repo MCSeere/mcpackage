@@ -3,7 +3,7 @@ name: mcpackage-update-plugins
 description: Lets another plugin check every plugin MCPackage recorded for a newer version, or download the updates to apply on the next restart. Use it for a scheduled or button driven update.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Update Plugins with MCPackage
@@ -19,7 +19,7 @@ Not for a plugin MCPackage has no record of.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
