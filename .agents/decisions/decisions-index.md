@@ -18,5 +18,5 @@ updated: 2026-12-26
 - 0008: [[0008-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)
 - 0009: [[0009-runs-by-default|Runs by Default]] (accepted)
 - 0010: [[0010-settings-from-mclibs|Settings From MCLibs]] (accepted)
-- 0011: [[0011-version-files-and-newest-versions|Version Files and Newest Versions]]
-- 0012 accepted: [[0012-tokens-and-files-in-mclibs|Tokens and Files in MCLibs]] (accepted)
+- 0011: [[0011-version-files-and-newest-versions|Version Files and Newest Versions]] (accepted)
+- 0012: [[0012-tokens-and-files-in-mclibs|Tokens and Files in MCLibs]] (accepted)
