@@ -57,7 +57,7 @@ Changing settings also needs `mcseere.mcpackage.settings`, which operators have.
   in its `plugin.yml` or `paper-plugin.yml`, such as `MCAgents.jar` — or, when it declares
   none, as the platform's file name with the version stripped (`Econ-2.0.1.jar` →
   `Econ.jar`). Which version is installed is known only from the
-  [state files](configuration.md#state-files).
+  [file of the plugin](configuration.md#which-versions-this-server-runs).
 * **It never touches a running plugin.** An install that would overwrite a file in
   `plugins/` is refused and the jar is left in `plugins/MCPackage/downloads/`. An update
   is written to `plugins/MCPackage/update/` under the plugin's static name. A record still
@@ -90,7 +90,7 @@ Changing settings also needs `mcseere.mcpackage.settings`, which operators have.
   `plugins/MCPackage/uninstall/`. The server holds every plugin jar open while it runs, so
   the jar is deleted, together with every other jar that declares the same plugin name, by the same passes that apply updates: when the server stops, and
   again when MCPackage loads. The plugin keeps running until then. Tab completion offers
-  the recorded projects when records are kept in files. A plugin installed by hand is not
+  the recorded projects. A plugin installed by hand is not
   MCPackage's to uninstall.
 * **The AI chooses between jars.** When the release has one `.jar`, that is the file.
   When it has several — a Folia, a Paper and a Spigot build, say — the `agents.text` model
@@ -103,9 +103,11 @@ Changing settings also needs `mcseere.mcpackage.settings`, which operators have.
   the jar was replaced by hand — the record is rewritten to the jar's version and the
   report says so, then the check runs from there. A jar with an update already staged is
   left alone. `check` does this too.
+* **An update never trusts another server.** Which version runs here is in a [file of this
+  server](configuration.md#which-versions-this-server-runs). When another server that shares the database updated a
+  plugin, this one still sees its own old version. After an update the file is updated too.
 * **An update checks first and asks the AI once.** Every record is checked against its
-  platform's latest version; only the outdated ones go on, and `check` stops there with
-  no AI call. Of those, the ones whose new version has more than one jar are sent to the
+  platform's latest version; only the outdated ones go on, and `check` stops there. Only a file in your own words is read by the AI before that. Of those, the ones whose new version has more than one jar are sent to the
   model together in a single request, each with the file name it runs as now, and the
   chosen jars are downloaded. Up-to-date plugins are never sent.
 * **It checks dependencies.** An install lists what the new plugin depends on and names

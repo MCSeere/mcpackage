@@ -10,7 +10,9 @@ package io.github.mcseere.mcpackage.common.service;
  * @param uninstall Uninstalls one recorded package.
  * @param update    Updates the recorded packages.
  * @param records   Reads and writes the installed package records.
+ * @param notes     Saves the versions a person names.
  */
 public record PackageServices(PlatformQueries platforms, SearchService search, InstallService install,
-                              UninstallService uninstall, UpdateService update, RecordService records) {
+                              UninstallService uninstall, UpdateService update, RecordService records,
+                              NoteService notes) {
 }

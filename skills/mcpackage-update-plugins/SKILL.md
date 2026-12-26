@@ -19,7 +19,7 @@ Not for a plugin MCPackage has no record of.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
+- The server runs MCPackage 0.21.0 or newer with MCLibs 0.12.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -102,9 +102,9 @@ public final class PluginUpdates {
    Updates load on the next restart. A check with `false` downloads nothing, but it corrects a record whose jar was
    replaced by hand. Do not start a second run before the first one completed.
 
-3. `io.github.mcseere.mcpackage.common.service.UpdateReport(boolean applied, List<Entry> entries, String error)`, with
+3. `io.github.mcseere.mcpackage.common.service.UpdateReport(boolean applied, List<Entry> entries, List<String> unclear, String error)`, with
    `long count(Status status)`, `String summary()` and `List<String> lines()`. The future completes normally. A run that
-   could not start has a non empty `error()`.
+   could not start has a non empty `error()`. `unclear()` names the plugins whose version or project is not known.
 
 - `UpdateReport.Entry(InstalledPackage installed, String latest, UpdateReport.Status status, String message)`
 - `UpdateReport.Status`: `UP_TO_DATE`, `AVAILABLE`, `UPDATED`, `SKIPPED`, `FAILED`

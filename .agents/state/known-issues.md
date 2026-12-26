@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the mcpackage repository.
 tags:
   - agents/state
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Known Issues
@@ -19,4 +19,10 @@ updated: 2026-12-25
 
 - **Where:** `VersionNumbers`, `RecordSync` in `common`
 - **Symptom:** When the release tag is `build-55` and the jar declares `2.0`, the record is rewritten to `2.0` and every update run offers `build-55` again.
-- **Workaround:** None. A fix needs the version of the jar in the record, and the central server has no field for it.
+- **Workaround:** None. A fix needs the version of the jar in the note (`PluginNote`).
+
+## The routes of the central server for package records are unused ^central-routes-unused
+
+- **Where:** `/api/mcpackage` in `MCEngine/server-axum`
+- **Symptom:** Since 0.21.0 no version of MCPackage calls them.
+- **Workaround:** None needed. They can go with the next release of the server.

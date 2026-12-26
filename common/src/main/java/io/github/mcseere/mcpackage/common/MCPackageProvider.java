@@ -5,6 +5,7 @@ import io.github.mcseere.mcpackage.api.model.PackageDependency;
 import io.github.mcseere.mcpackage.api.model.PackageInfo;
 import io.github.mcseere.mcpackage.api.model.PackageVersion;
 import io.github.mcseere.mcpackage.api.model.PlatformType;
+import io.github.mcseere.mcpackage.api.model.PluginNote;
 import io.github.mcseere.mcpackage.common.service.InstallReport;
 import io.github.mcseere.mcpackage.common.service.PackageServices;
 import io.github.mcseere.mcpackage.common.service.SearchReport;
@@ -192,11 +193,11 @@ public final class MCPackageProvider {
     }
 
     /**
-     * Gets one platform's records without waiting, for uses such as tab completion. It may read a
-     * small file, never the network.
+     * Gets one platform's records without waiting, for uses such as tab completion. It may read
+     * small files, never the network.
      *
      * @param platform The platform.
-     * @return The records; empty when they are kept on the central server or cannot be read.
+     * @return The records; empty when they cannot be read.
      */
     public List<InstalledPackage> localPackages(PlatformType platform) {
         return this.services.get().records().local(platform);
@@ -212,5 +213,17 @@ public final class MCPackageProvider {
      */
     public CompletableFuture<Void> recordPackage(InstalledPackage record) {
         return this.services.get().records().record(record);
+    }
+
+    /**
+     * Saves which version of each plugin this server runs, one text file per plugin. What a note leaves out, such as
+     * the project, is taken from the earlier note or from what another server found. Checks no permission.
+     *
+     * @param plugins The plugins, each with a name and a version; see {@link PluginNote#of}.
+     * @return A future with the notes as saved. One that is not {@link PluginNote#isComplete()} is not updated yet. It
+     *         fails with a {@code ProviderException} when a name or a version is missing.
+     */
+    public CompletableFuture<List<PluginNote>> saveVersions(List<PluginNote> plugins) {
+        return this.services.get().notes().save(plugins);
     }
 }

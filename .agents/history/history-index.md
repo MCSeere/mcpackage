@@ -10,6 +10,7 @@ updated: 2026-12-26
 
 ## 2026
 
+- 2026-12-26: [[2026-12-26-version-files|Version Files]]
 - 2026-12-26: [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]
 - 2026-12-25: [[2026-12-25-security-audit|Security Audit]]
 - 2026-12-24: [[2026-12-24-server-type-from-mclibs|Server Type From MCLibs]]

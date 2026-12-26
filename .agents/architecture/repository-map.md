@@ -25,7 +25,7 @@ All Java code lives under `io.github.mcseere.mcpackage.{module}`.
 | Module | Holds | Published |
 |---|---|---|
 | `api` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. | Yes, `mcpackage-api` |
-| `common` | `MCPackageProvider` in the root package (the one API file), platform providers, descriptors, package services, AI file choice, state stores (file and central). | Yes, `mcpackage-common` |
+| `common` | `MCPackageProvider` in the root package (the one API file), platform providers, descriptors, package services, AI file choice, version files, newest versions. | Yes, `mcpackage-common` |
 | `tools` | The AI tools, one class per operation built once per platform by `PackageTools`. | No, bundled only |
 | `bukkit` | `MCPackageLifecycle`, commands, config, reports, the tools' server side, update swap. Holds `plugin.yml` and `settings.yml`, and builds the server jar. | Yes, `mcpackage-bukkit` |
 

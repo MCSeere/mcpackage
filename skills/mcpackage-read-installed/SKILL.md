@@ -18,7 +18,7 @@ This skill reads the install records. It does not list plugins that were put the
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.12.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -114,9 +114,8 @@ public final class InstalledPlugins {
 - `CompletableFuture<List<InstalledPackage>> installedPackages()`: every record.
 - `CompletableFuture<Optional<InstalledPackage>> installedPackage(PlatformType platform, String projectId)`: the id is
   compared ignoring case.
-- `List<InstalledPackage> localPackages(PlatformType platform)`: answers at once. It may read a small file and never
-  uses the network. It is empty when the server keeps records on a central server or they cannot be read, so empty
-  does not mean nothing is installed.
+- `List<InstalledPackage> localPackages(PlatformType platform)`: answers at once. It may read small files and never
+  uses the network. It is empty when the records cannot be read, so empty does not mean nothing is installed.
 
    The two futures fail with `IllegalStateException`, wrapped in a `CompletionException`, when the records cannot be
    read. No argument may be `null`.

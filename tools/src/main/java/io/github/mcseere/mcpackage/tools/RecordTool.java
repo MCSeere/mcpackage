@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Record: writes an installed jar into one platform's state file, so
+ * Record: writes an installed jar into the notes of this server, so
  * {@code /package update} keeps it current. It changes the server's records,
  * so it needs {@value Permissions#INSTALL}.
  *
@@ -29,7 +29,7 @@ final class RecordTool extends PlatformTool {
      *
      * @param packages    MCPackage's API.
      * @param port        The server side the tool writes through.
-     * @param platform    The platform whose state file is written.
+     * @param platform    The platform.
      * @param projectHint How the platform addresses a project.
      */
     RecordTool(MCPackageProvider packages, PackageToolPort port, PlatformType platform, String projectHint) {
@@ -53,8 +53,7 @@ final class RecordTool extends PlatformTool {
 
     @Override
     public String getDescription() {
-        return "Records a " + platform().displayName() + " plugin jar already in the server's plugins folder in "
-                + platform().stateFile() + ", so /package update keeps it current. Call it after mcpackage_"
+        return "Records a " + platform().displayName() + " plugin jar already in the server's plugins folder, so /package update keeps it current. Call it after mcpackage_"
                 + platform().id() + "_download with the project, version and file name that answer gives. Recording a "
                 + "project again replaces its earlier record.";
     }
@@ -81,7 +80,7 @@ final class RecordTool extends PlatformTool {
         InstalledPackage record = new InstalledPackage(platform(), project, version, version, fileName,
                 Instant.now().toString());
         return packages().recordPackage(record).thenApply(done -> platform().displayName() + " " + project
-                + ": recorded " + version + " as " + fileName + " in " + platform().stateFile()
+                + ": recorded " + version + " as " + fileName
                 + "; /package update now keeps it current.");
     }
 }

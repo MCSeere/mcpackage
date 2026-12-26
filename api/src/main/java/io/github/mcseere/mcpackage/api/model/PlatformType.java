@@ -7,21 +7,20 @@ import java.util.Optional;
  * The package platforms MCPackage can install from.
  *
  * <p>Each carries the id used in commands, configuration and tool names, the
- * name shown to people, the API base URL it defaults to, and the state file its
- * installed packages are recorded in.</p>
+ * name shown to people and the API base URL it defaults to.</p>
  */
 public enum PlatformType {
 
     /** GitHub releases. */
-    GITHUB("github", "GitHub", "https://api.github.com", "github.json"),
+    GITHUB("github", "GitHub", "https://api.github.com"),
     /** GitLab releases. */
-    GITLAB("gitlab", "GitLab", "https://gitlab.com/api/v4", "gitlab.json"),
+    GITLAB("gitlab", "GitLab", "https://gitlab.com/api/v4"),
     /** Modrinth projects. */
-    MODRINTH("modrinth", "Modrinth", "https://api.modrinth.com/v2", "modrinth.json"),
+    MODRINTH("modrinth", "Modrinth", "https://api.modrinth.com/v2"),
     /** Hangar, PaperMC's plugin repository. */
-    HANGAR("hangar", "Hangar", "https://hangar.papermc.io/api/v1", "papermc.json"),
+    HANGAR("hangar", "Hangar", "https://hangar.papermc.io/api/v1"),
     /** SpigotMC resources. */
-    SPIGOTMC("spigotmc", "SpigotMC", "https://api.spigotmc.org/simple/0.2/index.php", "spigotmc.json");
+    SPIGOTMC("spigotmc", "SpigotMC", "https://api.spigotmc.org/simple/0.2/index.php");
 
     /**
      * The lowercase id used in commands, configuration and tool names.
@@ -39,23 +38,16 @@ public enum PlatformType {
     private final String defaultBaseUrl;
 
     /**
-     * The state file this platform's installed packages are recorded in.
-     */
-    private final String stateFile;
-
-    /**
      * Builds a platform constant.
      *
      * @param id             The lowercase id.
      * @param displayName    The name shown to people.
      * @param defaultBaseUrl The default API base URL.
-     * @param stateFile      The state file name.
      */
-    PlatformType(String id, String displayName, String defaultBaseUrl, String stateFile) {
+    PlatformType(String id, String displayName, String defaultBaseUrl) {
         this.id = id;
         this.displayName = displayName;
         this.defaultBaseUrl = defaultBaseUrl;
-        this.stateFile = stateFile;
     }
 
     /**
@@ -86,18 +78,9 @@ public enum PlatformType {
     }
 
     /**
-     * Gets the state file this platform's installed packages are recorded in.
-     *
-     * @return The file name, such as {@code modrinth.json}.
-     */
-    public String stateFile() {
-        return this.stateFile;
-    }
-
-    /**
      * Finds a platform by its id or display name, ignoring case.
      *
-     * <p>{@code papermc} is accepted for {@link #HANGAR}, matching its state file.</p>
+     * <p>{@code papermc} is accepted for {@link #HANGAR}.</p>
      *
      * @param value The id or name; may be null.
      * @return The platform, or empty when nothing matches.

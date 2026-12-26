@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
  * project's version from one platform into the plugins folder.
  * It changes the server, so it needs {@value Permissions#INSTALL}.
  *
- * <p>It does not write the state file: the answer names the values to pass to
+ * <p>It does not write the record: the answer names the values to pass to
  * the platform's record tool ({@link RecordTool}), which does, so the
  * two tools never record one install twice.</p>
  *

@@ -25,7 +25,7 @@ updated: 2026-12-24
 | Path | Purpose |
 |------|---------|
 | `api/` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. Published. |
-| `common/` | `MCPackageProvider` (the one API file), platform providers, descriptors, services, state stores. Published. |
+| `common/` | `MCPackageProvider` (the one API file), platform providers, descriptors, services, version files. Published. |
 | `tools/` | AI tools, one class per operation. Bundled, not published. |
 | `bukkit/` | All server code: `MCPackageLifecycle`, commands, config, reports, update swap. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
@@ -37,12 +37,13 @@ updated: 2026-12-24
 - `MCPackageProvider` in `common` is the whole API: each function guards at most once and delegates. Commands and AI tools call it. It checks no permission. See [Decision 0007](.agents/decisions/0007-one-api-file.md).
 - `MCPackagePlugin` holds only what the server calls and hands it to `MCPackageLifecycle`. Put API in `MCPackageProvider`, never in the plugin class.
 - `api`, `common` and `tools` stay pure Java; shared code comes from MCLibs, never shaded. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- What a server runs is in its own files, the newest versions in the shared database: [Decision 0011](.agents/decisions/0011-version-files-and-newest-versions.md).
 - Every command and tool has its own permission node. See [Permission Nodes](.agents/permissions/permission-nodes.md).
 - Never change `project-version` without the owner's approval. See [Gradle Build Rules](.agents/build/gradle-build-rules.md).
 
 ## External Integrations
 
-- MCLibs, hard dependency (0.9.0 or newer): the agent contract, the scheduler, the server type, the central client, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- MCLibs, hard dependency (0.12.0 or newer): the agent contract, the scheduler, the server type, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Plugin sources GitHub, GitLab, Modrinth, Hangar and SpigotMC over HTTP: [Package Platforms](.agents/providers/package-platforms.md).
 
 ## Documentation
@@ -75,6 +76,7 @@ For using MCPackage from another plugin (published, public contract only):
 - [mcpackage-record-plugin](skills/mcpackage-record-plugin/SKILL.md): record a jar already in the folder
 - [mcpackage-uninstall-plugin](skills/mcpackage-uninstall-plugin/SKILL.md): remove a recorded plugin
 - [mcpackage-update-plugins](skills/mcpackage-update-plugins/SKILL.md): check or stage updates
+- [mcpackage-save-versions](skills/mcpackage-save-versions/SKILL.md): tell MCPackage which versions run
 - [mcpackage-read-installed](skills/mcpackage-read-installed/SKILL.md): read the install records
 
 ## State and History

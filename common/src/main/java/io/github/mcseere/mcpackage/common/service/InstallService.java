@@ -55,7 +55,7 @@ public final class InstallService {
     private final ProviderRegistry registry;
 
     /**
-     * The state files.
+     * The notes of this server.
      */
     private final PackageStates store;
 
@@ -88,7 +88,7 @@ public final class InstallService {
      * Builds the service.
      *
      * @param registry           The providers in use.
-     * @param store              The state files.
+     * @param store              The notes of this server.
      * @param pluginsDirectory   The server's plugins folder.
      * @param stagingDirectory   Where downloads wait before they are moved into place.
      * @param uninstallDirectory Where markers of jars to delete wait for the server to stop.
@@ -107,8 +107,8 @@ public final class InstallService {
     }
 
     /**
-     * Installs a package, away from the calling thread, since the records may
-     * be kept on the central server.
+     * Installs a package, away from the calling thread, since the records
+     * are files.
      *
      * <p>An agent names the file it chose in {@code targetFile}, and exactly
      * that file is fetched. A caller with no agent of its own, such as
@@ -119,7 +119,7 @@ public final class InstallService {
      * @param projectId       The project.
      * @param version         The version or tag; null or blank for the newest.
      * @param targetFile      The version's file to fetch; null or blank to choose its jar.
-     * @param record          True to write the state file record too; false to leave it to the caller.
+     * @param record          True to write the record too; false to leave it to the caller.
      * @param pluginInstalled Tells whether a plugin of a given name is on this server.
      * @return A future completing with the report; it never fails.
      */
@@ -162,7 +162,7 @@ public final class InstallService {
      * @param provider        The provider it came from.
      * @param download        The staged download.
      * @param choice          How the file was chosen; empty when the caller named it.
-     * @param record          True to write the state file record.
+     * @param record          True to write the record.
      * @param pluginInstalled Tells whether a plugin of a given name is on this server.
      * @return A future completing with the report.
      */

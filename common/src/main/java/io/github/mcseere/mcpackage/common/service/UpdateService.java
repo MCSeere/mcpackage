@@ -6,6 +6,7 @@ import io.github.mcseere.mcpackage.common.ai.FileSelector;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Entry;
 import io.github.mcseere.mcpackage.common.service.UpdateReport.Status;
+import io.github.mcseere.mcpackage.common.state.LatestVersions;
 import io.github.mcseere.mcpackage.common.state.PackageStates;
 
 import java.nio.file.Files;
@@ -75,6 +76,16 @@ public final class UpdateService {
     private final UpdateApplier applier;
 
     /**
+     * Completes the notes before the check.
+     */
+    private final NoteService notes;
+
+    /**
+     * Compares with the database, and saves what a platform names as newest.
+     */
+    private final NewestVersions newest;
+
+    /**
      * Builds the service.
      *
      * @param registry         The providers in use.
@@ -83,37 +94,43 @@ public final class UpdateService {
      * @param updateDirectory  The update folder.
      * @param clock            The clock update times are read from.
      * @param selector         Asks the AI which of a new version's jars to download.
+     * @param notes            Completes the notes a person or an agent wrote.
+     * @param latest           The newest versions all servers share.
      */
     public UpdateService(ProviderRegistry registry, PackageStates store, Path pluginsDirectory, Path updateDirectory,
-                         Clock clock, FileSelector selector) {
+                         Clock clock, FileSelector selector, NoteService notes, LatestVersions latest) {
         this.registry = registry;
         this.store = store;
         this.pluginsDirectory = pluginsDirectory;
         this.updateDirectory = updateDirectory;
+        this.notes = notes;
+        this.newest = new NewestVersions(latest, pluginsDirectory);
         this.sync = new RecordSync(store, pluginsDirectory, updateDirectory);
         this.applier = new UpdateApplier(store, pluginsDirectory, updateDirectory, clock, selector);
     }
 
     /**
-     * Checks every recorded package, away from the calling thread, since the
-     * records may be kept on the central server.
+     * Checks every plugin with a note, away from the calling thread. Notes in free words are read by the
+     * agent first.
      *
      * @param apply True to download newer versions, false to only report them.
      * @return A future completing with the report; it never fails.
      */
     public CompletableFuture<UpdateReport> update(boolean apply) {
-        return CompletableFuture.supplyAsync(() -> start(apply))
+        return CompletableFuture.supplyAsync(this.notes::complete)
                 .thenCompose(Function.identity())
-                .exceptionally(failure -> new UpdateReport(apply, List.of(), Failures.message(failure)));
+                .thenComposeAsync(unclear -> start(apply, unclear))
+                .exceptionally(failure -> new UpdateReport(apply, List.of(), List.of(), Failures.message(failure)));
     }
 
     /**
      * Checks every recorded package, reading the records on the calling thread.
      *
-     * @param apply True to download newer versions, false to only report them.
+     * @param apply   True to download newer versions, false to only report them.
+     * @param unclear What the notes that cannot be used are missing.
      * @return A future completing with the report.
      */
-    private CompletableFuture<UpdateReport> start(boolean apply) {
+    private CompletableFuture<UpdateReport> start(boolean apply, List<String> unclear) {
         List<InstalledPackage> records = this.store.all();
         // Before any check: a jar replaced by hand brings its record up to date first.
         List<InstalledPackage> synced = new ArrayList<>(records.size());
@@ -134,15 +151,15 @@ public final class UpdateService {
             chain = chain.thenCompose(ignored -> isHere(record) ? UpdateCheck.of(record, this.registry)
                     : CompletableFuture.completedFuture(UpdateCheck.missing(record))).thenAccept(checks::add);
         }
-        return chain.thenCompose(done -> apply ? this.applier.apply(checks) : CompletableFuture.completedFuture(checks.stream()
+        return chain.thenAccept(done -> checks.replaceAll(this.newest.compare())).thenCompose(done -> apply ? this.applier.apply(checks) : CompletableFuture.completedFuture(checks.stream()
                         .map(c -> c.outdated() ? new Entry(c.record(), c.latest().version(), Status.AVAILABLE, "") : c.entry())
                         .toList()))
-                .thenApply(entries -> new UpdateReport(apply, withNotes(entries, notes), ""));
+                .thenApply(entries -> new UpdateReport(apply, withNotes(entries, notes), unclear, ""));
     }
 
     /**
      * Tells whether the recorded jar is on this server. A record alone, such as
-     * one another server wrote to the central server, never brings a jar here.
+     * one a person wrote by hand, never brings a jar here.
      *
      * @param record The record.
      * @return True when the jar is in the plugins folder or staged in the update folder.

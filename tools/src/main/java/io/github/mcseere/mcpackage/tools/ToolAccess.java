@@ -42,7 +42,7 @@ final class ToolAccess {
         } catch (RuntimeException e) {
             allowed = CompletableFuture.failedFuture(e);
         }
-        // A body may read the records from the central server, so it never runs on the player's thread.
+        // A body may read files, so it never runs on the player's thread.
         return allowed.thenComposeAsync(ok -> {
             if (!Boolean.TRUE.equals(ok)) {
                 return CompletableFuture.completedFuture(denied(permission));

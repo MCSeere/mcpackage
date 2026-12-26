@@ -55,6 +55,16 @@ record UpdateCheck(InstalledPackage record, IPlatformProvider provider, PackageV
     }
 
     /**
+     * Adds to a failed check what another server found.
+     *
+     * @param known The newest version in the database.
+     * @return The failed check.
+     */
+    UpdateCheck failedBehind(String known) {
+        return done(new Entry(this.record, known, Status.FAILED, this.entry.message() + "; another server found " + known));
+    }
+
+    /**
      * Builds a finished check.
      *
      * @param entry The entry.

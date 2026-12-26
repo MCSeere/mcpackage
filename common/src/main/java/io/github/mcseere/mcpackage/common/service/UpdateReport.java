@@ -11,9 +11,10 @@ import java.util.List;
  *
  * @param applied True when newer versions were downloaded, false for a check only.
  * @param entries One entry per recorded package.
+ * @param unclear What is missing in each note that cannot be updated yet.
  * @param error   Why the run could not start; empty when it ran.
  */
-public record UpdateReport(boolean applied, List<Entry> entries, String error) implements RunReport {
+public record UpdateReport(boolean applied, List<Entry> entries, List<String> unclear, String error) implements RunReport {
 
     /**
      * What happened to one package.
@@ -55,6 +56,7 @@ public record UpdateReport(boolean applied, List<Entry> entries, String error) i
      */
     public UpdateReport {
         entries = List.copyOf(entries);
+        unclear = List.copyOf(unclear);
         error = (error == null) ? "" : error;
     }
 
@@ -73,12 +75,14 @@ public record UpdateReport(boolean applied, List<Entry> entries, String error) i
         if (!this.error.isEmpty()) {
             return "The update did not run: " + this.error;
         }
-        if (this.entries.isEmpty()) {
-            return "No packages are recorded yet; install one with /package install or an AI download tool.";
+        if (this.entries.isEmpty() && this.unclear.isEmpty()) {
+            return "No plugin versions are known yet. Name them in /package chat, such as \"MCEconomy 3.6.0\", or install a"
+                    + " plugin with /package install.";
         }
         return "Checked " + this.entries.size() + " package(s): " + count(Status.UPDATED) + " updated, "
                 + count(Status.AVAILABLE) + " available, " + count(Status.UP_TO_DATE) + " up to date, "
                 + count(Status.FAILED) + " failed, " + count(Status.SKIPPED) + " skipped."
+                + (this.unclear.isEmpty() ? "" : " " + this.unclear.size() + " more need(s) your help: tell the agent in /package chat.")
                 + (count(Status.UPDATED) > 0 ? " Restart the server to apply the updates." : "");
     }
 
@@ -98,6 +102,7 @@ public record UpdateReport(boolean applied, List<Entry> entries, String error) i
             }
             lines.add(line.toString());
         }
+        this.unclear.forEach(line -> lines.add("Not checked: " + line));
         return List.copyOf(lines);
     }
 
