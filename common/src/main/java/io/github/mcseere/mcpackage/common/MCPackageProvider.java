@@ -52,7 +52,7 @@ public final class MCPackageProvider {
     }
 
     /**
-     * Gets the platforms switched on in {@code config.yml}. Reads memory.
+     * Gets the platforms switched on in the settings. Reads memory.
      *
      * @return The platforms; cannot be changed.
      */

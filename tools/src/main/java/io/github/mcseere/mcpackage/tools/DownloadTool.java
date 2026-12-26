@@ -78,7 +78,7 @@ final class DownloadTool extends PlatformTool {
         // Fails fast with a readable answer when the platform is disabled.
         if (!packages().platforms().contains(platform())) {
             throw new ProviderException(Reason.UNSUPPORTED, platform().displayName()
-                    + " is disabled in MCPackage's config.yml.");
+                    + " is disabled in the settings of MCPackage.");
         }
         // The agent records the install itself with the record tool.
         return packages().install(platform(), project, version, targetFile, false).thenApply(this::format);

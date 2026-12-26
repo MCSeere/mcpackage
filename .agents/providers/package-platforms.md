@@ -10,8 +10,8 @@ related:
 source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/model/PlatformType.java
   - common/src/main/java/io/github/mcseere/mcpackage/common/provider/
-  - bukkit/src/main/resources/config.yml
-updated: 2026-12-25
+  - bukkit/src/main/resources/settings.yml
+updated: 2026-12-26
 ---
 
 # Package Platforms
@@ -34,7 +34,7 @@ MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` c
 - `ProviderRegistry.create` switches over `PlatformType` exhaustively, so a new constant fails the build until it is registered.
 - A provider raises `ProviderException` with a `Reason` on failure; `HttpErrors.explained` converts the failures of the MCLibs clients.
 - Installed package records are kept per platform in the state files above. With `database.type: central` they go to the central server through `CentralPackageStates`; the default is `file`. `PackageStates` blocks, so `InstallService`, `UpdateService`, `UninstallService`, `RecordService` and `ToolAccess` leave the calling thread before anything reads it.
-- Each platform has a `platforms.{id}` block (`enabled`, `base_url`, `token`) in `config.yml`.
+- Each platform has a `platforms.{id}` block (`enabled`, `base_url`, `token`) in `settings.yml`.
 
 ## Rules and Invariants
 

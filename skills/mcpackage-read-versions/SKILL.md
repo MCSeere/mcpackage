@@ -3,7 +3,7 @@ name: mcpackage-read-versions
 description: Lets another plugin read the newest or a named version of a plugin project, its files and its dependencies through MCPackage. Use it before installing, or to tell whether a newer version exists.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-25"
+  updated: "2026-12-26"
 ---
 
 # Read Versions and Dependencies with MCPackage
@@ -17,7 +17,7 @@ This skill reads what a project on GitHub, GitLab, Modrinth, Hangar or SpigotMC 
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

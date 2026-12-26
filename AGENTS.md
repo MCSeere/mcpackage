@@ -27,7 +27,7 @@ updated: 2026-12-24
 | `api/` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. Published. |
 | `common/` | `MCPackageProvider` (the one API file), platform providers, descriptors, services, state stores. Published. |
 | `tools/` | AI tools, one class per operation. Bundled, not published. |
-| `bukkit/` | All server code: `MCPackageLifecycle`, commands, config, reports, update swap. Published. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | All server code: `MCPackageLifecycle`, commands, config, reports, update swap. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Skills for developers of other plugins, published on the website. |
 | `wiki/` | Human documentation and release logs. |
@@ -42,7 +42,7 @@ updated: 2026-12-24
 
 ## External Integrations
 
-- MCLibs, hard dependency (0.8.0 or newer): the agent contract, the scheduler, the server type, the central client, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- MCLibs, hard dependency (0.9.0 or newer): the agent contract, the scheduler, the server type, the central client, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Plugin sources GitHub, GitLab, Modrinth, Hangar and SpigotMC over HTTP: [Package Platforms](.agents/providers/package-platforms.md).
 
 ## Documentation
@@ -61,7 +61,7 @@ For changing this repository:
 - [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new function of `MCPackageProvider`
 - [Build and Test MCPackage](.agents/skills/build-and-test/SKILL.md): build, test, jar
 - [Add a Subcommand](.agents/skills/add-subcommand/SKILL.md): new `/mcpackage` subcommand
-- [Add a Config Key](.agents/skills/add-config-key/SKILL.md): new `config.yml` setting
+- [Add a Config Key](.agents/skills/add-config-key/SKILL.md): new `settings.yml` setting
 - [Add a Package Platform](.agents/skills/add-package-platform/SKILL.md): new plugin source
 - [Add a Tool Operation](.agents/skills/add-tool-operation/SKILL.md): new AI tool kind
 - [Publish a Release](.agents/skills/publish-release/SKILL.md): release branch and publishing

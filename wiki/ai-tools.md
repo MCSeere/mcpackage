@@ -2,7 +2,7 @@
 
 When MCAgents is running, MCPackage registers twenty-five tools with it under the
 category `mcpackage`: five operations on each of five platforms. MCPackage uses
-MCAgents 7.0.0 or newer through the interface MCLibs defines; without MCAgents nothing is
+MCAgents 9.0.0 or newer through the interface MCLibs defines; without MCAgents nothing is
 registered and the commands keep working.
 
 | Class | Tool name | Permission |

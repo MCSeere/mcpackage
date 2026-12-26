@@ -12,7 +12,7 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Module Boundaries
@@ -39,5 +39,5 @@ updated: 2026-12-24
 * `tools` is never published. Publishing `tools` would leak an
   unresolvable coordinate into the `bukkit` POM, which is why `bukkit` takes it
   `compileOnly`.
-* `bukkit` also holds `plugin.yml` and `config.yml`. No module names a Folia or Paper type:
+* `bukkit` also holds `plugin.yml` and `settings.yml`. No module names a Folia or Paper type:
   the AI is told the server by `ServerType` of MCLibs.

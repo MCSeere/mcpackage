@@ -6,7 +6,7 @@ import java.util.Locale;
  * The OpenRouter-compatible endpoint, model and key one AI request uses.
  *
  * <p>The platform layer resolves these from the {@code agents} block of
- * {@code config.yml} ({@code agents.text} and {@code agents.token}, where
+ * the settings ({@code agents.text} and {@code agents.token}, where
  * {@code global} means the values MCAgents is configured with) and from
  * MCAgents' {@code openrouter.url}.</p>
  *

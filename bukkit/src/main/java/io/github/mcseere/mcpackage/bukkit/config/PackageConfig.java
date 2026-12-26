@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * The settings read from {@code config.yml}, once per enable or reload.
+ * The values of the settings, once per enable or reload.
  *
  * <p>This is the central place platform tokens are read from: each platform's
  * {@code token} is handed to its provider only, and never logged or shown.</p>
@@ -38,7 +38,7 @@ public record PackageConfig(Map<PlatformType, ProviderSettings> providers, Durat
     /**
      * Reads the settings, falling back to safe defaults for anything missing.
      *
-     * @param config The loaded {@code config.yml}.
+     * @param config The settings.
      * @param logger Where a platform with an unsafe address is reported.
      * @return The settings.
      */

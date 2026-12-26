@@ -46,7 +46,7 @@ class RecordServiceTest {
         PlatformQueries queries = new PlatformQueries(new ProviderRegistry(new EnumMap<>(PlatformType.class)));
         CompletionException off = assertThrows(CompletionException.class,
                 () -> queries.latestVersion(PlatformType.GITHUB, "a/b").join());
-        assertEquals("GitHub is disabled in MCPackage's config.yml.", off.getCause().getMessage());
+        assertEquals("GitHub is disabled in the settings of MCPackage.", off.getCause().getMessage());
     }
 
     private static InstalledPackage record(String fileName) {

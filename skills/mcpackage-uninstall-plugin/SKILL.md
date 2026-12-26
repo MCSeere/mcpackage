@@ -3,7 +3,7 @@ name: mcpackage-uninstall-plugin
 description: Lets another plugin uninstall a server plugin that MCPackage recorded, so it is gone from the next start. Use it when your plugin removes plugins for an administrator.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Uninstall a Plugin with MCPackage
@@ -19,7 +19,7 @@ Only recorded plugins can be uninstalled this way.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

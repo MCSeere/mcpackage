@@ -64,7 +64,7 @@ public final class HttpErrors {
         }
         if (status == 401 || status == 403) {
             return new ProviderException(Reason.UNAUTHORIZED, platform + " refused access to " + what
-                    + " (HTTP " + status + "). Check the token in config.yml.");
+                    + " (HTTP " + status + "). Check the token in the settings.");
         }
         if (status == 404) {
             return new ProviderException(Reason.NOT_FOUND, platform + " has no " + what + ".");

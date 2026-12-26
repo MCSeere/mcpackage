@@ -61,6 +61,6 @@ public final class PlatformQueries {
                                          Function<IPlatformProvider, CompletableFuture<T>> question) {
         return this.registry.get(platform).map(question).orElseGet(() -> CompletableFuture.failedFuture(
                 new ProviderException(Reason.UNSUPPORTED,
-                        platform.displayName() + " is disabled in MCPackage's config.yml.")));
+                        platform.displayName() + " is disabled in the settings of MCPackage.")));
     }
 }

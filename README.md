@@ -32,18 +32,24 @@ resolves their dependencies and downloads them from GitHub, GitLab, Modrinth, Ha
 
 The system separates authentication from state management.
 
-*   `config.yml` stores the platform authentication tokens (for example GitHub personal
+*   The settings hold the platform authentication tokens (for example GitHub personal
     access tokens or Modrinth API keys). Tokens are only ever sent to their own platform.
 *   **State files (`*.json`)** only record the plugins MCPackage installed: the project,
     the version, the jar's file name and the platform it came from — `github.json`,
     `gitlab.json`, `modrinth.json`, `spigotmc.json` and `papermc.json` (Hangar).
+
+## Ask the AI
+
+`/mcpackage ask <text>` asks the AI one question, and `/mcpackage chat` starts a conversation. The AI gets only the tools of MCPackage that you
+may use, so an answer costs few tokens. Operators can change settings this way too. It needs MCAgents and MCAgentsChat. See
+[Ask the AI](wiki/commands.md#ask-the-ai) and [the settings](wiki/configuration.md).
 
 ## Documentation
 
 | Page | Covers |
 |---|---|
 | [Installation](wiki/installation.md) | Requirements, the jar to install, building from source. |
-| [Configuration](wiki/configuration.md) | Every `config.yml` key and the state files. |
+| [Configuration](wiki/configuration.md) | Every setting and the state files. |
 | [Commands](wiki/commands.md) | `/package` subcommands, permissions and reports. |
 | [Platforms](wiki/platforms.md) | How each platform addresses a project and what it supports. |
 | [AI tools](wiki/ai-tools.md) | The twenty-five MCAgents tools and who may use them. |

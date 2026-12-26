@@ -3,7 +3,7 @@ name: mcpackage-read-installed
 description: Lets another plugin read which plugins MCPackage installed, with platform, version and jar name. Use it to show the installed packages or to check one project.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Read the Installed Packages of MCPackage
@@ -18,7 +18,7 @@ This skill reads the install records. It does not list plugins that were put the
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

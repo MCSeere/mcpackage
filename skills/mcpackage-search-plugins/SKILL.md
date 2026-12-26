@@ -3,7 +3,7 @@ name: mcpackage-search-plugins
 description: Lets another plugin search GitHub, GitLab, Modrinth, Hangar and SpigotMC for server plugins through MCPackage. Use it when your plugin needs to find a plugin and its project id.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Search for Plugins with MCPackage
@@ -19,7 +19,7 @@ Not for reading the versions of a project you already know.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- The server runs MCPackage 0.17.0 or newer with MCLibs 0.8.0 or newer.
+- The server runs MCPackage 0.17.0 or newer with MCLibs 0.9.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -115,7 +115,7 @@ public final class PluginSearch {
 
 2. The functions of `io.github.mcseere.mcpackage.common.MCPackageProvider`:
 
-- `Set<PlatformType> platforms()`: the platforms switched on in `config.yml`. Answers at once.
+- `Set<PlatformType> platforms()`: the platforms switched on in the settings. Answers at once.
 - `CompletableFuture<SearchReport> search(String query, int limit, Collection<PlatformType> platforms)`: `limit` is per
   platform. A platform that is off or fails is in `errors()`; the future still completes normally.
 - `CompletableFuture<List<PackageInfo>> searchPlatform(PlatformType platform, String query, int limit)`: best match

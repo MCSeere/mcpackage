@@ -49,7 +49,7 @@ public final class SearchService {
             IPlatformProvider provider = this.registry.get(platform).orElse(null);
             if (provider == null) {
                 synchronized (errors) {
-                    errors.put(platform, platform.displayName() + " is disabled in config.yml.");
+                    errors.put(platform, platform.displayName() + " is disabled in the settings.");
                 }
                 return CompletableFuture.completedFuture(null);
             }

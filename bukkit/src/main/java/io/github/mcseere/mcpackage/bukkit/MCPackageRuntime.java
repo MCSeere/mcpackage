@@ -32,7 +32,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Everything built from one reading of {@code config.yml}.
+ * Everything built from one reading of the settings.
  *
  * <p>The plugin holds one runtime and swaps it whole on {@code /package reload},
  * so a run in flight finishes on the settings it started with.</p>

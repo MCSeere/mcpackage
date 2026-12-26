@@ -1,13 +1,28 @@
 # Configuration
 
-`plugins/MCPackage/config.yml` is read at startup and by `/package reload`.
+MCPackage has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCPackage runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/mcpackage chat` or `/mcpackage ask <text>`, such as "show 10 search results". This needs MCAgents and
+  MCAgentsChat, and the node `mcseere.mcpackage.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCPackage/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after `/mcpackage reload` or a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCPackage supports, MCPackage keeps its data there too. Set `database.type` only when MCPackage should use
+another one.
 
 | Key | Default | Meaning |
 |---|---|---|
 | `http.timeout_seconds` | `30` | How long one platform request may take (at least 5). |
 | `search.limit` | `5` | The most results per platform `/package search` shows (1 to 25). |
-| `agents.{modality}` | `global` | The OpenRouter model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`; see [The agent's key and models](#the-agents-key-and-models). |
-| `agents.token` | `global` | The OpenRouter API key the agent spends; see below. |
+| `agents.{modality}` | `global` | The model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`; see [The agent's key and models](#the-agents-key-and-models). |
+| `agents.token` | `global` | The API key the agent spends; see below. |
 | `platforms.{id}.enabled` | `true` | `false` switches a platform off for the commands and the tools. |
 | `platforms.{id}.base_url` | the platform's API | Point a platform at another API base URL, such as a self-hosted GitLab. It must be `https`, except for a server on this machine; otherwise the platform is switched off and the log says so. |
 | `platforms.{id}.token` | `""` | The platform's token; see below. |
@@ -46,18 +61,18 @@ agents:
   audio: global
 ```
 
-`token` is the OpenRouter API key; the other nine keys name the model for each modality.
+`token` is the API key; the other nine keys name the model for each modality.
 MCPackage uses only `text` and `token`: when a release ships more than one jar,
 `/package install` and `/package update` ask that model which one runs on this server (see
 [Commands](commands.md#how-a-run-behaves)). The request goes to MCAgents'
 `openrouter.url` when MCAgents is installed, otherwise to `https://openrouter.ai/api/v1`.
 With no key or model resolved, the commands take the first jar and say so. The AI tools
 run on the caller's agent and never use this block; the other modalities are kept so
-every plugin's `config.yml` has the same shape.
+every plugin has the same settings for it.
 
 `global` means "whatever MCAgents is configured with": MCPackage asks the running
 MCAgents for the same key on every request. Any other value is used as
-written — an OpenRouter model id such as `openrouter/free`, or an OpenRouter API key.
+written — a model such as `openrouter/free`, or `{provider}:{model}` for another provider of MCAgents, or an API key.
 Model ids are lower-cased.
 
 ## State files

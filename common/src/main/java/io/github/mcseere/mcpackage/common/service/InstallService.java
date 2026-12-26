@@ -147,7 +147,7 @@ public final class InstallService {
         }
         Optional<IPlatformProvider> provider = this.registry.get(platform);
         if (provider.isEmpty()) {
-            return done(InstallReport.failed(platform, projectId, platform.displayName() + " is disabled in config.yml."));
+            return done(InstallReport.failed(platform, projectId, platform.displayName() + " is disabled in the settings."));
         }
         return InstallTarget.choose(provider.get(), projectId, version, targetFile, this.selector)
                 .thenCompose(chosen -> provider.get().download(projectId, chosen.version(), chosen.file(),
