@@ -141,8 +141,8 @@ public final class MCPackageProvider {
      */
     public CompletableFuture<InstallReport> install(PlatformType platform, String projectId, String version,
                                                     String targetFile, boolean record) {
-        return this.services.get().install()
-                .install(platform, projectId, version, targetFile, record, this.pluginInstalled);
+        return this.services.get().log().installed(platform, projectId, this.services.get().install()
+                .install(platform, projectId, version, targetFile, record, this.pluginInstalled));
     }
 
     /**
@@ -154,7 +154,8 @@ public final class MCPackageProvider {
      *         give {@link UninstallReport#success()} false.
      */
     public CompletableFuture<UninstallReport> uninstall(PlatformType platform, String projectId) {
-        return this.services.get().uninstall().uninstall(platform, projectId);
+        return this.services.get().log().uninstalled(platform, projectId,
+                this.services.get().uninstall().uninstall(platform, projectId));
     }
 
     /**
@@ -167,7 +168,7 @@ public final class MCPackageProvider {
      *         {@link UpdateReport#error()}.
      */
     public CompletableFuture<UpdateReport> update(boolean apply) {
-        return this.services.get().update().update(apply);
+        return this.services.get().log().updated(this.services.get().update().update(apply));
     }
 
     /**
@@ -212,7 +213,7 @@ public final class MCPackageProvider {
      *         {@code ProviderException} when there is no such jar or the record cannot be written.
      */
     public CompletableFuture<Void> recordPackage(InstalledPackage record) {
-        return this.services.get().records().record(record);
+        return this.services.get().log().recorded(record, this.services.get().records().record(record));
     }
 
     /**
@@ -224,6 +225,6 @@ public final class MCPackageProvider {
      *         fails with a {@code ProviderException} when a name or a version is missing.
      */
     public CompletableFuture<List<PluginNote>> saveVersions(List<PluginNote> plugins) {
-        return this.services.get().notes().save(plugins);
+        return this.services.get().log().saved(this.services.get().notes().save(plugins));
     }
 }

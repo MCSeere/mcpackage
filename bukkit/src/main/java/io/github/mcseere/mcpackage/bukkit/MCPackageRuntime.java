@@ -6,6 +6,7 @@ import io.github.mcengine.mclibs.api.agent.AgentService;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.server.ServerType;
 import io.github.mcengine.mclibs.bukkit.settings.LocalData;
 import io.github.mcengine.mclibs.bukkit.settings.PlatformTokens;
@@ -21,6 +22,7 @@ import io.github.mcseere.mcpackage.common.ai.OpenRouterFileSelector;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallService;
 import io.github.mcseere.mcpackage.common.service.NoteService;
+import io.github.mcseere.mcpackage.common.service.PackageLog;
 import io.github.mcseere.mcpackage.common.service.PackageServices;
 import io.github.mcseere.mcpackage.common.service.PlatformQueries;
 import io.github.mcseere.mcpackage.common.service.RecordService;
@@ -92,7 +94,7 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
                         jars.resolve(UNINSTALL_FOLDER), clock, selector),
                 new UninstallService(store, plugins, updateFolder, jars.resolve(UNINSTALL_FOLDER)),
                 new UpdateService(registry, store, plugins, updateFolder, clock, selector, notes, latest),
-                new RecordService(store, plugins), notes));
+                new RecordService(store, plugins), notes, new PackageLog(PluginLogs.of(plugin))));
     }
 
     /**

@@ -24,6 +24,7 @@ updated: 2026-12-28
 - Publish and Release workflows: complete, see [[release-workflows]]
 - `/mcpackage version check` and one check after every server start, through `PluginVersions` of MCLibs.
 - `/mcpackage ask` and `/mcpackage chat`, and settings in the database of MCLibs: complete, see [[0010-settings-from-mclibs]]
+- `/mcpackage log`, and every change in the event and audit log of MCLibs: complete, see [[2026-12-28-event-and-audit-log]]
 
 ## Build and Test Health
 
@@ -35,9 +36,9 @@ updated: 2026-12-28
 
 - Project version 0.22.1: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.6.0: `build.gradle`.
-- Shared code from MCLibs 0.13.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- Shared code from MCLibs 0.14.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change
 
-- [[2026-12-28-command-visibility|Command Visibility]]
+- [[2026-12-28-event-and-audit-log|Event and Audit Log]]

@@ -10,6 +10,7 @@ updated: 2026-12-28
 
 ## 2026
 
+- 2026-12-28: [[2026-12-28-event-and-audit-log|Event and Audit Log]]
 - 2026-12-28: [[2026-12-28-command-visibility|Command Visibility]]
 - 2026-12-26: [[2026-12-26-tokens-and-files-in-mclibs|Tokens and Files in MCLibs]]
 - 2026-12-26: [[2026-12-26-version-files|Version Files]]
