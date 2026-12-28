@@ -2,6 +2,7 @@ package io.github.mcseere.mcpackage.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
@@ -120,6 +121,7 @@ final class MCPackageLifecycle {
         registered.setTabCompleter(new PackageTabCompleter(command));
         PluginVersions.enable(plugin, "mcpackage", Permissions.VERSION);
         AgentCommands.enable(plugin, "mcpackage", "mcseere.mcpackage");
+        PluginLogs.enable(plugin, "mcpackage", "mcseere.mcpackage");
     }
 
     /**

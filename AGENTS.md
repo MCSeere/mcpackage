@@ -40,10 +40,11 @@ updated: 2026-12-24
 - What a server runs is in its own files, the newest versions in the shared database: [Decision 0011](.agents/decisions/0011-version-files-and-newest-versions.md).
 - Every command and tool has its own permission node. See [Permission Nodes](.agents/permissions/permission-nodes.md).
 - Never change `project-version` without the owner's approval. See [Gradle Build Rules](.agents/build/gradle-build-rules.md).
+- Every change is written to the log of MCLibs by `PackageLog`. Wrap a new operation that changes something in it.
 
 ## External Integrations
 
-- MCLibs, hard dependency (0.13.0 or newer): the agent contract, the scheduler, the server type, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
+- MCLibs, hard dependency (0.14.0 or newer): the agent contract, the scheduler, the server type, HTTP, JSON and the GitHub and GitLab clients. MCAgents, soft dependency, runs the tools through that contract. See [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Plugin sources GitHub, GitLab, Modrinth, Hangar and SpigotMC over HTTP: [Package Platforms](.agents/providers/package-platforms.md).
 
 ## Documentation

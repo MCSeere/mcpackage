@@ -11,8 +11,9 @@ package io.github.mcseere.mcpackage.common.service;
  * @param update    Updates the recorded packages.
  * @param records   Reads and writes the installed package records.
  * @param notes     Saves the versions a person names.
+ * @param log       Writes what each operation did to the log.
  */
 public record PackageServices(PlatformQueries platforms, SearchService search, InstallService install,
                               UninstallService uninstall, UpdateService update, RecordService records,
-                              NoteService notes) {
+                              NoteService notes, PackageLog log) {
 }

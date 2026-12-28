@@ -47,6 +47,25 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions, but the AI installs or removes plugins only for a player who may do it.
 Changing settings also needs `mcseere.mcpackage.settings`, which operators have.
 
+## Event and audit log
+
+MCPackage writes what happens to the log of MCLibs. `/mcpackage log events` shows it, and `/mcpackage log audit` shows who changed what.
+Both need `mcseere.mcpackage.log`, which operators have. Whoever has it can also ask the AI, with `/mcpackage ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `updates.checked` | event | A check for updates ended: how many plugins were checked, updated, available, failed or not known. |
+| `package.updated` | audit | An update was staged or failed: the version before and after, and why it failed. |
+| `package.installed` | audit | A plugin was installed, skipped or failed: the platform, the project, the version and the file. |
+| `package.uninstalled` | audit | A plugin was removed, or why not. |
+| `package.recorded` | audit | A jar in the folder was recorded. |
+| `version.saved` | audit | A person or the AI told the version of a plugin. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
+
 ## How a run behaves
 
 * **It runs in the background.** The command answers at once and the platforms are asked

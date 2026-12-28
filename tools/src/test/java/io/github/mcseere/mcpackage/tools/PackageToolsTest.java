@@ -3,6 +3,7 @@ package io.github.mcseere.mcpackage.tools;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.disk.PluginFolder;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 import io.github.mcseere.mcpackage.api.IPlatformProvider;
 import io.github.mcseere.mcpackage.api.Permissions;
 import io.github.mcseere.mcpackage.api.ProviderException;
@@ -18,6 +19,7 @@ import io.github.mcseere.mcpackage.api.model.PlatformType;
 import io.github.mcseere.mcpackage.common.MCPackageProvider;
 import io.github.mcseere.mcpackage.common.provider.ProviderRegistry;
 import io.github.mcseere.mcpackage.common.service.InstallService;
+import io.github.mcseere.mcpackage.common.service.PackageLog;
 import io.github.mcseere.mcpackage.common.service.PackageServices;
 import io.github.mcseere.mcpackage.common.service.PlatformQueries;
 import io.github.mcseere.mcpackage.common.service.RecordService;
@@ -183,7 +185,7 @@ class PackageToolsTest {
         PackageServices services = new PackageServices(new PlatformQueries(registry), new SearchService(registry),
                 new InstallService(registry, this.store, plugins, this.folder.resolve("downloads"), this.folder.resolve("uninstall"), Clock.systemUTC(), null),
                 null, null, new RecordService(this.store, plugins), new NoteService(new VersionNotes(new PluginFolder(this.folder)),
-                        NO_VERSIONS, pages -> null, plugins));
+                        NO_VERSIONS, pages -> null, plugins), new PackageLog(PluginLog.to(entry -> { })));
         return PackageTools.all(new MCPackageProvider(() -> services, port::isPluginInstalled), port);
     }
 

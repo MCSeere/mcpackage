@@ -41,6 +41,7 @@ permissions:
       mcseere.mcpackage.ask: true
       mcseere.mcpackage.chat: true
       mcseere.mcpackage.settings: true
+      mcseere.mcpackage.log: true
       mcseere.mcpackage.files: true
   mcseere.mcpackage.command:
     description: Run /mcpackage (alias /package) at all; granted by every node below.
@@ -93,6 +94,11 @@ permissions:
   mcseere.mcpackage.settings:
     description: Let the AI read and change the settings of MCPackage for you.
     default: op
+  mcseere.mcpackage.log:
+    description: Read the event log and the audit log of MCPackage with /mcpackage log, also through the AI.
+    default: op
+    children:
+      mcseere.mcpackage.command: true
   mcseere.mcpackage.files:
     description: Let the AI read and change text files in the folder of MCPackage for you.
     default: op
