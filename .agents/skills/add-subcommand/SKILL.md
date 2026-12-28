@@ -23,8 +23,8 @@ Adds a `/mcpackage` subcommand that is gated by its own permission node and list
    because the plugin changes what the server runs.
 2. **Declare the node.** In `bukkit/src/main/resources/plugin.yml`,
    add the node under `permissions` with a description, `default: op` and the
-   `mcseere.mcpackage.command` child, list it under `mcseere.mcpackage.*`, and add the name to
-   the `usage` line of `commands.mcpackage`. `PermissionDeclarationsTest` fails if the file
+   `mcseere.mcpackage.command` child, and list it under `mcseere.mcpackage.*`. Leave the
+   `usage` line alone: the server prints it to everyone. `PermissionDeclarationsTest` fails if the file
    misses it.
 3. **Write the handler.** Create `bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/command/sub/Handle{Name}.java` implementing `Subcommand`:
    `name()`, `permission()` returning the new constant, `usage()`, `description()`, `run`

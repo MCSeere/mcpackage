@@ -16,7 +16,8 @@ softdepend: [MCAgents, MCMultiverse, MCRealm]
 commands:
   mcpackage:
     description: Search, install, uninstall and update plugins from GitHub, GitLab, Modrinth, Hangar and SpigotMC.
-    usage: /mcpackage <help|search|install|uninstall|update|reload|ask|chat|version check>
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
+    usage: /mcpackage help
     aliases: [package]
     permission: mcseere.mcpackage.command
 
