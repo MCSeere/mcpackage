@@ -60,6 +60,6 @@ public record PackageConfig(Map<PlatformType, String> providers, Duration timeou
         long timeoutSeconds = Math.max(5, config.getLong("http.timeout_seconds", 30));
         int limit = Math.max(1, Math.min(25, config.getInt("search.limit", 5)));
         return new PackageConfig(providers, Duration.ofSeconds(timeoutSeconds), limit,
-                AgentsConfig.read(config));
+                AgentsConfig.shared());
     }
 }

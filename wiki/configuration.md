@@ -20,8 +20,6 @@ explains how servers share settings, the key file, and settings of one server on
 | `http.timeout_seconds` | `30` | How long one platform request may take (at least 5). |
 | `search.limit` | `5` | The most results per platform `/package search` shows (1 to 25). |
 | `latest` | empty | The newest version of each plugin that any server found. MCPackage writes it; see [below](#which-versions-this-server-runs). |
-| `agents.{modality}` | `global` | The model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`; see [The agent's key and models](#the-agents-key-and-models). |
-| `agents.token` | `global` | The API key the agent spends; see below. |
 | `platforms.{id}.enabled` | `true` | `false` switches a platform off for the commands and the tools. |
 | `platforms.{id}.base_url` | the platform's API | Point a platform at another API base URL, such as a self-hosted GitLab. It must be `https`, except for a server on this machine; otherwise the platform is switched off and the log says so. |
 
@@ -56,33 +54,18 @@ A token is sent to its own platform only. It is never logged, shown in chat or h
 
 ## The agent's key and models
 
-```yaml
-agents:
-  token: global
-  text: global
-  image: global
-  video: global
-  speech: global
-  decisions: global
-  embeddings: global
-  rerank: global
-  transcription: global
-  audio: global
-```
+MCPackage has no AI settings of its own. The AI key and the models are settings of MCLibs, set once for every plugin: `agents.token` and `agents.{modality}`, such as `/mclibs settings set MCLibs agents.text openrouter/free`. A change counts after a restart.
 
-`token` is the API key; the other nine keys name the model for each modality.
 MCPackage uses only `text` and `token`: when a release ships more than one jar,
 `/package install` and `/package update` ask that model which one runs on this server (see
 [Commands](commands.md#how-a-run-behaves)). `/package update` also has MCAgents read the files you wrote in your own words with it. The request goes to MCAgents'
 `openrouter.url` when MCAgents is installed, otherwise to `https://openrouter.ai/api/v1`.
 With no key or model resolved, the commands take the first jar and say so. The AI tools
-run on the caller's agent and never use this block; the other modalities are kept so
-every plugin has the same settings for it.
+run on the caller's agent and never use these settings.
 
-`global` means "whatever MCAgents is configured with": MCPackage asks the running
-MCAgents for the same key on every request. Any other value is used as
-written — a model such as `openrouter/free`, or `{provider}:{model}` for another provider of MCAgents, or an API key.
-Model ids are lower-cased.
+`global`, the default, means "whatever MCAgents is configured with": MCPackage asks the running MCAgents for the same key
+on every request. Any other value is used as written: a model such as `openrouter/free`, `{provider}:{model}` for another
+provider of MCAgents, or an API key.
 
 ## Which versions this server runs
 
