@@ -3,7 +3,7 @@
 ## Requirements
 
 * A SpigotMC, PaperMC or FoliaMC server on Minecraft 26.3 or 26.4, running Java 25.
-* [MCLibs](https://github.com/MCEngine/mclibs) 0.14.0 or newer, which holds the code
+* [MCLibs](https://github.com/MCEngine/mclibs) 0.15.0 or newer, which holds the code
   MCEngine family plugins share.
 * Optional: [MCAgents](https://github.com/MCPaimon/mcagents) 9.0.0 or newer. With it, the
   [AI tools](ai-tools.md) are registered. Without it,
@@ -37,4 +37,4 @@ The universal jar is `build/libs/MCPackage-{version}.jar`.
 | `api` | `IPlatformProvider`, the package models and the permission node names. |
 | `common` | The providers of the five platforms, the version files, the search, install and update services. |
 | `tools` | The AI tools. |
-| `bukkit` | The plugin class, `/package` and everything else that touches the server. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
+| `bukkit` | The plugin class, `/package` and everything else that touches the server. Holds `plugin.yml` and `DefaultSettings`, and builds the server jar. |

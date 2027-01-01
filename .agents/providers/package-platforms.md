@@ -10,7 +10,7 @@ related:
 source-paths:
   - api/src/main/java/io/github/mcseere/mcpackage/api/model/PlatformType.java
   - common/src/main/java/io/github/mcseere/mcpackage/common/provider/
-  - bukkit/src/main/resources/settings.yml
+  - bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/DefaultSettings.java
 updated: 2026-12-26
 ---
 
@@ -34,7 +34,7 @@ MCPackage resolves plugin jars from five platforms. Each is one `PlatformType` c
 - `ProviderRegistry.create` switches over `PlatformType` exhaustively, so a new constant fails the build until it is registered.
 - A provider raises `ProviderException` with a `Reason` on failure; `HttpErrors.explained` converts the failures of the MCLibs clients.
 - What a server runs is in `VersionNotes`, one text file per plugin; the newest versions are in the shared database behind `LatestVersions`: [[0011-version-files-and-newest-versions]]. `PackageStates` blocks, so `InstallService`, `UpdateService`, `UninstallService`, `RecordService`, `NoteService` and `ToolAccess` leave the calling thread before anything reads it.
-- Each platform has a `platforms.{id}` block (`enabled`, `base_url`) in `settings.yml`.
+- Each platform has a `platforms.{id}` block (`enabled`, `base_url`) in `DefaultSettings`.
 - `TokenProvider` looks up the token of each request by platform and project, from `PlatformTokens` of MCLibs, and keeps one provider per token: [[0012-tokens-and-files-in-mclibs]].
 
 ## Rules and Invariants
