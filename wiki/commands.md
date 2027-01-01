@@ -112,7 +112,7 @@ explains the filters and how long entries are kept.
   the recorded projects. A plugin installed by hand is not
   MCPackage's to uninstall.
 * **The AI chooses between jars.** When the release has one `.jar`, that is the file.
-  When it has several — a Folia, a Paper and a Spigot build, say — the `agents.text` model
+  When it has several — a Folia, a Paper and a Spigot build, say — the `agents.text` model of MCLibs
   is told the server type and Minecraft version and the jar names, and picks one; the
   report says it did. Nothing but the jar names is sent. Without a key or model, or when
   the model answers nothing usable, the first jar is taken and the report says why. See

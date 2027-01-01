@@ -18,11 +18,11 @@ Adds a setting and reads it into `PackageConfig`.
 ## Steps
 
 1. **Write the key.** Add it with a comment to
-   `bukkit/src/main/resources/settings.yml`.
+   `bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/DefaultSettings.java`.
 2. **Read it.** Add a component to the `PackageConfig` record in `bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/config/PackageConfig.java` and read it in
    `PackageConfig.from` with a default and bounds, as `http.timeout_seconds` and
-   `search.limit` are. The `agents` block is read by
-   the MCLibs `AgentsConfig`, so a new agent key belongs there.
+   `search.limit` are. The AI key and models are shared settings of
+   MCLibs, read by `AgentsConfig`; add no agent key here.
 3. **Use it.** `MCPackageRuntime.create` (in `bukkit/src/main/java/io/github/mcseere/mcpackage/bukkit/MCPackageRuntime.java`)
    builds the services from the config, so pass the value into the service that needs it. In
    `MCPackageLifecycle` read it as `this.runtime.config()`, inside a lambda when a handler needs it,

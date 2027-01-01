@@ -66,7 +66,7 @@ final class MCPackageLifecycle {
      */
     void start() {
         Logger logger = plugin.getLogger();
-        PluginSettings.load(plugin);
+        PluginSettings.load(plugin, DefaultSettings.YAML);
 
         this.scheduler = PlatformSchedulers.create(plugin);
         this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig(), plugin.getLogger()));
@@ -90,7 +90,7 @@ final class MCPackageLifecycle {
      */
     private boolean reloadRuntime() {
         try {
-            PluginSettings.load(plugin);
+            PluginSettings.load(plugin, DefaultSettings.YAML);
             this.runtime = MCPackageRuntime.create(plugin, PackageConfig.from(plugin.getConfig(), plugin.getLogger()));
             return true;
         } catch (RuntimeException e) {

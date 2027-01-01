@@ -27,7 +27,7 @@ All Java code lives under `io.github.mcseere.mcpackage.{module}`.
 | `api` | Models, `IPlatformProvider`, `Permissions`, `ProviderException`. | Yes, `mcpackage-api` |
 | `common` | `MCPackageProvider` in the root package (the one API file), platform providers, descriptors, package services, AI file choice, version files, newest versions. | Yes, `mcpackage-common` |
 | `tools` | The AI tools, one class per operation built once per platform by `PackageTools`. | No, bundled only |
-| `bukkit` | `MCPackageLifecycle`, commands, config, reports, the tools' server side, update swap. Holds `plugin.yml` and `settings.yml`, and builds the server jar. | Yes, `mcpackage-bukkit` |
+| `bukkit` | `MCPackageLifecycle`, commands, config, reports, the tools' server side, update swap. Holds `plugin.yml` and `DefaultSettings`, and builds the server jar. | Yes, `mcpackage-bukkit` |
 
 Module rules: [[module-boundaries|Module Boundaries]].
 
@@ -36,7 +36,7 @@ Module rules: [[module-boundaries|Module Boundaries]].
 * `settings.gradle` lists the modules.
 * The root `build.gradle` applies `io.github.mcengine.build-logic`, which supplies what
   every module shares.
-* `bukkit/src/main/resources/plugin.yml` and `settings.yml` are the descriptors
+* `bukkit/src/main/resources/plugin.yml` and `DefaultSettings` are the descriptors
   shipped in the universal jar.
 * `.github/workflows/publish.yml` and `release.yml` publish the libraries and the jar.
 

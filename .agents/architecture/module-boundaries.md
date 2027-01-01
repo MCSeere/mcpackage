@@ -32,12 +32,12 @@ updated: 2026-12-26
 * `common` reads JSON with the MCLibs `Json`; Gson is `compileOnly` because every server ships it.
 * MCLibs (`io.github.mcengine:mclibs-*`) is `compileOnly` and `depend` in
   `plugin.yml`: the server loads it once for every plugin. `common` uses its
-  HTTP, JSON, version comparison and the GitHub and GitLab clients, `tools` its agent contract, `bukkit` its scheduler, `agents` settings and agent
+  HTTP, JSON, version comparison and the GitHub and GitLab clients, `tools` its agent contract, `bukkit` its scheduler, shared `agents` settings and agent
   lookup. Nothing is shaded: [[0006-shared-code-from-mclibs]].
 * The convention plugin gives `bukkit` the `api` and `common` modules, and bundles every
   module into its server jar.
 * `tools` is never published. Publishing `tools` would leak an
   unresolvable coordinate into the `bukkit` POM, which is why `bukkit` takes it
   `compileOnly`.
-* `bukkit` also holds `plugin.yml` and `settings.yml`. No module names a Folia or Paper type:
+* `bukkit` also holds `plugin.yml` and `DefaultSettings`. No module names a Folia or Paper type:
   the AI is told the server by `ServerType` of MCLibs.
