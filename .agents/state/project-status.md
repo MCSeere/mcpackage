@@ -9,7 +9,7 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> `mcpackage` is at version 0.25.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool.
+> `mcpackage` is at version 0.26.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool.
 
 ## Implemented Capabilities
 
@@ -20,6 +20,7 @@ updated: 2027-01-02
 - AI tools offered through the MCLibs agent contract, each with a permission node: complete, see [[module-boundaries]]
 - Versions of this server in text files, newest versions in the shared database: complete, see [[0011-version-files-and-newest-versions]]
 - Tokens from the shared table of MCLibs, for a platform or one project: complete, see [[0012-tokens-and-files-in-mclibs]]
+- MCPackage and MCLibs are recorded at every start (`BuiltInPlugins`), so an update covers them and an uninstall of them is refused.
 - AI file choice, `/package uninstall` and the update folder swap: complete, see the history entries listed in [[history-index]]
 - Publish and Release workflows: complete, see [[release-workflows]]
 - `/mcpackage version check` and one check after every server start, through `PluginVersions` of MCLibs.
@@ -34,11 +35,11 @@ updated: 2027-01-02
 
 ## Versions and Environment
 
-- Project version 0.25.0: `project-version` in `gradle.properties`.
+- Project version 0.26.0: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.6.0: `build.gradle`.
 - Shared code from MCLibs 0.15.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change
 
-- [[2027-01-02-list-and-tools|Package List and Tools]]
+- [[2027-01-02-built-in-plugins|Built-In Plugins]]

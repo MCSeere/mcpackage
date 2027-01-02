@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-built-in-plugins|Built-In Plugins]]
 - 2027-01-02: [[2027-01-02-list-and-tools|Package List and Tools]]
 - 2027-01-01: [[2027-01-01-code-defaults|Code Defaults]]
 
