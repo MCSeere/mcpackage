@@ -1,5 +1,7 @@
 package io.github.mcseere.mcpackage.bukkit;
 
+import io.github.mcseere.mcpackage.common.service.BuiltInPlugins;
+import java.io.UncheckedIOException;
 import io.github.mcengine.mclibs.api.agent.AgentReply;
 import io.github.mcengine.mclibs.api.agent.AgentRequest;
 import io.github.mcengine.mclibs.api.agent.AgentService;
@@ -87,6 +89,8 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
         LatestVersions latest = new SettingsLatestVersions(PluginSettings.of(plugin.getName()).orElseThrow());
         NoteService notes = new NoteService(store, latest, createReader(plugin, config), plugins);
         Clock clock = Clock.systemDefaultZone();
+        PackageLog log = new PackageLog(PluginLogs.of(plugin));
+        registerBuiltIns(plugin, new BuiltInPlugins(store, plugins, updateFolder), log);
         FileSelector selector = createSelector(plugin, ServerType.current().displayName() + " "
                 + plugin.getServer().getBukkitVersion(), config, userAgent);
         return new MCPackageRuntime(config, new PackageServices(new PlatformQueries(registry), new SearchService(registry),
@@ -94,7 +98,7 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
                         jars.resolve(UNINSTALL_FOLDER), clock, selector),
                 new UninstallService(store, plugins, updateFolder, jars.resolve(UNINSTALL_FOLDER)),
                 new UpdateService(registry, store, plugins, updateFolder, clock, selector, notes, latest),
-                new RecordService(store, plugins), notes, new PackageLog(PluginLogs.of(plugin))));
+                new RecordService(store, plugins), notes, log));
     }
 
     /**
@@ -103,6 +107,14 @@ public record MCPackageRuntime(PackageConfig config, PackageServices services) {
      * @param plugins The server's plugins folder.
      * @return The folder, which may not exist yet.
      */
+    private static void registerBuiltIns(JavaPlugin plugin, BuiltInPlugins builtIns, PackageLog log) {
+        try {
+            log.saved(CompletableFuture.completedFuture(builtIns.register()));
+        } catch (IllegalStateException | UncheckedIOException e) {
+            plugin.getLogger().warning("Could not write the versions of MCLibs and MCPackage: " + e.getMessage());
+        }
+    }
+
     static Path jarFolder(Path plugins) {
         return plugins.resolve(JAR_FOLDER);
     }

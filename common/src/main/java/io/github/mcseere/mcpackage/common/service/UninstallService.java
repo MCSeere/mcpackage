@@ -94,6 +94,11 @@ public final class UninstallService {
                     + elsewhere(platform, projectId) + ". Only plugins MCPackage recorded can be uninstalled with it.");
         }
         InstalledPackage installed = found.get();
+        if (PluginsFolder.isPlainJarName(installed.fileName())
+                && BuiltInPlugins.holds(this.pluginsDirectory.resolve(installed.fileName()))) {
+            return UninstallReport.failed(platform, installed.projectId(),
+                    "MCPackage cannot run without it. Use /package update to change its version.");
+        }
         try {
             this.store.remove(platform, installed.projectId());
         } catch (RuntimeException e) {

@@ -15,6 +15,7 @@
 2. Put it in `plugins/` next to MCLibs and start the server once. It runs with the default settings.
 3. Set any platform tokens you want with `/mclibs token set` (see [Configuration](configuration.md))
    and run `/package reload`.
+   MCPackage already knows itself and MCLibs: `/package list` names both.
 4. Grant `mcseere.mcpackage.*`, or the single nodes in [Commands](commands.md), to whoever
    should manage plugins. Operators hold them by default.
 

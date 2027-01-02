@@ -104,6 +104,10 @@ explains the filters and how long entries are kept.
 * **An update stays with its plugin.** A new jar that declares another plugin name is
   discarded. A record whose jar is neither in `plugins/` nor staged is skipped, so a record
   alone never brings a jar.
+* **MCPackage and MCLibs are recorded from the start**, as GitHub releases of
+  `MCSeere/mcpackage` and `MCEngine/mclibs`, so `/package update` covers them. Neither can be
+  uninstalled with MCPackage. A source you name for one of them is kept. Update MCLibs
+  together with the plugins that need it.
 * **An uninstall takes effect on the next start.** `/package uninstall` only accepts a
   project recorded on the platform named (it says which platform records it when another
   one does). The record is removed first — if that fails, nothing else changes — then any
