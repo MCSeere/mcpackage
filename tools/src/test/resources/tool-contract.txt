@@ -153,3 +153,27 @@ mcseere.mcpackage.update
 [mcpackage]
 Saves which version of each plugin this server runs now, one text file per plugin, so /package update can compare it with the newest version. Call it when a person names plugin versions, with all of them at once. Use only versions the person named.
 {"type": "object", "properties": {"plugins": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string", "description": "The plugin name."}, "version": {"type": "string", "description": "The version on this server."}, "platform": {"type": "string", "enum": ["github", "gitlab", "modrinth", "hangar", "spigotmc"], "description": "Where it comes from. Leave it out when it is not known."}, "project": {"type": "string", "description": "Its project there, such as owner/repo on GitHub."}}, "required": ["name", "version"]}}}, "required": ["plugins"]}
+
+mcpackage_list_installed
+mcseere.mcpackage.list
+[mcpackage]
+Lists the plugins MCPackage recorded on this server, with platform, project, version and file. Read-only.
+{"type": "object", "properties": {}}
+
+mcpackage_uninstall
+mcseere.mcpackage.uninstall
+[mcpackage]
+Uninstalls a plugin MCPackage recorded, like /package uninstall: its record goes now and its jar when the server stops.
+{"type": "object", "properties": {"platform": {"type": "string", "enum": ["github", "gitlab", "modrinth", "hangar", "spigotmc"]}, "project": {"type": "string", "description": "The project, as mcpackage_list_installed names it."}}, "required": ["platform", "project"]}
+
+mcpackage_check_updates
+mcseere.mcpackage.update
+[mcpackage]
+Checks every plugin MCPackage recorded for a newer version, like /package update check. It downloads nothing.
+{"type": "object", "properties": {}}
+
+mcpackage_update
+mcseere.mcpackage.update
+[mcpackage]
+Downloads the newer version of every recorded plugin into the update folder, like /package update; they load at the next restart.
+{"type": "object", "properties": {}}

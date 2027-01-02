@@ -14,6 +14,7 @@ import io.github.mcseere.mcpackage.bukkit.command.PackageCommand;
 import io.github.mcseere.mcpackage.bukkit.command.PackageTabCompleter;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleHelp;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleInstall;
+import io.github.mcseere.mcpackage.bukkit.command.sub.HandleList;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleUninstall;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleReload;
 import io.github.mcseere.mcpackage.bukkit.command.sub.HandleSearch;
@@ -107,6 +108,7 @@ final class MCPackageLifecycle {
         List<Subcommand> subcommands = new ArrayList<>();
         subcommands.add(new HandleHelp(() -> subcommands));
         subcommands.add(new HandleSearch(provider, reporter, () -> this.runtime.config().searchLimit()));
+        subcommands.add(new HandleList(provider, reporter));
         subcommands.add(new HandleInstall(provider, reporter));
         subcommands.add(new HandleUninstall(provider, reporter));
         subcommands.add(new HandleUpdate(provider, reporter));
