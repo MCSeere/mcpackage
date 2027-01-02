@@ -7,6 +7,7 @@ permission but those of `ask` and `chat` defaults to `op`. `/package` alone runs
 |---|---|---|
 | `/package help` | `mcseere.mcpackage.help` | Lists the subcommands the sender may use. |
 | `/package search [platform] <query>` | `mcseere.mcpackage.search` | Searches every enabled platform, or one. |
+| `/package list` | `mcseere.mcpackage.list` | Lists the recorded plugins. |
 | `/package install <platform> <project> [version]` | `mcseere.mcpackage.install` | Installs a plugin into `plugins/`; it loads on the next restart. |
 | `/package uninstall <platform> <project>` | `mcseere.mcpackage.uninstall` | Uninstalls a plugin MCPackage recorded: its record goes now, its jar when the server stops. |
 | `/package update [check]` | `mcseere.mcpackage.update` | Downloads newer versions of every recorded plugin into the update folder, the AI choosing the jar where there are several; `check` only reports them. |
@@ -25,6 +26,7 @@ same nodes for the calling player.
 | `mcseere.mcpackage.help` | `op` | Lists the plugin's admin surface. |
 | `mcseere.mcpackage.search` | `op` | Spends the server's platform tokens and rate limits. |
 | `mcseere.mcpackage.install` | `op` | Writes a jar the server will run. |
+| `mcseere.mcpackage.list` | `op` | Shows what the server runs. |
 | `mcseere.mcpackage.uninstall` | `op` | Removes a plugin from the next restart. |
 | `mcseere.mcpackage.update` | `op` | Replaces running plugins on the next restart. |
 | `mcseere.mcpackage.reload` | `op` | Rereads the server's configuration. |

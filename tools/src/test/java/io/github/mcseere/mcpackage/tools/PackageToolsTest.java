@@ -196,10 +196,11 @@ class PackageToolsTest {
     @Test
     void registersDistinctToolsWithValidSchemas() {
         List<AgentTool> tools = tools(new FakePort());
-        assertEquals(26, tools.size());
-        assertEquals(26, tools.stream().map(AgentTool::getName).distinct().count());
+        assertEquals(30, tools.size());
+        assertEquals(30, tools.stream().map(AgentTool::getName).distinct().count());
         for (AgentTool t : tools) {
-            if (t.getName().equals("mcpackage_save_versions")) {
+            if (t.getName().matches("mcpackage_(save_versions|list_installed|uninstall|check_updates|update)")) {
+                assertEquals(t.getName().matches("mcpackage_(uninstall|update)"), t.needsConfirmation(), t.getName());
                 continue;
             }
             assertTrue(t.getName().matches("mcpackage_(github|gitlab|modrinth|hangar|spigotmc)_(discovery|check_version|dependency|download|record)"), t.getName());
@@ -238,6 +239,13 @@ class PackageToolsTest {
         assertTrue(deps.contains("Vault (required) — not installed"), deps);
         assertTrue(deps.contains("LuckPerms (optional) — installed"), deps);
         assertTrue(deps.contains("1 required dependency(ies)"), deps);
+    }
+
+    @Test
+    void listsWhatIsRecorded() {
+        this.store.record(new InstalledPackage(PlatformType.HANGAR, "acme/econ", "1.0", "1.0", "Econ.jar", ""));
+        assertEquals("hangar acme/econ 1.0 (Econ.jar)",
+                tool(tools(new FakePort()), "mcpackage_list_installed").execute(Map.of(), SERVER).join());
     }
 
     @Test

@@ -20,7 +20,7 @@ resolves their dependencies and downloads them from GitHub, GitLab, Modrinth, Ha
     detects the server at startup.
 *   **Multi-platform support.** Search, version checks, dependency resolution and
     downloads for GitHub, GitLab, Modrinth, Hangar and SpigotMC.
-*   **AI tools.** Twenty-five MCAgents tools, one per platform and operation, registered
+*   **AI tools.** Thirty MCAgents tools, one per platform and operation and five on the server's plugins, registered
     when MCAgents is installed. MCAgents is optional.
 *   **Safe by default.** `/package` (alias of `/mcpackage`) needs a `mcseere.mcpackage.*`
     permission for every subcommand, downloads never overwrite a running plugin, and

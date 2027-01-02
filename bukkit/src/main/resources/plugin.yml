@@ -4,7 +4,7 @@ main: io.github.mcseere.mcpackage.bukkit.MCPackagePlugin
 api-version: '1.20'
 author: MCSeere
 website: https://github.com/MCSeere/mcpackage
-description: A universal AI-powered plugin package manager for SpigotMC, PaperMC and FoliaMC
+description: MCPackage searches, installs, lists, updates and uninstalls plugins of this server from GitHub, GitLab, Modrinth, Hangar and SpigotMC, through /mcpackage (alias /package). Changes take effect at the next restart.
 folia-supported: true
 
 # MCLibs holds the code MCEngine family plugins share.
@@ -35,6 +35,7 @@ permissions:
       mcseere.mcpackage.search: true
       mcseere.mcpackage.install: true
       mcseere.mcpackage.uninstall: true
+      mcseere.mcpackage.list: true
       mcseere.mcpackage.update: true
       mcseere.mcpackage.reload: true
       mcseere.mcpackage.version: true
@@ -47,7 +48,7 @@ permissions:
     description: Run /mcpackage (alias /package) at all; granted by every node below.
     default: op
   mcseere.mcpackage.help:
-    description: Show the /package help menu.
+    description: Show the help with /package help
     default: op
     children:
       mcseere.mcpackage.command: true
@@ -62,17 +63,22 @@ permissions:
     children:
       mcseere.mcpackage.command: true
   mcseere.mcpackage.uninstall:
-    description: Uninstall a plugin MCPackage recorded with /package uninstall; its jar is deleted when the server stops.
+    description: Uninstall a plugin MCPackage recorded with /package uninstall; its jar is deleted when the server stops. The AI uninstall tool needs it too.
     default: op
     children:
       mcseere.mcpackage.command: true
   mcseere.mcpackage.update:
-    description: Check and download updates of the recorded plugins with /package update.
+    description: Check and download updates of the recorded plugins with /package update, and use the AI update tools.
+    default: op
+    children:
+      mcseere.mcpackage.command: true
+  mcseere.mcpackage.list:
+    description: List the recorded plugins with /package list, and use the AI list tool.
     default: op
     children:
       mcseere.mcpackage.command: true
   mcseere.mcpackage.reload:
-    description: Read the settings again with /package reload.
+    description: Read the settings again with /package reload
     default: op
     children:
       mcseere.mcpackage.command: true
