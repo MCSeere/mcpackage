@@ -3,13 +3,14 @@ name: History Index
 description: Reverse-chronological index of all change records for the mcpackage repository.
 tags:
   - agents/history
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # History Index
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-list-and-tools|Package List and Tools]]
 - 2027-01-01: [[2027-01-01-code-defaults|Code Defaults]]
 
 ## 2026

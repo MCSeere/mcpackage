@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the mcpackage repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> `mcpackage` is at version 0.24.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool.
+> `mcpackage` is at version 0.25.0. It is a plugin package manager for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar, that searches, version-checks, resolves dependencies for and downloads plugin jars from GitHub, GitLab, Modrinth, Hangar and SpigotMC, and offers each operation to MCAgents as an AI tool.
 
 ## Implemented Capabilities
 
@@ -34,11 +34,11 @@ updated: 2027-01-01
 
 ## Versions and Environment
 
-- Project version 0.24.0: `project-version` in `gradle.properties`.
+- Project version 0.25.0: `project-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.6.0: `build.gradle`.
 - Shared code from MCLibs 0.15.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Java 25 toolchain through the convention plugin ([[gradle-build-rules]]).
 
 ## Last Change
 
-- [[2026-12-28-event-and-audit-log|Event and Audit Log]]
+- [[2027-01-02-list-and-tools|Package List and Tools]]
