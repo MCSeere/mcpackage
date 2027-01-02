@@ -3,7 +3,7 @@ name: mcpackage-uninstall-plugin
 description: Lets another plugin uninstall a server plugin that MCPackage recorded, so it is gone from the next start. Use it when your plugin removes plugins for an administrator.
 metadata:
   tags: agents/skill plugin/mcpackage
-  updated: "2026-12-26"
+  updated: "2027-01-02"
 ---
 
 # Uninstall a Plugin with MCPackage
@@ -14,7 +14,8 @@ This skill removes the record of a plugin now and its jar when the server stops.
 
 - A plugin that MCPackage recorded must be removed.
 
-Only recorded plugins can be uninstalled this way.
+Only recorded plugins can be uninstalled this way. MCPackage and MCLibs are recorded too, but uninstalling either is
+refused: `success()` is false.
 
 ## Prerequisites
 
